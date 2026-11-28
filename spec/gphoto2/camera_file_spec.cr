@@ -691,6 +691,19 @@ module GPhoto2
           file.@data_and_size.should be_nil
         end
       end
+
+      it "makes the previews raise instead of returning no data" do
+        with_fake_camera do |camera|
+          file = camera.preview
+          file.close
+          expect_raises(GPhoto2::Exception, "Preview file has been closed") do
+            file.to_slice
+          end
+          expect_raises(GPhoto2::Exception, "Preview file has been closed") do
+            file.write_to(IO::Memory.new)
+          end
+        end
+      end
     end
 
     describe "#inspect" do

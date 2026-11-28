@@ -407,7 +407,13 @@ module GPhoto2
     end
 
     private getter data_and_size : {UInt8*, LibC::ULong} do
-      get unless preview?
+      if preview?
+        # Previews carry data of their own, which can't be downloaded
+        # again once freed, while the newly allocated file would be empty
+        raise GPhoto2::Exception.new("Preview file has been closed") unless ptr?
+      else
+        get
+      end
       get_data_and_size
     end
 
