@@ -495,7 +495,15 @@ module GPhoto2
           code == LibGPhoto2::GP_ERROR_NOT_SUPPORTED
         end
       end
-      size if tolerated
+      return unless tolerated
+
+      # Drivers passing the reads to the camera as-is might report more data
+      # than requested, which would otherwise end up past the end of *buffer*
+      if size > buffer.size
+        raise Error.new("Camera reported reading more data than requested",
+          LibGPhoto2::GP_ERROR_CORRUPTED_DATA)
+      end
+      size
     end
 
     private def _read(type = Type::Normal) : Bytes
