@@ -17,7 +17,8 @@ def visit(widget, level = 0)
   puts "#{indent}label: #{widget.label.colorize(:yellow)}"
   puts "#{indent}info: #{widget.info.colorize(:yellow)}" if widget.info.presence
   puts "#{indent}type: #{widget.type.colorize(:magenta)}"
-  puts "#{indent}value: #{widget.value.try(&.colorize(:blue)) || "<nil>".colorize(:red)}"
+  # Buttons (i.e. actions, like autofocus) have no value, see `CameraWidget::Base#value?`
+  puts "#{indent}value: #{widget.value?.try(&.colorize(:blue)) || "<nil>".colorize(:red)}"
 
   case widget
   when GPhoto2::CameraWidget::Range
