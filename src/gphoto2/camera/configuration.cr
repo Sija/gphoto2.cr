@@ -143,8 +143,12 @@ module GPhoto2
       # camera["f-number"] = "f/2.8"
       # camera["shutterspeed2"] = "1/60"
       # ```
+      #
+      # Raises `GPhoto2::Error` (with `GP_ERROR_NOT_SUPPORTED` code) if the
+      # attribute is read-only (see `CameraWidget::Base#readonly?`).
       def []=(key : String | Symbol, value)
         widget = self[key]
+        check_writable!(widget)
         widget.value = value
         flag_changed(widget)
         value
@@ -158,8 +162,12 @@ module GPhoto2
       # iso.value = iso.choices.first
       # camera << iso
       # ```
+      #
+      # Raises `GPhoto2::Error` (with `GP_ERROR_NOT_SUPPORTED` code) if the
+      # attribute is read-only (see `CameraWidget::Base#readonly?`).
       def <<(widget : CameraWidget::Base) : self
         own_widget = self[widget.name]
+        check_writable!(own_widget)
 
         # Widgets not belonging to our configuration tree would be
         # ignored by `#save`, so their value needs to be copied over.
@@ -167,6 +175,15 @@ module GPhoto2
 
         flag_changed(own_widget)
         self
+      end
+
+      # Drivers (i.e. PTP) skip saving the read-only values, which would
+      # make `#save` report these as saved, without any effect.
+      private def check_writable!(widget : CameraWidget::Base) : Nil
+        if widget.readonly?
+          raise Error.new("Setting is read-only: #{widget.name}",
+            LibGPhoto2::GP_ERROR_NOT_SUPPORTED)
+        end
       end
 
       # Flags the *widget* as changed, so that its value gets saved by `#save`.
@@ -302,9 +319,10 @@ module GPhoto2
 
           snapshot.select do |key, value|
             # Settings might come and go (i.e. depending on the camera mode),
-            # those which are gone can't be restored anymore
-            next false unless (widget = self[key]?) &&
-                              (saved_widget = saved_config[key]?)
+            # those which are gone (or became read-only, possibly on the camera
+            # only, without being reloaded) can't be restored anymore
+            next false if !(widget = self[key]?) || widget.readonly? ||
+                          !(saved_widget = saved_config[key]?) || saved_widget.readonly?
 
             widget.raw_value.to_s != value ||
               saved_widget.raw_value.to_s != value
@@ -328,8 +346,8 @@ module GPhoto2
             # Cancelled operations (see `Context#cancel_callback`) must not be retried
             raise ex if ex.code == LibGPhoto2::GP_ERROR_CANCEL
             reload
-            # Reloaded settings might be gone as well
-            update diff.select { |key, _| self[key]? }
+            # Reloaded settings might be gone (or read-only) as well
+            update diff.select { |key, _| self[key]?.try { |widget| !widget.readonly? } }
           end
         ensure
           keep_unsaved(unrelated, unrelated_values, window)
@@ -363,8 +381,8 @@ module GPhoto2
       # Sets the *values* as unsaved changes (once again), see `#take_unsaved`.
       private def restore_unsaved(values : Hash(String, String)) : Nil
         values.each do |key, value|
-          # Settings might be gone (i.e. depending on the camera mode)
-          next unless widget = self[key]?
+          # Settings might be gone, or read-only (i.e. depending on the camera mode)
+          next if !(widget = self[key]?) || widget.readonly?
           begin
             widget.value = value
             flag_changed(widget)
@@ -385,8 +403,8 @@ module GPhoto2
           widgets.each_value(&.changed = true)
         else
           values.each do |key, value|
-            # Reloaded settings might be gone as well
-            next if value.nil? || !(widget = self[key]?)
+            # Reloaded settings might be gone (or read-only) as well
+            next if value.nil? || !(widget = self[key]?) || widget.readonly?
             begin
               # Flagged as changed by libgphoto2 if it differs from the
               # reloaded one, otherwise there's nothing left to save

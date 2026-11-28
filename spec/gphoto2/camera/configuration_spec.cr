@@ -66,6 +66,16 @@ module GPhoto2
           camera[:iso].value.should eq "400"
         end
       end
+
+      it "raises for read-only widgets, leaving them unchanged" do
+        with_configured_camera do |camera|
+          expect_raises(GPhoto2::Error, "Setting is read-only: serialnumber") do
+            camera[:serialnumber] = "SN456"
+          end
+          camera[:serialnumber].value.should eq "SN123"
+          camera.dirty?.should be_false
+        end
+      end
     end
 
     describe "#save" do
@@ -209,6 +219,17 @@ module GPhoto2
         end
       end
 
+      it "reverts the values set when any of them is read-only" do
+        with_configured_camera do |camera|
+          expect_raises(GPhoto2::Error, "Setting is read-only: serialnumber") do
+            camera.update(iso: 400, serialnumber: "SN456")
+          end
+          camera[:iso].value.should eq "100"
+          camera.dirty?.should be_false
+          FakeDriver.calls[:set_config].should eq 0
+        end
+      end
+
       it "restores the changed flags of the reverted values" do
         with_configured_camera do |camera|
           camera[:owner] = "Jane"
@@ -323,6 +344,18 @@ module GPhoto2
           expect_raises(KeyError) do
             camera << build_widget(:text, "unknown")
           end
+        end
+      end
+
+      it "raises for read-only widgets, leaving them unchanged" do
+        with_configured_camera do |camera|
+          widget = build_widget(:text, "serialnumber")
+          widget.value = "SN456"
+          expect_raises(GPhoto2::Error, "Setting is read-only: serialnumber") do
+            camera << widget
+          end
+          camera[:serialnumber].value.should eq "SN123"
+          camera.dirty?.should be_false
         end
       end
     end
@@ -496,6 +529,34 @@ module GPhoto2
         end
       end
 
+      it "doesn't restore the values of settings which became read-only" do
+        with_configured_camera do |camera|
+          camera.preserving_config do
+            camera.update(owner: "Jane")
+            # i.e. a setting writable only in some of the camera modes
+            FakeDriver.settings["owner"] = FakeDriver::Setting.new(:text, "Jane", readonly: true)
+            camera.reload
+          end
+          FakeDriver.settings["owner"].value.should eq "Jane"
+          camera.dirty?.should be_false
+        end
+      end
+
+      it "doesn't restore the values of settings which became read-only on the camera only" do
+        with_configured_camera do |camera|
+          camera.preserving_config do
+            camera.update(owner: "Jane")
+            # Left unsaved, so the values on the camera are read (see `#dirty?`)
+            camera[:iso] = 400
+            # Not reloaded, so the setting is still writable locally
+            FakeDriver.settings["owner"] = FakeDriver::Setting.new(:text, "Jane", readonly: true)
+          end
+          FakeDriver.settings["owner"].value.should eq "Jane"
+          camera[:owner].value.should eq "Jane"
+          FakeDriver.settings["iso"].value.should eq "100"
+        end
+      end
+
       it "restores the original values of settings that are still present" do
         with_configured_camera do |camera|
           camera.preserving_config do
@@ -585,6 +646,22 @@ module GPhoto2
           camera[:owner].value.should eq 0
           camera[:flash].value.should eq 1
           camera.dirty?.should be_true
+        end
+      end
+
+      it "skips the unrelated unsaved changes which became read-only after retrying the restore" do
+        with_configured_camera do |camera|
+          camera.preserving_config(:iso) do
+            camera.update(iso: 400)
+            camera[:owner] = "Jane"
+            # i.e. a setting writable only in some of the camera modes
+            FakeDriver.settings["owner"] = FakeDriver::Setting.new(:text, "John", readonly: true)
+            # Make the first restore attempt fail, to have it retried
+            FakeDriver.set_config_failures = 1
+          end
+          FakeDriver.settings["iso"].value.should eq "100"
+          camera[:owner].value.should eq "John"
+          camera.dirty?.should be_false
         end
       end
 
