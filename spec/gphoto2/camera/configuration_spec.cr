@@ -162,7 +162,8 @@ module GPhoto2
           camera[:owner].value = "Jane"
           FakeDriver.config_untouched = true
 
-          expect_raises(GPhoto2::Error) { camera.save }
+          # The original error, rather than the one of reading the config
+          expect_raises(GPhoto2::Error, "I/O problem") { camera.save }
           camera.dirty?.should be_true
 
           FakeDriver.failing_setting = nil
