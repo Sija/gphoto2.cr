@@ -212,15 +212,18 @@ module GPhoto2
     # Port is automatically closed on block exit/exception.
     # Returns the value of the block.
     #
+    # NOTE: The connection to the camera is closed first (see `#exit`), since
+    # it holds its port open once initialized (i.e. with its USB device
+    # claimed), which would make opening the port once again fail.
+    #
     # To reset given camera's port you can do:
     #
     # ```
-    # camera.with_port do |port|
-    #   camera.exit
-    #   port.reset
-    # end
+    # camera.with_port(&.reset)
     # ```
     def with_port(&)
+      self.exit # ameba:disable Style/RedundantSelf
+
       port = Port.new
       port.info = port_info
       port.open
