@@ -14,6 +14,10 @@ GPhoto2::Camera.first do |camera|
       took = Time.measure do
         file = camera.capture
         file.save
+      ensure
+        # Free the downloaded data (if any) right away, since it's allocated
+        # outside of the GC heap, and therefore doesn't trigger garbage collection
+        file.try(&.close)
       end
       # Account for the capture time, so that photos are evenly spaced
       sleep(INTERVAL - took) if took < INTERVAL
