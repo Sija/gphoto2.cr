@@ -507,7 +507,7 @@ module GPhoto2
       it "rejects non-finite and out of range values" do
         widget = build_range(0, 10, 1)
         widget.value = 5
-        [Float32::NAN, Float64::INFINITY, -Float64::INFINITY, 1e300, "nan", "-inf"].each do |value|
+        [Float32::NAN, Float64::INFINITY, -Float64::INFINITY, 1e300, UInt128::MAX, Float32::MAX.to_u128 + 1, "nan", "-inf"].each do |value|
           expect_raises(ArgumentError, "Invalid value") do
             widget.value = value
           end

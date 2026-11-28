@@ -103,7 +103,18 @@ module GPhoto2
           end
           float = LibC::Float.new(value)
           set_value_ptr pointerof(float)
-        when Int, String
+        when Int
+          # Rounded the same way as compared (see `#==`), while the ones
+          # out of the `Float32` range are rejected, like the floats above
+          # (unchecked conversion would round some of these to `Float32::MAX`)
+          float =
+            begin
+              value.to_f32
+            rescue OverflowError
+              raise ArgumentError.new("Invalid value: #{value}")
+            end
+          set_value float
+        when String
           set_value value.to_f32
         else
           raise ArgumentError.new \
