@@ -106,6 +106,14 @@ module GPhoto2
       end
     end
 
+    describe "#finalize" do
+      it "does not initialize the camera" do
+        camera = Camera.new(DIRECTORY_CAMERA_MODEL, "disk:/tmp")
+        camera.finalize
+        camera.ptr?.should be_falsey
+      end
+    end
+
     describe "#exit" do
       it "does not initialize the camera" do
         camera = Camera.new(DIRECTORY_CAMERA_MODEL, "disk:/tmp")

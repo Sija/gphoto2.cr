@@ -174,6 +174,17 @@ module GPhoto2
       yield self ensure close
     end
 
+    # Finalizes object by freeing allocated memory, releasing
+    # the camera (i.e. its USB device) to the other applications.
+    #
+    # NOTE: Accesses the pointer directly, since `#ptr` would initialize
+    # the camera, while raising from a finalizer is not an option.
+    def finalize
+      if ptr = @ptr
+        LibGPhoto2.gp_camera_unref(ptr)
+      end
+    end
+
     # Closes the camera, freeing all associated resources.
     #
     # NOTE: The camera will get reinitialized if you try to access it again.
