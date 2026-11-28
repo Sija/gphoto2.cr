@@ -188,7 +188,7 @@ module GPhoto2
       list = CameraList.new
       begin
         context.check! yield list
-        list.map(&.name)
+        list.names
       ensure
         list.close
       end

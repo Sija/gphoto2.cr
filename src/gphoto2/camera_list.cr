@@ -50,6 +50,13 @@ module GPhoto2
       end
     end
 
+    # Returns the names of the entries in the list.
+    #
+    # NOTE: Unlike `#map(&.name)`, it doesn't read the values of the entries.
+    def names : Array(String)
+      Array(String).new(size) { |i| get_name(i) }
+    end
+
     private def new
       GPhoto2.check! \
         LibGPhoto2.gp_list_new(out ptr)
