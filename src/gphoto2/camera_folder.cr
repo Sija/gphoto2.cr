@@ -172,22 +172,23 @@ module GPhoto2
     end
 
     private def folder_list_files
-      list = CameraList.new
-      begin
-        context.check! \
-          LibGPhoto2.gp_camera_folder_list_files(@camera, @path.to_s, list, context)
-        list.map { |file| open file.name }
-      ensure
-        list.close
-      end
+      list_names do |list|
+        LibGPhoto2.gp_camera_folder_list_files(@camera, @path.to_s, list, context)
+      end.map { |name| open name }
     end
 
     private def folder_list_folders
+      list_names do |list|
+        LibGPhoto2.gp_camera_folder_list_folders(@camera, @path.to_s, list, context)
+      end.map { |name| cd name }
+    end
+
+    # Returns the names filled into the yielded list, freeing it right after.
+    private def list_names(& : CameraList -> Int32) : Array(String)
       list = CameraList.new
       begin
-        context.check! \
-          LibGPhoto2.gp_camera_folder_list_folders(@camera, @path.to_s, list, context)
-        list.map { |folder| cd folder.name }
+        context.check! yield list
+        list.map(&.name)
       ensure
         list.close
       end
