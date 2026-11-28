@@ -632,7 +632,7 @@ module GPhoto2
       end
 
       it "raises on invalid strings" do
-        expect_raises(Time::Format::Error) do
+        expect_raises(ArgumentError, %(Invalid time: "yesterday")) do
           build_widget(:date).value = "yesterday"
         end
       end

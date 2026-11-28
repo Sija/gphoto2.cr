@@ -338,6 +338,21 @@ module GPhoto2
         end
       end
 
+      it "skips the values changed before the block no longer valid as dates" do
+        with_configured_camera do |camera|
+          camera[:owner] = "Jane"
+          expect_raises(::Exception, "boom") do
+            camera.preserving_config do
+              # The setting changes its type (i.e. along with the camera mode)
+              FakeDriver.settings["owner"] = FakeDriver::Setting.new(:date, "2020-01-02T03:04:05Z")
+              camera.reload
+              raise "boom"
+            end
+          end
+          camera[:owner].value.should eq Time.utc(2020, 1, 2, 3, 4, 5)
+        end
+      end
+
       it "restores the camera values of the ones saved within the block" do
         with_configured_camera do |camera|
           camera[:owner] = "Jane"
