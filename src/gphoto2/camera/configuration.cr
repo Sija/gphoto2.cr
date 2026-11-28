@@ -423,38 +423,64 @@ module GPhoto2
         @config = nil
       end
 
-      # Same as `#config`, but returns `nil` if the camera driver
-      # doesn't support configuration at all.
-      private def config? : Hash(String, CameraWidget::Base)?
-        unless @window
-          return unless window = get_config(&.== LibGPhoto2::GP_ERROR_NOT_SUPPORTED)
-          @window = window.as(CameraWidget::Window)
+      # Returns the widget of the given *name*, as set on the camera, or `nil`
+      # if there's no such widget (or the camera driver doesn't support
+      # configuration at all), without reading the whole configuration,
+      # which takes a while with some of the drivers (i.e. PTP).
+      #
+      # NOTE: The widget doesn't belong to the configuration tree (see
+      # `#window`) but owns its memory, so it's best to close it after use
+      # (or to pass a block, closing it upon return).
+      private def single_config?(name : String) : CameraWidget::Base?
+        name = name.check_no_null_byte
+        # Unknown names are reported as such by the drivers (i.e. PTP),
+        # as well as by libgphoto2 itself, for the drivers reading the
+        # whole configuration instead.
+        read_widget("the setting: #{name}", LibGPhoto2::GP_ERROR_NOT_SUPPORTED, LibGPhoto2::GP_ERROR_BAD_PARAMETERS) do |widget|
+          LibGPhoto2.gp_camera_get_single_config(self, name, widget, context)
         end
-        config
+      end
+
+      # Same as `#single_config?`, but yields the widget, closing it upon
+      # return, and returns the value of the block, or `nil` if there's
+      # no such widget.
+      #
+      # NOTE: The widget is closed right away, since it's allocated outside
+      # of the GC heap, and therefore doesn't trigger garbage collection.
+      private def single_config?(name : String, &)
+        return unless widget = single_config?(name)
+        begin
+          yield widget
+        ensure
+          widget.close
+        end
       end
 
       private def get_config : CameraWidget::Base
-        get_config { false }.not_nil!
+        read_widget("its configuration") do |window|
+          LibGPhoto2.gp_camera_get_config(self, window, context)
+        end.not_nil!
       end
 
-      # Returns `nil` for the error codes the block returns `true` for
-      # (see `Context#check?`).
-      private def get_config(& : Int32 -> Bool) : CameraWidget::Base?
+      # Returns the widget filled in by the call made in the block, or `nil`
+      # for the *tolerated* error codes (see `Context#check?`), raising
+      # when it's not filled in, naming the *subject* read.
+      private def read_widget(subject : String, *tolerated, & : LibGPhoto2::CameraWidget** -> Int32) : CameraWidget::Base?
         # Null-initialized (unlike `out` variables), since drivers aren't
         # guaranteed to set it, which would leave it pointing to garbage
-        window = Pointer(LibGPhoto2::CameraWidget).null
-        rc = LibGPhoto2.gp_camera_get_config(self, pointerof(window), context)
+        widget = Pointer(LibGPhoto2::CameraWidget).null
+        rc = yield pointerof(widget)
         begin
-          return unless context.check?(rc) { |code| yield code }
+          return unless context.check?(rc, &.in?(tolerated))
 
-          if window.null?
-            raise Error.new("Camera did not report its configuration", LibGPhoto2::GP_ERROR)
+          if widget.null?
+            raise Error.new("Camera did not report #{subject}", LibGPhoto2::GP_ERROR)
           end
-          CameraWidget.factory(window)
+          CameraWidget.factory(widget)
         rescue ex
-          # The widget tree is ours after a successful call (even when one of
-          # the callbacks raised), until owned by the wrapper (see `.factory`)
-          LibGPhoto2.gp_widget_free(window) if GPhoto2.check?(rc) && !window.null?
+          # The widget (tree) is ours after a successful call (even when one
+          # of the callbacks raised), until owned by the wrapper (see `.factory`)
+          LibGPhoto2.gp_widget_free(widget) if GPhoto2.check?(rc) && !widget.null?
           raise ex
         end
       end

@@ -695,6 +695,40 @@ module GPhoto2
         end
       end
 
+      it "does not read the whole configuration" do
+        with_configured_camera do |camera|
+          camera.serialnumber.should eq "SN123"
+          FakeDriver.calls[:get_config].should eq 0
+          FakeDriver.calls[:get_single_config].should eq 1
+        end
+      end
+
+      it "takes the serial number from the configuration read already" do
+        with_configured_camera do |camera|
+          camera.config
+          camera.serialnumber.should eq "SN123"
+          FakeDriver.calls[:get_config].should eq 1
+          FakeDriver.calls[:get_single_config].should eq 0
+        end
+      end
+
+      it "returns nil when the camera doesn't report it" do
+        with_configured_camera do |camera|
+          FakeDriver.settings.delete("serialnumber")
+          camera.serialnumber.should be_nil
+          camera.context.last_error.should be_nil
+        end
+      end
+
+      it "raises when the driver does not report the setting" do
+        with_configured_camera do |camera|
+          FakeDriver.config_untouched = true
+          expect_raises(GPhoto2::Error, "Camera did not report the setting: serialnumber") do
+            camera.serialnumber
+          end
+        end
+      end
+
       it "does not mistake callback exceptions for the lack of configuration" do
         with_configured_camera do |camera|
           camera.context.idle_callback = -> : Nil {

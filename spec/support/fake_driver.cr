@@ -30,7 +30,7 @@ module GPhoto2::FakeDriver
   # Text returned by the info functions, `nil` leaves it untouched.
   class_property text : String? = "fake text"
   class_property? fail_set_config = false
-  # Whether `get_config` leaves the window untouched (and so unset).
+  # Whether `get_config` (and `get_single_config`) leaves the widget untouched (and so unset).
   class_property? config_untouched = false
   # Number of the upcoming `set_config` calls to fail.
   class_property set_config_failures = 0
@@ -74,6 +74,19 @@ module GPhoto2::FakeDriver
       LibGPhoto2.gp_context_idle(context)
       window.value = FakeDriver.build_window unless FakeDriver.config_untouched?
       LibGPhoto2::GP_OK
+    }
+
+    funcs.get_single_config = ->(_camera : LibGPhoto2::Camera*, name : LibC::Char*, widget : LibGPhoto2::CameraWidget**, context : LibGPhoto2::GPContext*) {
+      FakeDriver.calls[:get_single_config] += 1
+      # Gives the callbacks (see `Context#idle_callback`) a chance to run
+      LibGPhoto2.gp_context_idle(context)
+      if setting = FakeDriver.settings[String.new(name)]?
+        widget.value = FakeDriver.build_widget(String.new(name), setting) unless FakeDriver.config_untouched?
+        LibGPhoto2::GP_OK
+      else
+        # Like the actual drivers (i.e. PTP), for the unknown settings
+        LibGPhoto2::GP_ERROR_BAD_PARAMETERS
+      end
     }
 
     funcs.set_config = ->(_camera : LibGPhoto2::Camera*, window : LibGPhoto2::CameraWidget*, _context : LibGPhoto2::GPContext*) {
@@ -151,17 +164,22 @@ module GPhoto2::FakeDriver
     LibGPhoto2.gp_widget_append(window, section)
 
     settings.each do |name, setting|
-      LibGPhoto2.gp_widget_new(setting.type, name, out widget)
-      LibGPhoto2.gp_widget_set_name(widget, name)
-      LibGPhoto2.gp_widget_set_readonly(widget, setting.readonly ? 1 : 0)
-      setting.choices.each do |choice|
-        LibGPhoto2.gp_widget_add_choice(widget, choice)
-      end
-      CameraWidget.factory(widget, owned: false).value = setting.value unless setting.value.empty?
-      LibGPhoto2.gp_widget_set_changed(widget, 0)
-      LibGPhoto2.gp_widget_append(section, widget)
+      LibGPhoto2.gp_widget_append(section, build_widget(name, setting))
     end
     window
+  end
+
+  # :nodoc:
+  def build_widget(name : String, setting : Setting) : LibGPhoto2::CameraWidget*
+    LibGPhoto2.gp_widget_new(setting.type, name, out widget)
+    LibGPhoto2.gp_widget_set_name(widget, name)
+    LibGPhoto2.gp_widget_set_readonly(widget, setting.readonly ? 1 : 0)
+    setting.choices.each do |choice|
+      LibGPhoto2.gp_widget_add_choice(widget, choice)
+    end
+    CameraWidget.factory(widget, owned: false).value = setting.value unless setting.value.empty?
+    LibGPhoto2.gp_widget_set_changed(widget, 0)
+    widget
   end
 
   # :nodoc:
