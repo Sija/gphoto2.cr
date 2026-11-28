@@ -294,43 +294,36 @@ module GPhoto2
       # the widgets they failed to save too, without telling which ones
       # were saved, hence the comparison with the values on the camera.
       private def keep_pending(widgets : Hash(String, CameraWidget::Base)) : Nil
-        saved_window = get_config rescue nil
-        saved_config = saved_window.try &.flatten
+        # The values as saved on the camera, or `nil` if these can't be told,
+        # in which case all of the *widgets* are flagged again. Failures are
+        # tolerated, since it's called on the way out of a failed `#save`,
+        # whose exception must not be masked.
+        saved_values =
+          begin
+            saved_config do |saved|
+              widgets.to_h { |key, _| {key, saved[key]?.try(&.raw_value.to_s)} }
+            end
+          rescue
+          end
 
         widgets.each do |key, widget|
           next if widget.changed?
-          if saved_config && (saved_widget = saved_config[key]?)
-            next if saved_widget.raw_value.to_s == widget.raw_value.to_s
+          if saved_values && (saved_value = saved_values[key])
+            next if saved_value == widget.raw_value.to_s
           end
           widget.changed = true
         end
-      ensure
-        # Free the widget tree right away, since it's allocated outside
-        # of the GC heap, and therefore doesn't trigger garbage collection
-        saved_window.try &.close
       end
 
       private def restore_config(snapshot : Hash(String, String)) : Nil
         # Unsaved values don't reflect the camera state, in which case
         # the values need to be compared with the ones on the camera too
-        saved_window = get_config if dirty?
-        diff = begin
-          saved_config = saved_window.try(&.flatten) || config
-
-          snapshot.select do |key, value|
-            # Settings might come and go (i.e. depending on the camera mode),
-            # those which are gone (or became read-only, possibly on the camera
-            # only, without being reloaded) can't be restored anymore
-            next false if !(widget = self[key]?) || widget.readonly? ||
-                          !(saved_widget = saved_config[key]?) || saved_widget.readonly?
-
-            widget.raw_value.to_s != value ||
-              saved_widget.raw_value.to_s != value
+        diff =
+          if dirty?
+            saved_config { |saved| config_diff(snapshot, saved) }
+          else
+            config_diff(snapshot, config)
           end
-        ensure
-          # See `#keep_pending`
-          saved_window.try &.close
-        end
         return if diff.empty?
 
         # Unsaved changes of the other settings must not be saved along with
@@ -354,26 +347,36 @@ module GPhoto2
         end
       end
 
+      # Returns the values of the *snapshot* which differ from the ones held
+      # locally, or from the ones in the *saved* configuration.
+      private def config_diff(snapshot : Hash(String, String), saved : Hash(String, CameraWidget::Base)) : Hash(String, String)
+        snapshot.select do |key, value|
+          # Settings might come and go (i.e. depending on the camera mode),
+          # those which are gone (or became read-only, possibly on the camera
+          # only, without being reloaded) can't be restored anymore
+          next false if !(widget = self[key]?) || widget.readonly? ||
+                        !(saved_widget = saved[key]?) || saved_widget.readonly?
+
+          widget.raw_value.to_s != value ||
+            saved_widget.raw_value.to_s != value
+        end
+      end
+
       # Replaces the unsaved values in the *snapshot* (see `#preserving_config`)
       # with the ones on the camera, returning the unsaved values.
       private def take_unsaved(snapshot : Hash(String, String)) : Hash(String, String)
         unsaved = snapshot.select { |key, _| self[key].changed? }
         return unsaved if unsaved.empty?
 
-        saved_window = get_config
-        begin
-          saved_config = saved_window.flatten
+        saved_config do |saved|
           unsaved.each_key do |key|
-            if value = saved_config[key]?.try(&.raw_value)
+            if value = saved[key]?.try(&.raw_value)
               snapshot[key] = value.to_s
             else
               # Gone from the camera, so there's nothing to restore it to
               snapshot.delete(key)
             end
           end
-        ensure
-          # See `#keep_pending`
-          saved_window.close
         end
         unsaved
       end
@@ -451,6 +454,20 @@ module GPhoto2
           yield widget
         ensure
           widget.close
+        end
+      end
+
+      # Yields the configuration as set on the camera (rather than the one
+      # held locally, see `#config`), returning the value of the block.
+      #
+      # NOTE: Its widget tree is freed upon return, since it's allocated
+      # outside of the GC heap, and therefore doesn't trigger garbage collection.
+      private def saved_config(& : Hash(String, CameraWidget::Base) -> T) : T forall T
+        saved_window = get_config
+        begin
+          yield saved_window.flatten
+        ensure
+          saved_window.close
         end
       end
 
