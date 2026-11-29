@@ -103,7 +103,7 @@ module GPhoto2
     #
     # NOTE: Not judged by the path alone, since files stored under `/` might
     # be read in chunks just fine (i.e. the root of the memory card, for CHDK).
-    @unstored = false
+    protected getter? unstored = false
 
     # Relative *path* is resolved from the root folder.
     #
@@ -342,7 +342,7 @@ module GPhoto2
     # camera (see `Camera#capture`) aren't stored on the camera, so their
     # (already captured) data is returned instead, see `#to_slice`.
     def read : Bytes
-      preview? || @unstored ? to_slice : _read
+      preview? || unstored? ? to_slice : _read
     end
 
     # Reads (at most) *size* bytes of the file directly from the camera,
@@ -467,7 +467,7 @@ module GPhoto2
     # the camera in chunks: when it's at hand already, or when the file isn't
     # stored on the camera, and so is available as a whole only.
     private def whole? : Bool
-      !!@data_and_size || preview? || @unstored
+      !!@data_and_size || preview? || unstored?
     end
 
     private def get_data_and_size
