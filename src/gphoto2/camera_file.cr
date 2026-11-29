@@ -366,22 +366,32 @@ module GPhoto2
     # to the internal RAM of the camera, see `Camera#capture`) is used as
     # well, without reading it from the camera once again.
     def read(offset : Int, size : Int) : Bytes
+      offset, count = check_range(offset, size)
+      raise ArgumentError.new("Size too large: #{size}") if size > MAX_READ_SIZE
+      return Bytes.empty if count.zero?
+
+      if whole?
+        slice_data(offset, count.to_i32)
+      else
+        read_range(offset, count.to_i32)
+      end
+    end
+
+    # Checks the *offset* and *size* of a range of the file, the latter
+    # being up to the end of the file when `nil`, returning both of them.
+    #
+    # Raises `ArgumentError` if either one is negative, or if *offset* is
+    # larger than `UInt64::MAX`, the largest one libgphoto2 takes.
+    private def check_range(offset : Int, size : Int?) : {UInt64, UInt64}
       raise ArgumentError.new("Negative offset: #{offset}") if offset.negative?
       raise ArgumentError.new("Offset too large: #{offset}") if offset > UInt64::MAX
-      raise ArgumentError.new("Negative size: #{size}") if size.negative?
-      raise ArgumentError.new("Size too large: #{size}") if size > MAX_READ_SIZE
+      raise ArgumentError.new("Negative size: #{size}") if size.try(&.negative?)
 
       offset = offset.to_u64
       # Files can't extend past the largest offset, which also keeps
-      # the offsets of the chunks read (see `#read_range`) from overflowing
-      size = Math.min(size.to_u64, UInt64::MAX - offset).to_i32
-      return Bytes.empty if size.zero?
-
-      if whole?
-        slice_data(offset, size)
-      else
-        read_range(offset, size)
-      end
+      # the offsets of the chunks read from overflowing
+      max_size = UInt64::MAX - offset
+      {offset, size && size < max_size ? size.to_u64 : max_size}
     end
 
     # :nodoc:
