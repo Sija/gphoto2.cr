@@ -349,6 +349,15 @@ module GPhoto2
     # the end of the file is reached. Compare it with the size promised
     # upfront (i.e. in the `Content-Length` HTTP header, based on the size
     # reported by the camera, see `#info`), since that might be bogus.
+    #
+    # NOTE: When writing the ranges of the same file over and over (i.e.
+    # serving HTTP `Range` requests), keep using the same `CameraFile`, since
+    # camera drivers not supporting reading files in chunks get the whole
+    # file downloaded for each one of them otherwise (kept until `#close`).
+    # Reading from the camera is blocking, so the other fibers running on
+    # the same thread don't get to run while each chunk is read. In
+    # multithreaded environments, the camera must not be accessed from
+    # multiple threads at once (i.e. guard it with a `Mutex`).
     def write_to(io : IO, offset : Int = 0, size : Int? = nil) : UInt64
       offset, size = check_range(offset, size)
       return 0_u64 if size.zero?
