@@ -626,15 +626,15 @@ module GPhoto2
         end
         # Request chunks of (at most) a constant size from the camera
         chunk_size = Math.min(CHUNK_SIZE, buffer.size - count)
-        read = try_read_chunk(buffer[count, chunk_size], offset + count, first: count.zero?)
+        chunk_read = try_read_chunk(buffer[count, chunk_size], offset + count, first: count.zero?)
 
         # Drivers might not support reading files in chunks (see `#stream_to`),
         # in which case the file is downloaded as a whole instead
-        return slice_data(offset, size) unless read
+        return slice_data(offset, size) unless chunk_read
 
         # See `#_read`
-        break if read.zero?
-        count += read
+        break if chunk_read.zero?
+        count += chunk_read
       end
 
       trim(buffer, count)
