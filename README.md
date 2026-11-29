@@ -17,33 +17,34 @@ It also includes a facade to interact with the library in a more idiomatic Cryst
 - Camera identification
 - Camera ability detection
 - Camera connection reloading
-- Filesystem access (r/w) [^1]
-- Storage information [^1]
-- Configuration (r/w) [^1]
-- Image capture [^1]
-- Live-view [^1]
 
-[^1]: Works only with supported cameras
+### Camera-supported
+
+- Image capture
+- Live-view
+- Configuration (r/w)
+- Filesystem access (r/w)
+- Storage information
 
 ## Installation
 
 ### Prerequisites
 
-  * Crystal: `~> 1.19`
-  * libgphoto2: `>= 2.5.11`
-  * libgphoto2_port: `>= 0.12.0`
+- Crystal: `~> 1.19`
+- libgphoto2: `>= 2.5.11`
+- libgphoto2_port: `>= 0.12.0`
 
 To install the latest libgphoto2, you can use `homebrew` or `apt-get`, depending on the platform:
 
 #### macOS
 
-```
+```console
 $ brew install libgphoto2
 ```
 
 #### Debian/Ubuntu
 
-```
+```console
 $ apt-get install libgphoto2-6 libgphoto2-dev libgphoto2-port12
 ```
 
@@ -184,13 +185,13 @@ More examples can be found in [`examples/`][examples]. Documentation can be gene
 
 Enable debug mode by passing `DEBUG=1` env variable:
 
-```
+```console
 DEBUG=1 crystal examples/list_cameras.cr
 ```
 
 Run specs with:
 
-```
+```console
 crystal spec
 ```
 
