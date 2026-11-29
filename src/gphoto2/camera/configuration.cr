@@ -149,6 +149,7 @@ module GPhoto2
       def []=(key : String | Symbol, value)
         widget = self[key]
         check_writable!(widget)
+
         widget.value = value
         flag_changed(widget)
         value
@@ -207,6 +208,7 @@ module GPhoto2
       def save : Bool
         # NOTE: Same as `#dirty?`, but keeping the changed widgets around
         return false unless @window
+
         pending = config.select { |_, widget| widget.changed? }
         return false if pending.empty?
 
@@ -216,6 +218,7 @@ module GPhoto2
           keep_pending(pending)
           raise ex
         end
+
         # Drivers (i.e. PTP) clear the flags of the saved widgets themselves,
         # make sure none are left behind, so the config isn't dirty anymore.
         # NOTE: The rest of the widgets has been just checked to be unflagged.
@@ -329,15 +332,18 @@ module GPhoto2
         # Unsaved changes of the other settings must not be saved along with
         # the restored ones (see `#save`), so these are set aside meanwhile
         window = @window
+
         unrelated = config.select { |key, widget| !diff.has_key?(key) && widget.changed? }
         unrelated_values = unrelated.transform_values(&.raw_value)
         unrelated.each_value(&.changed = false)
+
         begin
           begin
             save_values diff, unrelated, unrelated_values
           rescue ex : GPhoto2::Error
             # Cancelled operations (see `Context#cancel_callback`) must not be retried
             raise ex if ex.code == LibGPhoto2::GP_ERROR_CANCEL
+
             reload
             # Reloaded settings might be gone (or read-only) as well
             save_values diff, unrelated, unrelated_values
@@ -460,6 +466,7 @@ module GPhoto2
       # (or to pass a block, closing it upon return).
       private def single_config?(name : String) : CameraWidget::Base?
         name = name.check_no_null_byte
+
         # Unknown names are reported as such by the drivers (i.e. PTP),
         # as well as by libgphoto2 itself, for the drivers reading the
         # whole configuration instead.
@@ -521,7 +528,9 @@ module GPhoto2
         rescue ex
           # The widget (tree) is ours after a successful call (even when one
           # of the callbacks raised), until owned by the wrapper (see `.factory`)
-          LibGPhoto2.gp_widget_free(widget) if GPhoto2.check?(rc) && !widget.null?
+          if GPhoto2.check?(rc) && !widget.null?
+            LibGPhoto2.gp_widget_free(widget)
+          end
           raise ex
         end
       end
