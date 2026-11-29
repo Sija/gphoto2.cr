@@ -366,6 +366,52 @@ module GPhoto2
         end
       end
 
+      it "does not download the file when reading the range is cancelled" do
+        with_directory_camera do |camera|
+          stub = stub_file_read(camera, data, unsupported_from: 0_u64, error: LibGPhoto2::GP_ERROR_CANCEL)
+          error = expect_raises(GPhoto2::Error) do
+            camera.blob("/DCIM/a.jpg").read(5, 10)
+          end
+          error.code.should eq LibGPhoto2::GP_ERROR_CANCEL
+          stub.downloads.should eq 0
+        end
+      end
+
+      it "does not mistake callback exceptions for the lack of support" do
+        with_directory_camera do |camera|
+          stub = stub_file_read(camera, data, unsupported_from: 0_u64)
+          camera.context.idle_callback = -> : Nil {
+            raise GPhoto2::Error.from_code(LibGPhoto2::GP_ERROR_NOT_SUPPORTED)
+          }
+          expect_raises(GPhoto2::Error) do
+            camera.blob("/DCIM/a.jpg").read(5, 10)
+          end
+          stub.downloads.should eq 0
+        end
+      end
+
+      it "reads the range from the camera once again after closing the file" do
+        with_directory_camera do |camera|
+          stub = stub_file_read(camera, "hello".to_slice)
+          file = camera.blob("/DCIM/a.jpg")
+          file.data
+          file.close
+          file.read(1, 3).should eq "ell".to_slice
+          stub.reads.should eq 1
+          stub.downloads.should eq 1
+        end
+      end
+
+      it "raises for closed preview files" do
+        with_fake_camera do |camera|
+          file = camera.preview
+          file.close
+          expect_raises(GPhoto2::Exception, "Preview file has been closed") do
+            file.read(0, 1)
+          end
+        end
+      end
+
       it "uses the data at hand already" do
         with_directory_camera do |camera|
           stub = stub_file_read(camera, "hello".to_slice)
