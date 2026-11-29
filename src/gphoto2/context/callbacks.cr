@@ -2,10 +2,17 @@ require "./error"
 
 module GPhoto2
   class Context
+    # Feedback given to libgphoto2 by the cancel callback (see `#cancel_callback=`),
+    # telling whether to cancel the operation.
     alias Feedback = LibGPhoto2::GPContextFeedback
 
     # Provides callbacks for libgphoto2.
     module Callbacks
+      # Defines the getter and setter (unless *public_setter* is `false`)
+      # of the *key* callback, with the given *callback_type*, along with
+      # the function set on the context, taking *args* and calling
+      # the *block*; *fallback* is given back to libgphoto2 instead
+      # when it raises (re-raised later on, see `Context#check!`).
       macro set_callback(key, callback_type, args, public_setter = true, fallback = nil, &block)
         # Returns *{{ key.id }}* callback.
         #

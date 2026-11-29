@@ -2,6 +2,7 @@ require "./text"
 
 module GPhoto2
   class CameraWidget
+    # Represents a choice of one of the predefined values (see `#choices`).
     class Radio < Text
       # Moves the cursor to the next choice.
       def >>(step : Int32) : String?

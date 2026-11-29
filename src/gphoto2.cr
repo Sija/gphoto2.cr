@@ -27,10 +27,23 @@ require "./gphoto2/*"
   end
 {% end %}
 
+# Crystal bindings for [libgphoto2](http://www.gphoto.org/proj/libgphoto2/),
+# allowing to control digital cameras (i.e. to capture images, browse
+# their filesystem and change their configuration).
+#
+# ```
+# GPhoto2::Camera.first do |camera|
+#   camera.capture.save
+# end
+# ```
 module GPhoto2
   extend self
 
+  # Verbosity of the library version description (see `#library_version`).
   alias VersionVerbosity = LibGPhoto2::GPVersionVerbosity
+
+  # Level of the libgphoto2 log messages, set with the `LIB_LOG_LEVEL`
+  # environment variable (`debug` by default) when debugging is enabled.
   alias LogLevel = LibGPhoto2::GPLogLevel
 
   # Returns the GPhoto2 library version.

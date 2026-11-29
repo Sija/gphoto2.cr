@@ -3,6 +3,7 @@ require "../struct"
 
 module GPhoto2
   class CameraWidget
+    # Type of the widget (i.e. a text, or a toggle).
     alias Type = LibGPhoto2::CameraWidgetType
 
     # Represents a widget.

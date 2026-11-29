@@ -2,6 +2,7 @@ require "./base"
 
 module GPhoto2
   class CameraWidget
+    # Represents a date and time setting, with `Time` values (see `#value=`).
     class Date < Base
       # Compares the `#value` with the given time, regardless of its location
       # (unlike `#to_s`, which includes it).

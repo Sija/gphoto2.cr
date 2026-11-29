@@ -2,6 +2,8 @@ require "./base"
 
 module GPhoto2
   class CameraWidget
+    # Represents a numeric setting, with values taken from a range
+    # (see `#range`), in increments of `#step`.
     class Range < Base
       # Maximum number of choices returned by `#choices`.
       MAX_CHOICES = 1_000_000

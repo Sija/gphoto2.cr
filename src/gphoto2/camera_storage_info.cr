@@ -3,9 +3,16 @@ module GPhoto2
   #
   # NOTE: Values not reported by the camera driver are `nil`.
   struct CameraStorageInfo
+    # Set of the fields reported by the camera driver (see `#fields`).
     alias Fields = LibGPhoto2::CameraStorageInfoFields
+
+    # Hardware type of the storage (see `#type`).
     alias Type = LibGPhoto2::CameraStorageType
+
+    # Access permissions of the storage (see `#access`).
     alias AccessType = LibGPhoto2::CameraStorageAccessType
+
+    # Type of the filesystem hierarchy of the storage (see `#filesystem_type`).
     alias FilesystemType = LibGPhoto2::CameraStorageFilesystemType
 
     # Returns the set of fields reported by the camera driver.
@@ -40,6 +47,7 @@ module GPhoto2
     # as estimated by the camera.
     getter free_images : UInt64?
 
+    # Returns `true` if all the fields of both storage infos are equal.
     def_equals_and_hash fields, base_dir, label, description, type,
       filesystem_type, access, capacity_kbytes, free_kbytes, free_images
 

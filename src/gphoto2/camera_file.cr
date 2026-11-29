@@ -1,9 +1,17 @@
 require "./struct"
 
 module GPhoto2
+  # Represents a file stored on the camera (or one captured as a preview,
+  # see `Camera#preview`).
+  #
+  # ```
+  # file = camera.blob("/store_00010001/DCIM/100D5100/DSC_0001.JPG")
+  # file.save("photo.jpg")
+  # ```
   class CameraFile
     include GPhoto2::Struct(LibGPhoto2::CameraFile)
 
+    # Type of the file data (i.e. its preview, or the file itself).
     alias Type = LibGPhoto2::CameraFileType
 
     # The unknown mime type as specified by the libgphoto2.

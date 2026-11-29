@@ -1,6 +1,9 @@
 module GPhoto2
   class Camera
+    # Provides methods to capture images, movies and sounds, as well as
+    # the previews.
     module Capture
+      # Type of the capture (i.e. an image, see `#capture`).
       alias Type = LibGPhoto2::CameraCaptureType
 
       # ```

@@ -2,6 +2,8 @@ require "./base"
 
 module GPhoto2
   class CameraWidget
+    # Represents an on/off setting, with the `Int32` values (`1` when on),
+    # set from a `Bool` or the name of the state as well (see `#value=`).
     class Toggle < Base
       # Compares the toggle state with the given `Bool`.
       #

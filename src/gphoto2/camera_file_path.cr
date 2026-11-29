@@ -13,6 +13,7 @@ module GPhoto2
       @folder = GPhoto2.string_from(path.folder)
     end
 
+    # Returns `true` if both the `#name` and `#folder` are equal.
     def_equals name, folder
 
     # Returns the full (posix) path, made of `#folder` and `#name`.

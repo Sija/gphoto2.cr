@@ -1,7 +1,10 @@
 require "./struct"
 
 module GPhoto2
+  # Represents a list of name and value pairs, returned by libgphoto2
+  # (i.e. the detected cameras, along with their ports).
   class CameraList
+    # Represents an entry of the list, made of its *name* and *value*.
     record Entry,
       name : String,
       value : String

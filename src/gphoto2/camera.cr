@@ -2,6 +2,17 @@ require "./struct"
 require "./camera/*"
 
 module GPhoto2
+  # Represents a camera, connected to the given port.
+  #
+  # ```
+  # GPhoto2::Camera.first do |camera|
+  #   # Change the configuration
+  #   camera.update(iso: 400)
+  #
+  #   # Take a photo and save it to the current working directory
+  #   camera.capture.save
+  # end
+  # ```
   class Camera
     include GPhoto2::Struct(LibGPhoto2::Camera)
 
@@ -12,6 +23,7 @@ module GPhoto2
     include Info
     include ID
 
+    # Operation supported by the camera (see `#can?`).
     alias Operation = LibGPhoto2::CameraOperation
 
     # Returns name of the camera model (i.e. `"Nikon DSC D5100 (PTP mode)"`).

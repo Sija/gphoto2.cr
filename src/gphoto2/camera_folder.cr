@@ -1,6 +1,12 @@
 require "./camera_folder/*"
 
 module GPhoto2
+  # Represents a folder on the camera filesystem.
+  #
+  # ```
+  # folder = camera / "store_00010001/DCIM"
+  # folder.folders.map(&.name) # => ["100D5100", ...]
+  # ```
   class CameraFolder
     include Compression
 

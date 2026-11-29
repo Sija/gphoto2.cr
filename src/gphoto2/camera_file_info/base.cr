@@ -3,9 +3,14 @@ require "../managed_struct"
 module GPhoto2
   # Represents file information.
   class CameraFileInfo
+    # Set of the fields with information available (see `Base#fields`).
     alias Fields = LibGPhoto2::CameraFileInfoFields
+
+    # Status of the file (i.e. whether it has been downloaded).
     alias Status = LibGPhoto2::CameraFileStatus
 
+    # Represents the information shared by the file, its preview
+    # and its audio data.
     abstract class Base
       # include GPhoto2::ManagedStruct(LibGPhoto2::CameraFileInfo)
 

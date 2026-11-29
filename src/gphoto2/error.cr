@@ -1,10 +1,17 @@
 module GPhoto2
+  # Base class of the exceptions specific to the shard (others, such as
+  # `ArgumentError` for invalid setting values, are raised as well).
   class Exception < ::Exception
   end
 
+  # Raised by the operations not supported by the given object,
+  # i.e. reading the value of the widgets having no value
+  # (see `CameraWidget::Window`, `CameraWidget::Section`
+  # and `CameraWidget::Button`).
   class NotImplementedError < Exception
   end
 
+  # Raised when no cameras are detected (see `Camera.first`).
   class NoDevicesError < Exception
     # Creates an error with the default message.
     def initialize
@@ -12,6 +19,7 @@ module GPhoto2
     end
   end
 
+  # Raised when a libgphoto2 call fails, carrying its error `#code`.
   class Error < Exception
     # Returns the libgphoto2 error code (i.e. `LibGPhoto2::GP_ERROR_IO`).
     getter code : Int32

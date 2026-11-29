@@ -1,5 +1,6 @@
 module GPhoto2
   class Camera
+    # Provides access to the camera filesystem (i.e. its folders and files).
     module Filesystem
       # Returns `CameraFolder` instance of the given *path*.
       #
