@@ -24,6 +24,7 @@ module GPhoto2
           io = IO::Memory.new
           file.write_to(io)
           io.to_s.should eq "in RAM"
+          String.new(file.read(3, 10)).should eq "RAM"
         end
       end
 
@@ -36,6 +37,7 @@ module GPhoto2
           file = camera.capture
           String.new(file.read).should eq "in RAM"
           file.write_to(IO::Memory.new)
+          String.new(file.read(0, 2)).should eq "in"
           stub.reads.should eq 0
         end
       end
