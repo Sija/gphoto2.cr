@@ -172,6 +172,11 @@
       
     </li>
   
+  <li class=" " data-id="gphoto2/GPhoto2/CameraFileInfo/Dimensions" data-name="gphoto2::camerafileinfo::dimensions">
+      <a href="../GPhoto2/CameraFileInfo/Dimensions.html">Dimensions</a>
+      
+    </li>
+  
   <li class=" " data-id="gphoto2/GPhoto2/CameraFileInfo/Fields" data-name="gphoto2::camerafileinfo::fields">
       <a href="../GPhoto2/CameraFileInfo/Fields.html">Fields</a>
       
@@ -443,6 +448,24 @@
 
 
 
+  <h2>
+    <a id="overview" class="anchor" href="#overview">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Overview
+  </h2>
+
+  <p>Represents a camera, connected to the given port.</p>
+<pre><code class="language-crystal"><span class="t">GPhoto2</span><span class="t">::</span><span class="t">Camera</span>.first <span class="k">do</span> <span class="o">|</span>camera<span class="o">|</span>
+  <span class="c"># Change the configuration</span>
+  camera.update(iso: <span class="n">400</span>)
+
+  <span class="c"># Take a photo and save it to the current working directory</span>
+  camera.capture.save
+<span class="k">end</span></code></pre>
+
 
 
 
@@ -494,49 +517,49 @@
   </h2>
   
     
-      <a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera.cr#L5" target="_blank">
+      <a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L16" target="_blank">
         gphoto2/camera.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera/capture.cr#L2" target="_blank">
+      <a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera/capture.cr#L2" target="_blank">
         gphoto2/camera/capture.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera/configuration.cr#L2" target="_blank">
+      <a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera/configuration.cr#L2" target="_blank">
         gphoto2/camera/configuration.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera/event.cr#L2" target="_blank">
+      <a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera/event.cr#L2" target="_blank">
         gphoto2/camera/event.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera/filesystem.cr#L2" target="_blank">
+      <a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera/filesystem.cr#L2" target="_blank">
         gphoto2/camera/filesystem.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera/id.cr#L4" target="_blank">
+      <a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera/id.cr#L4" target="_blank">
         gphoto2/camera/id.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera/info.cr#L2" target="_blank">
+      <a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera/info.cr#L2" target="_blank">
         gphoto2/camera/info.cr
       </a>
     
@@ -690,6 +713,13 @@
         <a href="#exit%3ANil-instance-method" class="signature"><strong>#exit</strong> : Nil</a>
         
           <div class="summary"><p>Closes a connection to the camera and therefore gives other application the possibility to access the camera, too.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#finalize-instance-method" class="signature"><strong>#finalize</strong></a>
+        
+          <div class="summary"><p>Finalizes object by freeing allocated memory, releasing the camera (i.e.</p></div>
         
       </li>
     
@@ -1100,7 +1130,7 @@ when no devices are detected.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera.cr#L85" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L97" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1122,7 +1152,7 @@ when no devices are detected.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera.cr#L152" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L164" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1152,7 +1182,7 @@ camera <span class="o">=</span> <span class="t">GPhoto2</span><span class="t">::
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera.cr#L113" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L125" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1186,7 +1216,7 @@ camera <span class="o">=</span> <span class="t">GPhoto2</span><span class="t">::
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera.cr#L47" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L59" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1211,7 +1241,7 @@ Returns the value of the block.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera.cr#L97" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L109" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1233,7 +1263,7 @@ are detected.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera.cr#L69" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L81" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1258,7 +1288,7 @@ Returns the value of the block.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera.cr#L125" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L137" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1287,7 +1317,7 @@ camera <span class="o">=</span> <span class="t">GPhoto2</span><span class="t">::
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera.cr#L142" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L154" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1346,7 +1376,7 @@ camera <span class="o">=</span> <span class="t">GPhoto2</span><span class="t">::
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera.cr#L26" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L38" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1375,7 +1405,7 @@ cameras.first.autorelease <span class="k">do</span> <span class="o">|</span>came
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera.cr#L173" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L185" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1397,7 +1427,7 @@ cameras.first.autorelease <span class="k">do</span> <span class="o">|</span>came
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera.cr#L228" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L254" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1419,7 +1449,7 @@ cameras.first.autorelease <span class="k">do</span> <span class="o">|</span>came
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera.cr#L180" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L203" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1442,7 +1472,7 @@ its callbacks (i.e. <code>Context#cancel_callback=</code>).</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera.cr#L37" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L49" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1467,7 +1497,31 @@ don't need the camera.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera.cr#L196" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L219" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="finalize-instance-method">
+      <div class="signature">
+        
+        def <strong>finalize</strong>
+
+        <a class="method-permalink" href="#finalize-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Finalizes object by freeing allocated memory, releasing
+the camera (i.e. its USB device) to the other applications.</p>
+<p><span class="flag purple">NOTE</span>  Accesses the pointer directly, since <code><a href="../GPhoto2/Camera.html#ptr-instance-method">#ptr</a></code> would initialize
+the camera, while raising from a finalizer is not an option.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L194" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1512,7 +1566,7 @@ don't need the camera.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera.cr#L236" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L262" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1533,7 +1587,7 @@ don't need the camera.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera.cr#L18" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L30" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1554,7 +1608,7 @@ don't need the camera.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera.cr#L21" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L33" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1576,7 +1630,7 @@ don't need the camera.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera.cr#L31" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L43" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1598,7 +1652,7 @@ don't need the camera.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera.cr#L242" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L268" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1619,7 +1673,7 @@ don't need the camera.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera.cr#L156" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L168" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1637,17 +1691,17 @@ don't need the camera.</p>
           <p>Yields opened instance of <code><a href="../GPhoto2/Port.html">Port</a></code> with already associated camera's <code><a href="../GPhoto2/PortInfo.html">PortInfo</a></code>.
 Port is automatically closed on block exit/exception.
 Returns the value of the block.</p>
+<p><span class="flag purple">NOTE</span>  The connection to the camera is closed first (see <code><a href="../GPhoto2/Camera.html#exit%3ANil-instance-method">#exit</a></code>), since
+it holds its port open once initialized (i.e. with its USB device
+claimed), which would make opening the port once again fail.</p>
 <p>To reset given camera's port you can do:</p>
-<pre><code class="language-crystal">camera.with_port <span class="k">do</span> <span class="o">|</span>port<span class="o">|</span>
-  camera.exit
-  port.reset
-<span class="k">end</span></code></pre>
+<pre><code class="language-crystal">camera.with_port(<span class="o">&amp;</span>.reset)</code></pre>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera.cr#L212" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera.cr#L236" target="_blank">View source</a>]
         
       </div>
     </div>

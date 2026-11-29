@@ -172,6 +172,11 @@
       
     </li>
   
+  <li class=" " data-id="gphoto2/GPhoto2/CameraFileInfo/Dimensions" data-name="gphoto2::camerafileinfo::dimensions">
+      <a href="../../GPhoto2/CameraFileInfo/Dimensions.html">Dimensions</a>
+      
+    </li>
+  
   <li class=" " data-id="gphoto2/GPhoto2/CameraFileInfo/Fields" data-name="gphoto2::camerafileinfo::fields">
       <a href="../../GPhoto2/CameraFileInfo/Fields.html">Fields</a>
       
@@ -443,6 +448,18 @@
 
 
 
+  <h2>
+    <a id="overview" class="anchor" href="#overview">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Overview
+  </h2>
+
+  <p>Represents a numeric setting, with values taken from a range
+(see <code><a href="../../GPhoto2/CameraWidget/Range.html#range%3A%3A%3ARange%28Float32%2CFloat32%29-instance-method">#range</a></code>), in increments of <code><a href="../../GPhoto2/CameraWidget/Range.html#step%3AFloat32-instance-method">#step</a></code>.</p>
+
 
 
 
@@ -468,7 +485,7 @@
   </h2>
   
     
-      <a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_widgets/range.cr#L5" target="_blank">
+      <a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_widgets/range.cr#L7" target="_blank">
         gphoto2/camera_widgets/range.cr
       </a>
     
@@ -518,6 +535,20 @@
     Instance Method Summary
   </h2>
   <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#%3D%3D%28other%3AInt%29%3ABool-instance-method" class="signature"><strong>#==</strong>(other : Int) : Bool</a>
+        
+          <div class="summary"><p>Compares the <code>#value</code> with the given number numerically, instead of using <code>#to_s</code> (which would give i.e.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#%3D%3D%28other%3AFloat%29%3ABool-instance-method" class="signature"><strong>#==</strong>(other : Float) : Bool</a>
+        
+          <div class="summary"><p>Compares the <code>#value</code> with the given number numerically, instead of using <code>#to_s</code> (which would give i.e.</p></div>
+        
+      </li>
     
       <li class="entry-summary">
         <a href="#%3D%3D%28other%3ANumber%29%3ABool-instance-method" class="signature"><strong>#==</strong>(other : Number) : Bool</a>
@@ -871,6 +902,56 @@
     Instance Method Detail
   </h2>
   
+    <div class="entry-detail" id="==(other:Int):Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>==</strong>(other : Int) : Bool
+
+        <a class="method-permalink" href="#%3D%3D%28other%3AInt%29%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Compares the <code>#value</code> with the given number numerically, instead
+of using <code>#to_s</code> (which would give i.e. <code>&quot;3.0&quot;</code> for <code>3</code>).</p>
+<p><span class="flag purple">NOTE</span>  The value is held as a C <code>float</code>, so the number is compared
+as such too, i.e. the way it's rounded when set (see <code>#value=</code>).</p>
+<pre><code class="language-crystal">camera[<span class="n">:exposurecompensation</span>] <span class="o">==</span> <span class="n">0</span></code></pre>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_widgets/range.cr#L81" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="==(other:Float):Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>==</strong>(other : Float) : Bool
+
+        <a class="method-permalink" href="#%3D%3D%28other%3AFloat%29%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Compares the <code>#value</code> with the given number numerically, instead
+of using <code>#to_s</code> (which would give i.e. <code>&quot;3.0&quot;</code> for <code>3</code>).</p>
+<p><span class="flag purple">NOTE</span>  The value is held as a C <code>float</code>, so the number is compared
+as such too, i.e. the way it's rounded when set (see <code>#value=</code>).</p>
+<pre><code class="language-crystal">camera[<span class="n">:exposurecompensation</span>] <span class="o">==</span> <span class="n">0</span></code></pre>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_widgets/range.cr#L87" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
     <div class="entry-detail" id="==(other:Number):Bool-instance-method">
       <div class="signature">
         
@@ -891,7 +972,7 @@ as such too, i.e. the way it's rounded when set (see <code>#value=</code>).</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_widgets/range.cr#L75" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_widgets/range.cr#L98" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -914,7 +995,7 @@ by <code>#value=</code>) numerically, or with <code>#to_s</code> if it's not a n
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_widgets/range.cr#L87" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_widgets/range.cr#L113" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -939,7 +1020,7 @@ choices (i.e. generic 32-bit ranges), use <code><a href="../../GPhoto2/CameraWid
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_widgets/range.cr#L33" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_widgets/range.cr#L39" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -960,7 +1041,7 @@ choices (i.e. generic 32-bit ranges), use <code><a href="../../GPhoto2/CameraWid
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_widgets/range.cr#L15" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_widgets/range.cr#L21" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -981,7 +1062,7 @@ choices (i.e. generic 32-bit ranges), use <code><a href="../../GPhoto2/CameraWid
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_widgets/range.cr#L21" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_widgets/range.cr#L27" target="_blank">View source</a>]
         
       </div>
     </div>

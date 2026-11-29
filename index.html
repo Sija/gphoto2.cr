@@ -172,6 +172,11 @@
       
     </li>
   
+  <li class=" " data-id="gphoto2/GPhoto2/CameraFileInfo/Dimensions" data-name="gphoto2::camerafileinfo::dimensions">
+      <a href="GPhoto2/CameraFileInfo/Dimensions.html">Dimensions</a>
+      
+    </li>
+  
   <li class=" " data-id="gphoto2/GPhoto2/CameraFileInfo/Fields" data-name="gphoto2::camerafileinfo::fields">
       <a href="GPhoto2/CameraFileInfo/Fields.html">Fields</a>
       
@@ -457,13 +462,19 @@ It also includes a facade to interact with the library in a more idiomatic Cryst
 <li>Camera identification</li>
 <li>Camera ability detection</li>
 <li>Camera connection reloading</li>
-<li>Filesystem access (r/w) [^1]</li>
-<li>Storage information [^1]</li>
-<li>Configuration (r/w) [^1]</li>
-<li>Image capture [^1]</li>
-<li>Live-view [^1]</li>
 </ul>
-<p>[^1]: Works only with supported cameras</p>
+<h3><a id="camera-supported" class="anchor" href="#camera-supported">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>Camera-supported</h3>
+<ul>
+<li>Image capture</li>
+<li>Live-view</li>
+<li>Configuration (r/w)</li>
+<li>Filesystem access (r/w)</li>
+<li>Storage information</li>
+</ul>
 <h2><a id="installation" class="anchor" href="#installation">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
@@ -485,13 +496,13 @@ It also includes a facade to interact with the library in a more idiomatic Cryst
     <use href="#octicon-link"/>
   </svg>
 </a>macOS</h4>
-<pre><code class="language-crystal">$ brew install libgphoto2</code></pre>
+<pre><code class="language-console">$ brew install libgphoto2</code></pre>
 <h4><a id="debianubuntu" class="anchor" href="#debianubuntu">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
   </svg>
 </a>Debian/Ubuntu</h4>
-<pre><code class="language-crystal">$ apt-get install libgphoto2-6 libgphoto2-dev libgphoto2-port12</code></pre>
+<pre><code class="language-console">$ apt-get install libgphoto2-6 libgphoto2-dev libgphoto2-port12</code></pre>
 <h3><a id="shard" class="anchor" href="#shard">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>
@@ -625,9 +636,9 @@ file.delete</code></pre>
   </svg>
 </a>Development</h2>
 <p>Enable debug mode by passing <code>DEBUG=1</code> env variable:</p>
-<pre><code class="language-crystal"><span class="t">DEBUG</span><span class="o">=</span><span class="n">1</span> crystal examples<span class="o">/</span>list_cameras.cr</code></pre>
+<pre><code class="language-console">DEBUG=1 crystal examples/list_cameras.cr</code></pre>
 <p>Run specs with:</p>
-<pre><code class="language-crystal">crystal spec</code></pre>
+<pre><code class="language-console">crystal spec</code></pre>
 <h2><a id="contributing" class="anchor" href="#contributing">
   <svg class="octicon-link" aria-hidden="true">
     <use href="#octicon-link"/>

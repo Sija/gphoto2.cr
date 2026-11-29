@@ -172,6 +172,11 @@
       
     </li>
   
+  <li class=" " data-id="gphoto2/GPhoto2/CameraFileInfo/Dimensions" data-name="gphoto2::camerafileinfo::dimensions">
+      <a href="../../GPhoto2/CameraFileInfo/Dimensions.html">Dimensions</a>
+      
+    </li>
+  
   <li class=" " data-id="gphoto2/GPhoto2/CameraFileInfo/Fields" data-name="gphoto2::camerafileinfo::fields">
       <a href="../../GPhoto2/CameraFileInfo/Fields.html">Fields</a>
       
@@ -491,7 +496,7 @@
   </h2>
   
     
-      <a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/context/callbacks.cr#L8" target="_blank">
+      <a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/context/callbacks.cr#L10" target="_blank">
         gphoto2/context/callbacks.cr
       </a>
     
@@ -538,6 +543,8 @@
     
       <li class="entry-summary">
         <a href="#set_callback%28key%2Ccallback_type%2Cargs%2Cpublic_setter%3Dtrue%2Cfallback%3Dnil%2C%26block%29-macro" class="signature"><strong>set_callback</strong>(key, callback_type, args, public_setter = <span class="n">true</span>, fallback = <span class="n">nil</span>, &block)</a>
+        
+          <div class="summary"><p>Defines the getter and setter (unless <em>public_setter</em> is <code>false</code>) of the <em>key</em> callback, with the given <em>callback_type</em>, along with the function set on the context, taking <em>args</em> and calling the <em>block</em>; <em>fallback</em> is given back to libgphoto2 instead when it raises (re-raised later on, see <code>Context#check!</code>).</p></div>
         
       </li>
     
@@ -635,7 +642,7 @@
       <li class="entry-summary">
         <a href="#last_error%3AString%7CNil-instance-method" class="signature"><strong>#last_error</strong> : String | Nil</a>
         
-          <div class="summary"><p>Returns the last error message reported by libgphoto2.</p></div>
+          <div class="summary"><p>Returns the last error message reported by libgphoto2 during the current call, or <code>nil</code> if there's none.</p></div>
         
       </li>
     
@@ -715,7 +722,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/context/callbacks.cr#L113" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/context/callbacks.cr#L127" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -742,10 +749,19 @@
         <a class="method-permalink" href="#set_callback%28key%2Ccallback_type%2Cargs%2Cpublic_setter%3Dtrue%2Cfallback%3Dnil%2C%26block%29-macro">#</a>
       </div>
       
+        <div class="doc">
+          
+          <p>Defines the getter and setter (unless <em>public_setter</em> is <code>false</code>)
+of the <em>key</em> callback, with the given <em>callback_type</em>, along with
+the function set on the context, taking <em>args</em> and calling
+the <em>block</em>; <em>fallback</em> is given back to libgphoto2 instead
+when it raises (re-raised later on, see <code>Context#check!</code>).</p>
+        </div>
+      
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/context/callbacks.cr#L9" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/context/callbacks.cr#L16" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -799,7 +815,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/context/callbacks.cr#L68" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/context/callbacks.cr#L75" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -845,7 +861,7 @@ were reported, or a generic <code><a href="../../GPhoto2/Error.html">GPhoto2::Er
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/context/callbacks.cr#L146" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/context/callbacks.cr#L160" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -866,7 +882,7 @@ were reported, or a generic <code><a href="../../GPhoto2/Error.html">GPhoto2::Er
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/context/callbacks.cr#L131" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/context/callbacks.cr#L145" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -909,7 +925,7 @@ of the callback being set.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/context/callbacks.cr#L121" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/context/callbacks.cr#L135" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -971,7 +987,7 @@ of the callback being set.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/context/callbacks.cr#L73" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/context/callbacks.cr#L80" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1006,13 +1022,18 @@ of the callback being set.</p>
       
         <div class="doc">
           
-          <p>Returns the last error message reported by libgphoto2.</p>
+          <p>Returns the last error message reported by libgphoto2 during the current
+call, or <code>nil</code> if there's none.</p>
+<p><span class="flag purple">NOTE</span>  The messages are cleared once the call is checked (see <code><a href="../../GPhoto2/Context/Callbacks.html#check%21%28rc%3AInt32%29%3AInt32-instance-method">#check!</a></code>),
+with the raised error carrying them instead (see <code><a href="../../GPhoto2/Context/Error.html">Context::Error</a></code>).</p>
+<p><span class="flag purple">NOTE</span>  Blank messages are skipped, since these carry no information
+(and are left out of the raised errors too, see <code><a href="../../GPhoto2/Context/Callbacks.html#check%21%28rc%3AInt32%29%3AInt32-instance-method">#check!</a></code>).</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/context/callbacks.cr#L108" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/context/callbacks.cr#L122" target="_blank">View source</a>]
         
       </div>
     </div>

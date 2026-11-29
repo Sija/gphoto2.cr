@@ -172,6 +172,11 @@
       
     </li>
   
+  <li class=" " data-id="gphoto2/GPhoto2/CameraFileInfo/Dimensions" data-name="gphoto2::camerafileinfo::dimensions">
+      <a href="../GPhoto2/CameraFileInfo/Dimensions.html">Dimensions</a>
+      
+    </li>
+  
   <li class=" " data-id="gphoto2/GPhoto2/CameraFileInfo/Fields" data-name="gphoto2::camerafileinfo::fields">
       <a href="../GPhoto2/CameraFileInfo/Fields.html">Fields</a>
       
@@ -443,6 +448,18 @@
 
 
 
+  <h2>
+    <a id="overview" class="anchor" href="#overview">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Overview
+  </h2>
+
+  <p>Represents a list of name and value pairs, returned by libgphoto2
+(i.e. the detected cameras, along with their ports).</p>
+
 
 
 
@@ -484,7 +501,7 @@
   </h2>
   
     
-      <a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_list.cr#L4" target="_blank">
+      <a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_list.cr#L6" target="_blank">
         gphoto2/camera_list.cr
       </a>
     
@@ -556,6 +573,13 @@
         <a href="#finalize-instance-method" class="signature"><strong>#finalize</strong></a>
         
           <div class="summary"><p>Finalizes object by freeing allocated memory.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#names%3AArray%28String%29-instance-method" class="signature"><strong>#names</strong> : Array(String)</a>
+        
+          <div class="summary"><p>Returns the names of the entries in the list.</p></div>
         
       </li>
     
@@ -685,7 +709,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_list.cr#L13" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_list.cr#L16" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -722,7 +746,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_list.cr#L23" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_list.cr#L26" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -746,7 +770,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_list.cr#L47" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_list.cr#L50" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -769,7 +793,7 @@ the first entry (see <code><a href="../GPhoto2/CameraList.html#each%28%26%3AEntr
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_list.cr#L36" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_list.cr#L39" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -790,7 +814,29 @@ the first entry (see <code><a href="../GPhoto2/CameraList.html#each%28%26%3AEntr
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_list.cr#L18" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_list.cr#L21" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="names:Array(String)-instance-method">
+      <div class="signature">
+        
+        def <strong>names</strong> : Array(String)
+
+        <a class="method-permalink" href="#names%3AArray%28String%29-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns the names of the entries in the list.</p>
+<p><span class="flag purple">NOTE</span>  Unlike <code>#map(&amp;.name)</code>, it doesn't read the values of the entries.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_list.cr#L59" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -811,7 +857,7 @@ the first entry (see <code><a href="../GPhoto2/CameraList.html#each%28%26%3AEntr
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_list.cr#L28" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_list.cr#L31" target="_blank">View source</a>]
         
       </div>
     </div>

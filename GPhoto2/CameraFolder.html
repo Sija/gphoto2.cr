@@ -172,6 +172,11 @@
       
     </li>
   
+  <li class=" " data-id="gphoto2/GPhoto2/CameraFileInfo/Dimensions" data-name="gphoto2::camerafileinfo::dimensions">
+      <a href="../GPhoto2/CameraFileInfo/Dimensions.html">Dimensions</a>
+      
+    </li>
+  
   <li class=" " data-id="gphoto2/GPhoto2/CameraFileInfo/Fields" data-name="gphoto2::camerafileinfo::fields">
       <a href="../GPhoto2/CameraFileInfo/Fields.html">Fields</a>
       
@@ -443,6 +448,19 @@
 
 
 
+  <h2>
+    <a id="overview" class="anchor" href="#overview">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Overview
+  </h2>
+
+  <p>Represents a folder on the camera filesystem.</p>
+<pre><code class="language-crystal">folder <span class="o">=</span> camera <span class="o">/</span> <span class="s">&quot;store_00010001/DCIM&quot;</span>
+folder.folders.map(<span class="o">&amp;</span>.name) <span class="c"># =&gt; [&quot;100D5100&quot;, ...]</span></code></pre>
+
 
 
 
@@ -482,14 +500,14 @@
   </h2>
   
     
-      <a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_folder.cr#L4" target="_blank">
+      <a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_folder.cr#L10" target="_blank">
         gphoto2/camera_folder.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_folder/compression.cr#L4" target="_blank">
+      <a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_folder/compression.cr#L4" target="_blank">
         gphoto2/camera_folder/compression.cr
       </a>
     
@@ -758,7 +776,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_folder.cr#L15" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_folder.cr#L21" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -795,7 +813,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_folder.cr#L73" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_folder.cr#L79" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -845,7 +863,7 @@ folder.cd(<span class="s">&quot;/x&quot;</span>).path       <span class="c"># =&
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_folder.cr#L68" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_folder.cr#L74" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -866,7 +884,7 @@ folder.cd(<span class="s">&quot;/x&quot;</span>).path       <span class="c"># =&
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_folder.cr#L143" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_folder.cr#L149" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -887,7 +905,7 @@ folder.cd(<span class="s">&quot;/x&quot;</span>).path       <span class="c"># =&
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_folder.cr#L150" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_folder.cr#L156" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -908,7 +926,7 @@ folder.cd(<span class="s">&quot;/x&quot;</span>).path       <span class="c"># =&
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_folder.cr#L53" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_folder.cr#L59" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -929,7 +947,7 @@ folder.cd(<span class="s">&quot;/x&quot;</span>).path       <span class="c"># =&
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_folder.cr#L48" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_folder.cr#L54" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -973,7 +991,7 @@ folder.cd(<span class="s">&quot;/x&quot;</span>).path       <span class="c"># =&
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_folder.cr#L27" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_folder.cr#L33" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -996,7 +1014,7 @@ folder.cd(<span class="s">&quot;/x&quot;</span>).path       <span class="c"># =&
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_folder.cr#L81" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_folder.cr#L87" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1017,7 +1035,7 @@ folder.cd(<span class="s">&quot;/x&quot;</span>).path       <span class="c"># =&
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_folder.cr#L43" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_folder.cr#L49" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1041,7 +1059,7 @@ a file (i.e. it's empty, ends with <code><a href="../GPhoto2/CameraFolder.html#/
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_folder.cr#L93" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_folder.cr#L99" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1066,7 +1084,7 @@ a file (i.e. it's empty, ends with <code><a href="../GPhoto2/CameraFolder.html#/
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_folder.cr#L103" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_folder.cr#L109" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1087,7 +1105,7 @@ a file (i.e. it's empty, ends with <code><a href="../GPhoto2/CameraFolder.html#/
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_folder.cr#L138" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_folder.cr#L144" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1108,7 +1126,7 @@ a file (i.e. it's empty, ends with <code><a href="../GPhoto2/CameraFolder.html#/
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_folder.cr#L133" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_folder.cr#L139" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1129,7 +1147,7 @@ a file (i.e. it's empty, ends with <code><a href="../GPhoto2/CameraFolder.html#/
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_folder.cr#L8" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_folder.cr#L14" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1150,7 +1168,7 @@ a file (i.e. it's empty, ends with <code><a href="../GPhoto2/CameraFolder.html#/
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_folder.cr#L32" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_folder.cr#L38" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1173,7 +1191,7 @@ a file (i.e. it's empty, ends with <code><a href="../GPhoto2/CameraFolder.html#/
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_folder.cr#L117" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_folder.cr#L123" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1194,7 +1212,7 @@ a file (i.e. it's empty, ends with <code><a href="../GPhoto2/CameraFolder.html#/
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_folder.cr#L37" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_folder.cr#L43" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1215,7 +1233,7 @@ a file (i.e. it's empty, ends with <code><a href="../GPhoto2/CameraFolder.html#/
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/6c05ffa/src/gphoto2/camera_folder.cr#L22" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_folder.cr#L28" target="_blank">View source</a>]
         
       </div>
     </div>
