@@ -362,8 +362,9 @@ module GPhoto2
     #
     # NOTE: Camera drivers not supporting reading files in chunks (or past
     # some offset, see `#write_to`) get the whole file downloaded instead.
-    # The data at hand already (i.e. of previews, see `#read`) is used
-    # as well, without reading it from the camera once again.
+    # The data at hand already (i.e. of previews, or of the files captured
+    # to the internal RAM of the camera, see `Camera#capture`) is used as
+    # well, without reading it from the camera once again.
     def read(offset : Int, size : Int) : Bytes
       raise ArgumentError.new("Negative offset: #{offset}") if offset.negative?
       raise ArgumentError.new("Offset too large: #{offset}") if offset > UInt64::MAX
