@@ -329,8 +329,7 @@ module GPhoto2
     # file.write_to(STDOUT)
     # ```
     def write_to(io : IO) : Nil
-      # Files not stored on the camera are available as a whole only
-      if @data_and_size || preview? || @unstored
+      if whole?
         write_data_to(io)
       else
         stream_to(io)
@@ -377,8 +376,7 @@ module GPhoto2
       size = Math.min(size.to_u64, UInt64::MAX - offset).to_i32
       return Bytes.empty if size.zero?
 
-      # Files not stored on the camera are available as a whole only
-      if @data_and_size || preview? || @unstored
+      if whole?
         slice_data(offset, size)
       else
         read_range(offset, size)
@@ -462,6 +460,13 @@ module GPhoto2
         get
       end
       get_data_and_size
+    end
+
+    # Whether the file data is to be used as a whole, rather than read from
+    # the camera in chunks: when it's at hand already, or when the file isn't
+    # stored on the camera, and so is available as a whole only.
+    private def whole? : Bool
+      !!@data_and_size || preview? || @unstored
     end
 
     private def get_data_and_size
