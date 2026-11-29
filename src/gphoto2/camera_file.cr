@@ -396,8 +396,10 @@ module GPhoto2
       end
     end
 
-    # Checks the *offset* and *size* of a range of the file, the latter
-    # being up to the end of the file when `nil`, returning both of them.
+    # Checks the *offset* and *size* of a range of the file, returning both
+    # of them, with the latter clamped, so that the range doesn't extend past
+    # the largest offset (which is also what it is when *size* is `nil`,
+    # meaning up to the end of the file).
     #
     # Raises `ArgumentError` if either one is negative, or if *offset* is
     # larger than `UInt64::MAX`, the largest one libgphoto2 takes.
