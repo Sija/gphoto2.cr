@@ -647,6 +647,7 @@ module GPhoto2
     # Returns the first *size* bytes of *buffer*, copied when that's less
     # than half of it, so that the (mostly) unused memory isn't held on to.
     private def trim(buffer : Bytes, size : Int32) : Bytes
+      return Bytes.empty if size.zero?
       size < buffer.size // 2 ? buffer[0, size].dup : buffer[0, size]
     end
 
