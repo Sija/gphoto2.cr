@@ -30,8 +30,8 @@ module GPhoto2
     # round trips, while some cameras might not handle these too large.
     CHUNK_SIZE = 1024 * 1024
 
-    # Maximum size of a file read by `#read`, since `Bytes`
-    # can't hold more than `Int32::MAX` bytes.
+    # Maximum size of a file (or of a range of it) read by `#read`,
+    # since `Bytes` can't hold more than `Int32::MAX` bytes.
     private MAX_READ_SIZE = Int32::MAX
 
     # Maximum size of a single chunk written by `#write_to`, since `Bytes`
