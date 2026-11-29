@@ -614,7 +614,10 @@ module GPhoto2
     end
 
     # Reads (at most) *size* bytes starting at *offset*, see `#read`.
-    private def read_range(offset : UInt64, size : Int32, type : Type = :normal) : Bytes
+    #
+    # NOTE: Of the file itself only, since that's what `#slice_data` falls
+    # back to, when reading the file in chunks is not supported.
+    private def read_range(offset : UInt64, size : Int32) : Bytes
       # Grown as needed, rather than allocated upfront, since the file might
       # be (much) smaller than *size* (i.e. when reading it up to its end)
       buffer = Bytes.new(Math.min(size, CHUNK_SIZE))
@@ -627,7 +630,7 @@ module GPhoto2
         end
         # Request chunks of (at most) a constant size from the camera
         chunk_size = Math.min(CHUNK_SIZE, buffer.size - count)
-        read = try_read_chunk(buffer[count, chunk_size], offset + count, type, first: count.zero?)
+        read = try_read_chunk(buffer[count, chunk_size], offset + count, :normal, first: count.zero?)
 
         # Drivers might not support reading files in chunks (see `#stream_to`),
         # in which case the file is downloaded as a whole instead
