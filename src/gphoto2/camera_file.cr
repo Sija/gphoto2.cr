@@ -344,9 +344,14 @@ module GPhoto2
     # *offset* is larger than `UInt64::MAX` (the largest one libgphoto2
     # takes). Unlike with `#read(offset, size)`, *size* isn't limited
     # to `Int32::MAX`, since the data isn't held in memory as a whole.
-    def write_to(io : IO, offset : Int = 0, size : Int? = nil) : Nil
+    #
+    # Returns the number of bytes written, which is less than *size* when
+    # the end of the file is reached. Compare it with the size promised
+    # upfront (i.e. in the `Content-Length` HTTP header, based on the size
+    # reported by the camera, see `#info`), since that might be bogus.
+    def write_to(io : IO, offset : Int = 0, size : Int? = nil) : UInt64
       offset, size = check_range(offset, size)
-      return if size.zero?
+      return 0_u64 if size.zero?
 
       if whole?
         write_data_to(io, offset, size)
@@ -517,25 +522,29 @@ module GPhoto2
         LibGPhoto2.gp_camera_file_get(@camera, folder, name, Type::Normal, self, context)
     end
 
-    # Writes (at most) *size* bytes of `#data` to *io*, starting at *offset*.
-    private def write_data_to(io : IO, offset : UInt64, size : UInt64) : Nil
+    # Writes (at most) *size* bytes of `#data` to *io*, starting at *offset*,
+    # returning the number of bytes written.
+    private def write_data_to(io : IO, offset : UInt64, size : UInt64) : UInt64
       # Written in chunks, since `Bytes` can't hold more than `Int32::MAX`
       # bytes, while files (i.e. videos) might be larger than that
       ptr, data_size = data, self.size
-      return if offset >= data_size
+      return 0_u64 if offset >= data_size
 
-      ptr, remaining = ptr + offset, Math.min(size, data_size - offset)
+      count = Math.min(size, data_size - offset)
+      ptr, remaining = ptr + offset, count
       while remaining > 0
         chunk_size = Math.min(remaining, MAX_SLICE_SIZE.to_u64)
         io.write(ptr.to_slice(chunk_size))
         ptr += chunk_size
         remaining -= chunk_size
       end
+      count
     end
 
     # Writes (at most) *size* bytes of the file to *io*, starting at
-    # *offset*, as read from the camera chunk by chunk.
-    private def stream_to(io : IO, offset : UInt64, size : UInt64) : Nil
+    # *offset*, as read from the camera chunk by chunk, returning the number
+    # of bytes written.
+    private def stream_to(io : IO, offset : UInt64, size : UInt64) : UInt64
       # Not larger than needed, i.e. when writing just a few bytes
       buffer = Bytes.new(Math.min(CHUNK_SIZE.to_u64, size).to_i32)
       count = 0_u64
@@ -549,7 +558,7 @@ module GPhoto2
           # past some offset (i.e. 4 GiB, for some PTP cameras), in which
           # case the file is downloaded as a whole, and written from where
           # the reading left off
-          return write_data_to(io, offset + count, size - count)
+          return count + write_data_to(io, offset + count, size - count)
         end
         # See `#_read`
         break if chunk_read.zero?
@@ -557,6 +566,7 @@ module GPhoto2
         io.write(buffer[0, chunk_read])
         count += chunk_read
       end
+      count
     end
 
     # Reads a chunk of the file starting at *offset* into *buffer*,

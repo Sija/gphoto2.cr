@@ -604,6 +604,48 @@ module GPhoto2
         end
       end
 
+      it "returns the number of bytes written" do
+        with_directory_camera do |camera|
+          stub_file_read(camera, data)
+          file = camera.blob("/DCIM/a.jpg")
+          file.write_to(IO::Memory.new).should eq data.size
+          file.write_to(IO::Memory.new, 123, CameraFile::CHUNK_SIZE * 2 + 7).should eq CameraFile::CHUNK_SIZE * 2 + 7
+          # Less than requested, when reaching the end of the file
+          file.write_to(IO::Memory.new, data.size - 10, 100).should eq 10
+          file.write_to(IO::Memory.new, data.size + 10).should eq 0
+          file.write_to(IO::Memory.new, 1, 0).should eq 0
+        end
+      end
+
+      it "returns the number of bytes written from the data at hand" do
+        with_directory_camera do |camera|
+          stub_file_read(camera, "hello".to_slice)
+          file = camera.blob("/DCIM/a.jpg")
+          file.data
+          file.write_to(IO::Memory.new).should eq 5
+          file.write_to(IO::Memory.new, 3, 10).should eq 2
+          file.write_to(IO::Memory.new, 10).should eq 0
+        end
+      end
+
+      it "returns the number of bytes written when the file is downloaded instead" do
+        with_directory_camera do |camera|
+          stub_file_read(camera, data, unsupported_from: 0_u64)
+          camera.blob("/DCIM/a.jpg").write_to(IO::Memory.new, 5, 10).should eq 10
+        end
+      end
+
+      it "counts both the bytes read in chunks and the ones written from the downloaded file" do
+        with_directory_camera do |camera|
+          limit = CameraFile::CHUNK_SIZE.to_u64
+          stub = stub_file_read(camera, data, unsupported_from: limit)
+          io = IO::Memory.new
+          camera.blob("/DCIM/a.jpg").write_to(io, limit - 5).should eq data.size - (limit - 5)
+          io.to_slice.should eq data[(limit - 5)..]
+          stub.downloads.should eq 1
+        end
+      end
+
       it "writes up to the end of the file without size given" do
         with_directory_camera do |camera|
           stub = stub_file_read(camera, data)
