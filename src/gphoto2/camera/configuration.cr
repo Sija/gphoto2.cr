@@ -334,17 +334,38 @@ module GPhoto2
         unrelated.each_value(&.changed = false)
         begin
           begin
-            update diff
+            save_values diff, unrelated, unrelated_values
           rescue ex : GPhoto2::Error
             # Cancelled operations (see `Context#cancel_callback`) must not be retried
             raise ex if ex.code == LibGPhoto2::GP_ERROR_CANCEL
             reload
             # Reloaded settings might be gone (or read-only) as well
-            update diff.select { |key, _| self[key]?.try { |widget| !widget.readonly? } }
+            save_values diff, unrelated, unrelated_values
           end
         ensure
           keep_unsaved(unrelated, unrelated_values, window)
         end
+      end
+
+      # Sets the *values* once again and saves them, skipping the ones
+      # which can't be set anymore (see `#reapply_value`), so that these
+      # don't keep the others from being restored.
+      #
+      # The unsaved changes of the skipped ones (i.e. made within the block
+      # of `#preserving_config`, after the setting changed its type) must not
+      # be saved along with the restored ones either, so these are set aside
+      # into *aside* (and *aside_values*), the same way as the unrelated ones
+      # (see `#restore_config`).
+      private def save_values(values : Hash(String, String), aside, aside_values) : Nil
+        values.each do |key, value|
+          next if reapply_value(key, value, flag: true)
+          next unless (widget = self[key]?) && widget.changed?
+
+          aside[key] = widget
+          aside_values[key] = widget.raw_value
+          widget.changed = false
+        end
+        save
       end
 
       # Returns the values of the *snapshot* which differ from the ones held
@@ -408,15 +429,20 @@ module GPhoto2
       # changed, if *flag* is set), unless the setting is gone, or became
       # read-only meanwhile (i.e. depending on the camera mode).
       #
-      # NOTE: Being called from within `ensure`, it must not mask the original
-      # exception, so the values not valid anymore (i.e. when their widget
-      # changed type along with the camera mode) are skipped as well.
-      private def reapply_value(key : String, value, *, flag : Bool) : Nil
-        return if !(widget = self[key]?) || widget.readonly?
+      # Returns `true` if the value has been set, `false` if it's been skipped.
+      #
+      # NOTE: The values not valid anymore (i.e. when their widget changed
+      # type along with the camera mode) are skipped as well, since these
+      # must neither keep the other values from being restored, nor mask
+      # the original exception (when called from within `ensure`).
+      private def reapply_value(key : String, value, *, flag : Bool) : Bool
+        return false if !(widget = self[key]?) || widget.readonly?
 
         widget.value = value
         flag_changed(widget) if flag
+        true
       rescue ArgumentError | GPhoto2::Exception
+        false
       end
 
       private def reset : Nil

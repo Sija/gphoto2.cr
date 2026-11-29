@@ -387,6 +387,54 @@ module GPhoto2
         end
       end
 
+      it "restores the other values when some are no longer valid" do
+        with_configured_camera do |camera|
+          camera.preserving_config do
+            camera.update(iso: 400, owner: "Jane")
+            # The setting changes its type (i.e. along with the camera mode)
+            FakeDriver.settings["owner"] = FakeDriver::Setting.new(:date, "2020-01-02T03:04:05Z")
+            camera.reload
+          end
+          FakeDriver.settings["iso"].value.should eq "100"
+          camera[:owner].value.should eq Time.utc(2020, 1, 2, 3, 4, 5)
+          camera.dirty?.should be_false
+        end
+      end
+
+      it "keeps the unsaved values of the ones no longer valid out of the restore" do
+        with_configured_camera do |camera|
+          camera.preserving_config do
+            camera.update(iso: 400)
+            # The setting changes its type (i.e. along with the camera mode)
+            FakeDriver.settings["owner"] = FakeDriver::Setting.new(:date, "2020-01-02T03:04:05Z")
+            camera.reload
+            camera[:owner] = Time.utc(2021, 1, 1)
+          end
+          FakeDriver.settings["iso"].value.should eq "100"
+          # Neither restored (as a text), nor saved along with the restore
+          FakeDriver.settings["owner"].value.should eq "2020-01-02T03:04:05Z"
+          camera[:owner].value.should eq Time.utc(2021, 1, 1)
+          camera.dirty?.should be_true
+        end
+      end
+
+      it "keeps the unsaved values of the ones no longer valid out of the retried restore" do
+        with_configured_camera do |camera|
+          camera.preserving_config do
+            camera.update(iso: 400)
+            FakeDriver.settings["owner"] = FakeDriver::Setting.new(:date, "2020-01-02T03:04:05Z")
+            camera.reload
+            camera[:owner] = Time.utc(2021, 1, 1)
+            # The first attempt to restore fails, making it reload and retry
+            FakeDriver.set_config_failures = 1
+          end
+          FakeDriver.settings["iso"].value.should eq "100"
+          FakeDriver.settings["owner"].value.should eq "2020-01-02T03:04:05Z"
+          camera[:owner].value.should eq Time.utc(2021, 1, 1)
+          camera.dirty?.should be_true
+        end
+      end
+
       it "restores the camera values of the ones saved within the block" do
         with_configured_camera do |camera|
           camera[:owner] = "Jane"
