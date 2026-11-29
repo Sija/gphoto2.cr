@@ -281,6 +281,190 @@ module GPhoto2
       end
     end
 
+    describe "#read(offset, size)" do
+      data = Bytes.new(CameraFile::CHUNK_SIZE * 3 + 123) { |i| (i % 251).to_u8 }
+
+      [{0, 10}, {5, 10}, {CameraFile::CHUNK_SIZE - 5, 10}, {123, CameraFile::CHUNK_SIZE * 2 + 7}].each do |(offset, size)|
+        it "reads #{size} bytes at #{offset} in chunks, without downloading the file" do
+          with_directory_camera do |camera|
+            stub = stub_file_read(camera, data)
+            camera.blob("/DCIM/a.jpg").read(offset, size).should eq data[offset, size]
+            stub.downloads.should eq 0
+          end
+        end
+      end
+
+      it "reads the range despite the camera returning less data than requested" do
+        with_directory_camera do |camera|
+          stub = stub_file_read(camera, data, max_read_size: 1000_u64)
+          camera.blob("/DCIM/a.jpg").read(500, 2500).should eq data[500, 2500]
+          stub.reads.should eq 3
+        end
+      end
+
+      it "returns less data when reaching the end of the file" do
+        with_directory_camera do |camera|
+          stub_file_read(camera, "hello".to_slice)
+          file = camera.blob("/DCIM/a.jpg")
+          file.read(3, 10).should eq "lo".to_slice
+          file.read(5, 10).should be_empty
+          file.read(100, 10).should be_empty
+        end
+      end
+
+      it "returns no data for zero size, without reading the file" do
+        with_directory_camera do |camera|
+          stub = stub_file_read(camera, "hello".to_slice)
+          camera.blob("/DCIM/a.jpg").read(1, 0).should be_empty
+          stub.reads.should eq 0
+          stub.downloads.should eq 0
+        end
+      end
+
+      it "downloads the file when reading in chunks is not supported" do
+        with_directory_camera do |camera|
+          stub = stub_file_read(camera, data, unsupported_from: 0_u64)
+          camera.blob("/DCIM/a.jpg").read(5, 10).should eq data[5, 10]
+          stub.downloads.should eq 1
+        end
+      end
+
+      it "downloads the file when reading in chunks is not supported past some offset" do
+        with_directory_camera do |camera|
+          limit = CameraFile::CHUNK_SIZE.to_u64
+          # Returning the first 5 bytes only, so that the rest is read past the limit
+          stub = stub_file_read(camera, data, unsupported_from: limit, max_read_size: 5_u64)
+          camera.blob("/DCIM/a.jpg").read(limit - 5, 10).should eq data[limit - 5, 10]
+          stub.downloads.should eq 1
+        end
+      end
+
+      it "downloads the file when reading the range fails right away" do
+        with_directory_camera do |camera|
+          # i.e. PTP cameras, for the files captured to their internal RAM
+          stub = stub_file_read(camera, data, unsupported_from: 0_u64, error: LibGPhoto2::GP_ERROR)
+          camera.blob("/DCIM/a.jpg").read(5, 10).should eq data[5, 10]
+          stub.downloads.should eq 1
+        end
+      end
+
+      it "raises when reading the rest of the range fails" do
+        with_directory_camera do |camera|
+          stub_file_read(camera, data, unsupported_from: CameraFile::CHUNK_SIZE.to_u64, error: LibGPhoto2::GP_ERROR_IO)
+          expect_raises(GPhoto2::Error, "Reading failed") do
+            camera.blob("/DCIM/a.jpg").read(0, CameraFile::CHUNK_SIZE + 10)
+          end
+        end
+      end
+
+      it "raises when the camera reports reading more data than requested" do
+        with_directory_camera do |camera|
+          stub_file_read(camera, "hello".to_slice, over_read: 1)
+          expect_raises(GPhoto2::Error, "Camera reported reading more data than requested") do
+            camera.blob("/DCIM/a.jpg").read(1, 2)
+          end
+        end
+      end
+
+      it "does not download the file when reading the range is cancelled" do
+        with_directory_camera do |camera|
+          stub = stub_file_read(camera, data, unsupported_from: 0_u64, error: LibGPhoto2::GP_ERROR_CANCEL)
+          error = expect_raises(GPhoto2::Error) do
+            camera.blob("/DCIM/a.jpg").read(5, 10)
+          end
+          error.code.should eq LibGPhoto2::GP_ERROR_CANCEL
+          stub.downloads.should eq 0
+        end
+      end
+
+      it "does not mistake callback exceptions for the lack of support" do
+        with_directory_camera do |camera|
+          stub = stub_file_read(camera, data, unsupported_from: 0_u64)
+          camera.context.idle_callback = -> : Nil {
+            raise GPhoto2::Error.from_code(LibGPhoto2::GP_ERROR_NOT_SUPPORTED)
+          }
+          expect_raises(GPhoto2::Error) do
+            camera.blob("/DCIM/a.jpg").read(5, 10)
+          end
+          stub.downloads.should eq 0
+        end
+      end
+
+      it "reads the range from the camera once again after closing the file" do
+        with_directory_camera do |camera|
+          stub = stub_file_read(camera, "hello".to_slice)
+          file = camera.blob("/DCIM/a.jpg")
+          file.data
+          file.close
+          file.read(1, 3).should eq "ell".to_slice
+          stub.reads.should eq 1
+          stub.downloads.should eq 1
+        end
+      end
+
+      it "raises for closed preview files" do
+        with_fake_camera do |camera|
+          file = camera.preview
+          file.close
+          expect_raises(GPhoto2::Exception, "Preview file has been closed") do
+            file.read(0, 1)
+          end
+        end
+      end
+
+      it "uses the data at hand already" do
+        with_directory_camera do |camera|
+          stub = stub_file_read(camera, "hello".to_slice)
+          file = camera.blob("/DCIM/a.jpg")
+          file.data
+          file.read(1, 3).should eq "ell".to_slice
+          file.read(4, 10).should eq "o".to_slice
+          file.read(10, 1).should be_empty
+          stub.reads.should eq 0
+          stub.downloads.should eq 1
+        end
+      end
+
+      it "returns the data of preview files" do
+        with_fake_camera do |camera|
+          FakeDriver.preview_data = "preview data"
+          camera.preview.read(8, 100).should eq "data".to_slice
+        end
+      end
+
+      it "raises on negative offset or size" do
+        with_directory_camera do |camera|
+          file = camera.blob("/DCIM/a.jpg")
+          expect_raises(ArgumentError, "Negative offset: -1") { file.read(-1, 1) }
+          expect_raises(ArgumentError, "Negative size: -1") { file.read(0, -1) }
+        end
+      end
+
+      it "raises on offset too large for libgphoto2" do
+        with_directory_camera do |camera|
+          expect_raises(ArgumentError, "Offset too large") do
+            camera.blob("/DCIM/a.jpg").read(UInt64::MAX.to_u128 + 1, 1)
+          end
+        end
+      end
+
+      it "returns no data at the largest offset, without reading the file" do
+        with_directory_camera do |camera|
+          stub = stub_file_read(camera, "hello".to_slice)
+          camera.blob("/DCIM/a.jpg").read(UInt64::MAX, 10).should be_empty
+          stub.reads.should eq 0
+        end
+      end
+
+      it "raises on size too large for Bytes" do
+        with_directory_camera do |camera|
+          expect_raises(ArgumentError, "Size too large") do
+            camera.blob("/DCIM/a.jpg").read(0, Int32::MAX.to_i64 + 1)
+          end
+        end
+      end
+    end
+
     describe "#to_slice" do
       it "returns a copy of the data, valid after the file is closed" do
         with_directory_camera do |camera|
@@ -401,6 +585,219 @@ module GPhoto2
           end
           io.size.should eq 0
           stub.downloads.should eq 0
+        end
+      end
+    end
+
+    describe "#write_to(io, offset, size)" do
+      data = Bytes.new(CameraFile::CHUNK_SIZE * 3 + 123) { |i| (i % 251).to_u8 }
+
+      [{0, 10}, {5, 10}, {CameraFile::CHUNK_SIZE - 5, 10}, {123, CameraFile::CHUNK_SIZE * 2 + 7}].each do |(offset, size)|
+        it "writes #{size} bytes at #{offset} in chunks, without downloading the file" do
+          with_directory_camera do |camera|
+            stub = stub_file_read(camera, data)
+            io = IO::Memory.new
+            camera.blob("/DCIM/a.jpg").write_to(io, offset, size)
+            io.to_slice.should eq data[offset, size]
+            stub.downloads.should eq 0
+          end
+        end
+      end
+
+      it "returns the number of bytes written" do
+        with_directory_camera do |camera|
+          stub_file_read(camera, data)
+          file = camera.blob("/DCIM/a.jpg")
+          file.write_to(IO::Memory.new).should eq data.size
+          file.write_to(IO::Memory.new, 123, CameraFile::CHUNK_SIZE * 2 + 7).should eq CameraFile::CHUNK_SIZE * 2 + 7
+          # Less than requested, when reaching the end of the file
+          file.write_to(IO::Memory.new, data.size - 10, 100).should eq 10
+          file.write_to(IO::Memory.new, data.size + 10).should eq 0
+          file.write_to(IO::Memory.new, 1, 0).should eq 0
+        end
+      end
+
+      it "returns the number of bytes written from the data at hand" do
+        with_directory_camera do |camera|
+          stub_file_read(camera, "hello".to_slice)
+          file = camera.blob("/DCIM/a.jpg")
+          file.data
+          file.write_to(IO::Memory.new).should eq 5
+          file.write_to(IO::Memory.new, 3, 10).should eq 2
+          file.write_to(IO::Memory.new, 10).should eq 0
+        end
+      end
+
+      it "returns the number of bytes written when the file is downloaded instead" do
+        with_directory_camera do |camera|
+          stub_file_read(camera, data, unsupported_from: 0_u64)
+          camera.blob("/DCIM/a.jpg").write_to(IO::Memory.new, 5, 10).should eq 10
+        end
+      end
+
+      it "counts both the bytes read in chunks and the ones written from the downloaded file" do
+        with_directory_camera do |camera|
+          limit = CameraFile::CHUNK_SIZE.to_u64
+          stub = stub_file_read(camera, data, unsupported_from: limit)
+          io = IO::Memory.new
+          camera.blob("/DCIM/a.jpg").write_to(io, limit - 5).should eq data.size - (limit - 5)
+          io.to_slice.should eq data[(limit - 5)..]
+          stub.downloads.should eq 1
+        end
+      end
+
+      it "writes up to the end of the file without size given" do
+        with_directory_camera do |camera|
+          stub = stub_file_read(camera, data)
+          io = IO::Memory.new
+          camera.blob("/DCIM/a.jpg").write_to(io, CameraFile::CHUNK_SIZE + 1)
+          io.to_slice.should eq data[(CameraFile::CHUNK_SIZE + 1)..]
+          stub.downloads.should eq 0
+        end
+      end
+
+      it "takes sizes larger than Bytes can hold" do
+        with_directory_camera do |camera|
+          stub_file_read(camera, "hello".to_slice)
+          io = IO::Memory.new
+          camera.blob("/DCIM/a.jpg").write_to(io, 1, UInt64::MAX)
+          io.to_s.should eq "ello"
+        end
+      end
+
+      it "writes the range despite the camera returning less data than requested" do
+        with_directory_camera do |camera|
+          stub = stub_file_read(camera, data, max_read_size: 1000_u64)
+          io = IO::Memory.new
+          camera.blob("/DCIM/a.jpg").write_to(io, 500, 2500)
+          io.to_slice.should eq data[500, 2500]
+          stub.reads.should eq 3
+        end
+      end
+
+      it "writes less data when reaching the end of the file" do
+        with_directory_camera do |camera|
+          stub_file_read(camera, "hello".to_slice)
+          file = camera.blob("/DCIM/a.jpg")
+          {3 => "lo", 5 => "", 100 => ""}.each do |offset, expected|
+            io = IO::Memory.new
+            file.write_to(io, offset, 10)
+            io.to_s.should eq expected
+          end
+        end
+      end
+
+      it "writes no data for zero size, without reading the file" do
+        with_directory_camera do |camera|
+          stub = stub_file_read(camera, "hello".to_slice)
+          io = IO::Memory.new
+          camera.blob("/DCIM/a.jpg").write_to(io, 1, 0)
+          io.size.should eq 0
+          stub.reads.should eq 0
+          stub.downloads.should eq 0
+        end
+      end
+
+      it "downloads the file when reading in chunks is not supported" do
+        with_directory_camera do |camera|
+          stub = stub_file_read(camera, data, unsupported_from: 0_u64)
+          io = IO::Memory.new
+          camera.blob("/DCIM/a.jpg").write_to(io, 5, 10)
+          io.to_slice.should eq data[5, 10]
+          stub.downloads.should eq 1
+        end
+      end
+
+      it "writes the rest of the range from the downloaded file when reading in chunks is not supported past some offset" do
+        with_directory_camera do |camera|
+          limit = CameraFile::CHUNK_SIZE.to_u64
+          # Returning the first 5 bytes only, so that the rest is read past the limit
+          stub = stub_file_read(camera, data, unsupported_from: limit, max_read_size: 5_u64)
+          io = IO::Memory.new
+          camera.blob("/DCIM/a.jpg").write_to(io, limit - 5, 10)
+          io.to_slice.should eq data[limit - 5, 10]
+          stub.downloads.should eq 1
+        end
+      end
+
+      it "downloads the file when reading the range fails right away" do
+        with_directory_camera do |camera|
+          # i.e. PTP cameras, for the files captured to their internal RAM
+          stub = stub_file_read(camera, data, unsupported_from: 0_u64, error: LibGPhoto2::GP_ERROR)
+          io = IO::Memory.new
+          camera.blob("/DCIM/a.jpg").write_to(io, 5, 10)
+          io.to_slice.should eq data[5, 10]
+          stub.downloads.should eq 1
+        end
+      end
+
+      it "raises when reading the rest of the range fails" do
+        with_directory_camera do |camera|
+          stub_file_read(camera, data, unsupported_from: CameraFile::CHUNK_SIZE.to_u64, error: LibGPhoto2::GP_ERROR_IO)
+          expect_raises(GPhoto2::Error, "Reading failed") do
+            camera.blob("/DCIM/a.jpg").write_to(IO::Memory.new, 5, CameraFile::CHUNK_SIZE + 10)
+          end
+        end
+      end
+
+      it "does not download the file when writing the range is cancelled" do
+        with_directory_camera do |camera|
+          stub = stub_file_read(camera, data, unsupported_from: 0_u64, error: LibGPhoto2::GP_ERROR_CANCEL)
+          error = expect_raises(GPhoto2::Error) do
+            camera.blob("/DCIM/a.jpg").write_to(IO::Memory.new, 5, 10)
+          end
+          error.code.should eq LibGPhoto2::GP_ERROR_CANCEL
+          stub.downloads.should eq 0
+        end
+      end
+
+      it "uses the data at hand already" do
+        with_directory_camera do |camera|
+          stub = stub_file_read(camera, "hello".to_slice)
+          file = camera.blob("/DCIM/a.jpg")
+          file.data
+          io = IO::Memory.new
+          file.write_to(io, 1, 3)
+          file.write_to(io, 4)
+          file.write_to(io, 10, 1)
+          io.to_s.should eq "ello"
+          stub.reads.should eq 0
+          stub.downloads.should eq 1
+        end
+      end
+
+      it "writes the data of preview files" do
+        with_fake_camera do |camera|
+          FakeDriver.preview_data = "preview data"
+          io = IO::Memory.new
+          camera.preview.write_to(io, 8)
+          io.to_s.should eq "data"
+        end
+      end
+
+      it "raises on negative offset or size" do
+        with_directory_camera do |camera|
+          file = camera.blob("/DCIM/a.jpg")
+          expect_raises(ArgumentError, "Negative offset: -1") { file.write_to(IO::Memory.new, -1) }
+          expect_raises(ArgumentError, "Negative size: -1") { file.write_to(IO::Memory.new, 0, -1) }
+        end
+      end
+
+      it "raises on offset too large for libgphoto2" do
+        with_directory_camera do |camera|
+          expect_raises(ArgumentError, "Offset too large") do
+            camera.blob("/DCIM/a.jpg").write_to(IO::Memory.new, UInt64::MAX.to_u128 + 1)
+          end
+        end
+      end
+
+      it "writes no data at the largest offset, without reading the file" do
+        with_directory_camera do |camera|
+          stub = stub_file_read(camera, "hello".to_slice)
+          io = IO::Memory.new
+          camera.blob("/DCIM/a.jpg").write_to(io, UInt64::MAX)
+          io.size.should eq 0
+          stub.reads.should eq 0
         end
       end
     end

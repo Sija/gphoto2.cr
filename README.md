@@ -171,6 +171,12 @@ folder.files.map(&.name)
 file = files.first
 file.save
 
+# ...or read just a part of it (i.e. the first 2 bytes)
+file.read(0, 2) # => Bytes[255, 216]
+
+# ...or write just a part of it (i.e. skipping its first 1 KiB)
+file.write_to(STDOUT, 1024)
+
 # ...and then delete it from the camera
 file.delete
 ```

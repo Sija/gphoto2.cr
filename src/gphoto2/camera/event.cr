@@ -32,8 +32,8 @@ module GPhoto2
       # ```
       #
       # NOTE: This method is blocking, as is waiting for each of the events,
-      # so the other fibers don't get to run in the meantime (unless built
-      # with `-Dpreview_mt`). To stop waiting while there are no events, use
+      # so the other fibers running on the same thread don't get to run in
+      # the meantime. To stop waiting while there are no events, use
       # `#wait` to wait for them one by one, or set `Context#cancel_callback`,
       # which drivers (i.e. PTP) check while waiting, making this method
       # raise `GPhoto2::Error` with `GP_ERROR_CANCEL` code.
