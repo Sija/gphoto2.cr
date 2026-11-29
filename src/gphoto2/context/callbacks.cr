@@ -112,8 +112,11 @@ module GPhoto2
       @callback_state = CallbackState.new
 
       # Returns the last error message reported by libgphoto2.
+      #
+      # NOTE: Blank messages are skipped, since these carry no information
+      # (and are left out of the raised errors too, see `#check!`).
       def last_error : String?
-        @callback_state.messages.last?
+        @callback_state.messages.reverse_each.find(&.presence)
       end
 
       # Sets up tracking of the error messages (see `#last_error`).

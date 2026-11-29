@@ -93,6 +93,14 @@ module GPhoto2
         context.close
       end
 
+      it "skips the blank messages when tracking the last error" do
+        context = Context.new
+        LibGPhoto2.gp_context_error(context, "boom")
+        LibGPhoto2.gp_context_error(context, " ")
+        context.last_error.should eq "boom"
+        context.close
+      end
+
       it "keeps tracking the last error after removing error callback" do
         context = Context.new
         context.error_callback = ->(_message : String) { nil }
