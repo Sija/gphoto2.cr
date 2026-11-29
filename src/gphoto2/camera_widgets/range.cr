@@ -10,6 +10,10 @@ module GPhoto2
 
       private CHOICES_EPSILON = 1e-4
 
+      # `Float32::MAX` as an integer (which it is), so that the other numbers
+      # (i.e. `BigDecimal`) can be compared with it exactly.
+      private FLOAT32_MAX_INTEGER = Float32::MAX.to_u128
+
       # Relative tolerance for floating-point roundoff, way below `CHOICES_EPSILON`.
       private ROUNDOFF_EPSILON = 1e-9
 
@@ -74,10 +78,31 @@ module GPhoto2
       # ```
       # camera[:exposurecompensation] == 0
       # ```
+      def ==(other : Int) : Bool
+        get_value == other.to_f32
+      rescue OverflowError
+        false
+      end
+
+      # :ditto:
+      def ==(other : Float) : Bool
+        # Numbers out of the `Float32` range can't be set (see `#value=`), so
+        # these never equal the value, including the ones which would be
+        # rounded to `Float32::MAX` (rather than becoming infinite)
+        if -Float32::MAX <= other <= Float32::MAX
+          return get_value == other.to_f32!
+        end
+        false
+      end
+
+      # :ditto:
       def ==(other : Number) : Bool
-        # Numbers out of the `Float32` range become infinite (or NaN),
-        # which never equal the (finite) value
-        get_value == other.to_f32!
+        # Checked against the bounds exactly, before converting them, since
+        # converting (i.e. a `BigDecimal`) might round them to `Float32::MAX`
+        return false unless other.abs <= FLOAT32_MAX_INTEGER
+
+        # Compared as floats are, i.e. the way these are rounded when set
+        self == other.to_f64
       end
 
       # Compares the `#value` with the number given as a string (as accepted
@@ -87,7 +112,9 @@ module GPhoto2
       # camera[:exposurecompensation] == "0.30"
       # ```
       def ==(other : String) : Bool
-        (number = other.to_f64?) ? self == number : super
+        # Parsed the same way as by `#value=`, so that i.e. `"3.40282347e38"`
+        # (rounded to `Float32::MAX` when set) still equals the value
+        (number = other.to_f32?) ? self == number : super
       end
 
       protected def get_value
