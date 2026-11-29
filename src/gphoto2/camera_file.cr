@@ -480,9 +480,9 @@ module GPhoto2
         LibGPhoto2.gp_file_set_data_and_size(self, data, size)
     end
 
-    private def get(type = Type::Normal)
+    private def get
       context.check! \
-        LibGPhoto2.gp_camera_file_get(@camera, folder, name, type, self, context)
+        LibGPhoto2.gp_camera_file_get(@camera, folder, name, Type::Normal, self, context)
     end
 
     # Writes `#data` to *io*, starting at *offset*.
@@ -502,12 +502,12 @@ module GPhoto2
     end
 
     # Writes the file to *io*, as read from the camera chunk by chunk.
-    private def stream_to(io : IO, type : Type = :normal) : Nil
+    private def stream_to(io : IO) : Nil
       buffer = Bytes.new(CHUNK_SIZE)
       offset = 0_u64
 
       loop do
-        unless size = try_read_chunk(buffer, offset, type)
+        unless size = try_read_chunk(buffer, offset)
           # Drivers might not support reading files in chunks at all, or
           # past some offset (i.e. 4 GiB, for some PTP cameras), in which
           # case the file is downloaded as a whole, and written from where
@@ -533,9 +533,9 @@ module GPhoto2
     # cameras (stored under `/`, not on any of the storages), which are
     # available from the cache only. The file is then downloaded as a whole
     # instead, which fails on its own if it's not available at all.
-    private def try_read_chunk(buffer : Bytes, offset : UInt64, type : Type, *, first : Bool = offset.zero?) : UInt64?
+    private def try_read_chunk(buffer : Bytes, offset : UInt64, *, first : Bool = offset.zero?) : UInt64?
       size = buffer.size.to_u64
-      rc = LibGPhoto2.gp_camera_file_read(@camera, folder, name, type,
+      rc = LibGPhoto2.gp_camera_file_read(@camera, folder, name, Type::Normal,
         offset, buffer, pointerof(size), context)
 
       tolerated = context.check?(rc) do |code|
@@ -558,11 +558,11 @@ module GPhoto2
       size
     end
 
-    private def _read(type = Type::Normal) : Bytes
+    private def _read : Bytes
       # Knowing the file size upfront allows allocating a buffer of the
       # right size (+1 byte, so that the end of file is detected without
       # growing it), otherwise it grows as needed.
-      capacity = expected_size(type).try do |size|
+      capacity = expected_size.try do |size|
         # NOTE: Capped before adding 1, since the size might be bogus
         (Math.min(size, MAX_PREALLOCATED_SIZE.to_u64 - 1) + 1).to_i32
       end
@@ -579,7 +579,7 @@ module GPhoto2
             # The file might end right at the limit, which needs to be
             # checked before giving up
             # (see below for the lack of support)
-            unless size = try_read_chunk(Bytes.new(1), offset.to_u64, type)
+            unless size = try_read_chunk(Bytes.new(1), offset.to_u64)
               return to_slice
             end
             break if size.zero?
@@ -597,7 +597,7 @@ module GPhoto2
         end
         # Request chunks of (at most) a constant size from the camera
         chunk_size = Math.min(CHUNK_SIZE, buffer.size - offset)
-        size = try_read_chunk(buffer[offset, chunk_size], offset.to_u64, type)
+        size = try_read_chunk(buffer[offset, chunk_size], offset.to_u64)
 
         # Drivers might not support reading files in chunks (see `#stream_to`),
         # in which case the file is downloaded as a whole instead
@@ -614,9 +614,6 @@ module GPhoto2
     end
 
     # Reads (at most) *size* bytes starting at *offset*, see `#read`.
-    #
-    # NOTE: Of the file itself only, since that's what `#slice_data` falls
-    # back to, when reading the file in chunks is not supported.
     private def read_range(offset : UInt64, size : Int32) : Bytes
       # Grown as needed, rather than allocated upfront, since the file might
       # be (much) smaller than *size* (i.e. when reading it up to its end)
@@ -630,7 +627,7 @@ module GPhoto2
         end
         # Request chunks of (at most) a constant size from the camera
         chunk_size = Math.min(CHUNK_SIZE, buffer.size - count)
-        read = try_read_chunk(buffer[count, chunk_size], offset + count, :normal, first: count.zero?)
+        read = try_read_chunk(buffer[count, chunk_size], offset + count, first: count.zero?)
 
         # Drivers might not support reading files in chunks (see `#stream_to`),
         # in which case the file is downloaded as a whole instead
@@ -661,18 +658,14 @@ module GPhoto2
     end
 
     # Returns the size of the file as reported by the camera, if known.
-    private def expected_size(type : Type) : UInt64?
+    private def expected_size : UInt64?
       rc = LibGPhoto2.gp_camera_file_get_info(@camera, folder, name, out info, context)
 
       # Cancellation (see `Context#cancel_callback`) must not be mistaken
       # for the file info not being available
       return unless context.check?(rc, &.!= LibGPhoto2::GP_ERROR_CANCEL)
 
-      file_info = CameraFileInfo.new(info)
-      case type
-      when .normal?  then file_info.file?.try(&.size)
-      when .preview? then file_info.preview?.try(&.size)
-      end
+      CameraFileInfo.new(info).file?.try(&.size)
     end
 
     private def get_mime_type
