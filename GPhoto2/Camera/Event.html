@@ -496,7 +496,7 @@
   </h2>
   
     
-      <a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera/event.cr#L4" target="_blank">
+      <a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera/event.cr#L4" target="_blank">
         gphoto2/camera/event.cr
       </a>
     
@@ -593,8 +593,8 @@ camera.each_event <span class="k">do</span> <span class="o">|</span>event<span c
   <span class="k">end</span>
 <span class="k">end</span></code></pre>
 <p><span class="flag purple">NOTE</span>  This method is blocking, as is waiting for each of the events,
-so the other fibers don't get to run in the meantime (unless built
-with <code>-Dpreview_mt</code>). To stop waiting while there are no events, use
+so the other fibers running on the same thread don't get to run in
+the meantime. To stop waiting while there are no events, use
 <code><a href="../../GPhoto2/Camera/Event.html#wait%28timeout%3ATime%3A%3ASpan%3D2.seconds%29%3ACameraEvent-instance-method">#wait</a></code> to wait for them one by one, or set <code>Context#cancel_callback</code>,
 which drivers (i.e. PTP) check while waiting, making this method
 raise <code><a href="../../GPhoto2/Error.html">GPhoto2::Error</a></code> with <code>GP_ERROR_CANCEL</code> code.</p>
@@ -603,7 +603,7 @@ raise <code><a href="../../GPhoto2/Error.html">GPhoto2::Error</a></code> with <c
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera/event.cr#L40" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera/event.cr#L40" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -627,7 +627,7 @@ arrives within the given <em>timeout</em>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera/event.cr#L11" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera/event.cr#L11" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -651,7 +651,7 @@ no matching event arrives within the given <em>timeout</em>.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera/event.cr#L53" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera/event.cr#L53" target="_blank">View source</a>]
         
       </div>
     </div>

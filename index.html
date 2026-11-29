@@ -627,6 +627,12 @@ folder.files.map(<span class="o">&amp;</span>.name)
 file <span class="o">=</span> files.first
 file.save
 
+<span class="c"># ...or read just a part of it (i.e. the first 2 bytes)</span>
+file.read(<span class="n">0</span>, <span class="n">2</span>) <span class="c"># =&gt; Bytes[255, 216]</span>
+
+<span class="c"># ...or write just a part of it (i.e. skipping its first 1 KiB)</span>
+file.write_to(<span class="t">STDOUT</span>, <span class="n">1024</span>)
+
 <span class="c"># ...and then delete it from the camera</span>
 file.delete</code></pre>
 <p>More examples can be found in <a href="https://github.com/Sija/gphoto2.cr/tree/master/examples"><code>examples/</code></a>. Documentation can be generated using <code>crystal doc</code> task or <a href="https://sija.github.io/gphoto2.cr">browsed online</a>.</p>

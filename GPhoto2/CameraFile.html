@@ -501,7 +501,7 @@ file.save(<span class="s">&quot;photo.jpg&quot;</span>)</code></pre>
   </h2>
   
     
-      <a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L11" target="_blank">
+      <a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L11" target="_blank">
         gphoto2/camera_file.cr
       </a>
     
@@ -537,7 +537,7 @@ file.save(<span class="s">&quot;photo.jpg&quot;</span>)</code></pre>
       
       <dd class="entry-const-doc">
         <p>Maximum size of a chunk requested from the camera at once by <code><a href="../GPhoto2/CameraFile.html#read%3ABytes-instance-method">#read</a></code>
-and <code><a href="../GPhoto2/CameraFile.html#write_to%28io%3AIO%29%3ANil-instance-method">#write_to</a></code>, the same as used by libgphoto2 itself for reading
+and <code><a href="../GPhoto2/CameraFile.html#write_to%28io%3AIO%2Coffset%3AInt%3D0%2Csize%3AInt%7CNil%3Dnil%29%3AUInt64-instance-method">#write_to</a></code>, the same as used by libgphoto2 itself for reading
 files in chunks (i.e. in its PTP driver). Larger chunks mean fewer
 round trips, while some cameras might not handle these too large.</p>
       </dd>
@@ -718,6 +718,13 @@ is unknown (otherwise named after it, i.e. <code>capture_preview.ppm</code>).</p
       </li>
     
       <li class="entry-summary">
+        <a href="#read%28offset%3AInt%2Csize%3AInt%29%3ABytes-instance-method" class="signature"><strong>#read</strong>(offset : Int, size : Int) : Bytes</a>
+        
+          <div class="summary"><p>Reads (at most) <em>size</em> bytes of the file directly from the camera, starting at <em>offset</em>, without downloading the whole file.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
         <a href="#read%3ABytes-instance-method" class="signature"><strong>#read</strong> : Bytes</a>
         
           <div class="summary"><p>Reads file directly from the camera.</p></div>
@@ -753,7 +760,7 @@ is unknown (otherwise named after it, i.e. <code>capture_preview.ppm</code>).</p
       </li>
     
       <li class="entry-summary">
-        <a href="#write_to%28io%3AIO%29%3ANil-instance-method" class="signature"><strong>#write_to</strong>(io : IO) : Nil</a>
+        <a href="#write_to%28io%3AIO%2Coffset%3AInt%3D0%2Csize%3AInt%7CNil%3Dnil%29%3AUInt64-instance-method" class="signature"><strong>#write_to</strong>(io : IO, offset : Int = <span class="n">0</span>, size : Int | Nil = <span class="n">nil</span>) : UInt64</a>
         
           <div class="summary"><p>Writes file <code><a href="../GPhoto2/CameraFile.html#data%3APointer%28UInt8%29-instance-method">#data</a></code> to the given <em>io</em>, without copying it first.</p></div>
         
@@ -868,7 +875,7 @@ a file (i.e. it's empty, ends with <code>/</code>, <code>.</code> or <code>..</c
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L114" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L114" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -890,7 +897,7 @@ a file (i.e. it's empty, ends with <code>/</code>, <code>.</code> or <code>..</c
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L124" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L124" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -929,7 +936,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L133" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L133" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -950,7 +957,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L189" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L189" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -971,7 +978,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L299" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L299" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -993,7 +1000,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L260" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L260" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1014,7 +1021,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L184" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L184" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1035,7 +1042,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L173" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L173" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1058,7 +1065,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L141" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L141" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1080,7 +1087,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L388" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L471" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1102,7 +1109,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L156" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L156" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1123,7 +1130,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L168" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L168" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1144,7 +1151,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L46" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L46" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1166,7 +1173,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L163" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L163" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1187,7 +1194,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L53" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L53" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1208,7 +1215,41 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L178" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L178" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="read(offset:Int,size:Int):Bytes-instance-method">
+      <div class="signature">
+        
+        def <strong>read</strong>(offset : Int, size : Int) : Bytes
+
+        <a class="method-permalink" href="#read%28offset%3AInt%2Csize%3AInt%29%3ABytes-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Reads (at most) <em>size</em> bytes of the file directly from the camera,
+starting at <em>offset</em>, without downloading the whole file.</p>
+<p>Returns less than <em>size</em> bytes when the end of the file is reached
+(or none, when <em>offset</em> is past it).</p>
+<pre><code class="language-crystal"><span class="c"># Read the first 2 bytes (i.e. the JPEG marker)</span>
+file.read(<span class="n">0</span>, <span class="n">2</span>) <span class="c"># =&gt; Bytes[255, 216]</span></code></pre>
+<p>Raises <code>ArgumentError</code> if <em>offset</em> or <em>size</em> is negative, if <em>offset</em>
+is larger than <code>UInt64::MAX</code> (the largest one libgphoto2 takes), or if
+<em>size</em> is larger than <code>Int32::MAX</code>, which <code>Bytes</code> can't hold.</p>
+<p><span class="flag purple">NOTE</span>  Camera drivers not supporting reading files in chunks (or past
+some offset, see <code><a href="../GPhoto2/CameraFile.html#write_to%28io%3AIO%2Coffset%3AInt%3D0%2Csize%3AInt%7CNil%3Dnil%29%3AUInt64-instance-method">#write_to</a></code>) get the whole file downloaded instead.
+The data at hand already (i.e. of previews, or of the files captured
+to the internal RAM of the camera, see <code>Camera#capture</code>) is used as
+well, without reading it from the camera once again.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L401" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1232,7 +1273,7 @@ camera (see <code>Camera#capture</code>) aren't stored on the camera, so their
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L345" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L377" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1253,14 +1294,14 @@ in the current working directory.</p>
 separator), the file is saved inside of it, under its <code><a href="../GPhoto2/CameraFile.html#name-instance-method">#name</a></code>.</p>
 <p><span class="flag purple">NOTE</span>  An existing file is overwritten only once the whole file has
 been downloaded, while a new one is written as the data is read from
-the camera (see <code><a href="../GPhoto2/CameraFile.html#write_to%28io%3AIO%29%3ANil-instance-method">#write_to</a></code>) into a temporary file, which is renamed
+the camera (see <code><a href="../GPhoto2/CameraFile.html#write_to%28io%3AIO%2Coffset%3AInt%3D0%2Csize%3AInt%7CNil%3Dnil%29%3AUInt64-instance-method">#write_to</a></code>) into a temporary file, which is renamed
 to <em>path</em> once done, or removed if that fails.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L203" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L203" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1281,7 +1322,7 @@ to <em>path</em> once done, or removed if that fails.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L304" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L304" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1302,7 +1343,7 @@ to <em>path</em> once done, or removed if that fails.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L150" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L150" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1320,42 +1361,68 @@ to <em>path</em> once done, or removed if that fails.</p>
           <p>Returns a copy of file <code><a href="../GPhoto2/CameraFile.html#data%3APointer%28UInt8%29-instance-method">#data</a></code> as <code>Bytes</code>.</p>
 <p><span class="flag purple">NOTE</span>  The data is copied, since the original buffer is owned by
 libgphoto2, and freed along with the file (see <code><a href="../GPhoto2/CameraFile.html#close%3ANil-instance-method">#close</a></code>).
-Use <code><a href="../GPhoto2/CameraFile.html#write_to%28io%3AIO%29%3ANil-instance-method">#write_to</a></code> or <code><a href="../GPhoto2/CameraFile.html#save%28path%3APath%7CString%3Dname%29%3ANil-instance-method">#save</a></code> to avoid the copy.</p>
+Use <code><a href="../GPhoto2/CameraFile.html#write_to%28io%3AIO%2Coffset%3AInt%3D0%2Csize%3AInt%7CNil%3Dnil%29%3AUInt64-instance-method">#write_to</a></code> or <code><a href="../GPhoto2/CameraFile.html#save%28path%3APath%7CString%3Dname%29%3ANil-instance-method">#save</a></code> to avoid the copy.</p>
 <p><span class="flag purple">NOTE</span>  Raises <code>OverflowError</code> for files larger than <code>Int32::MAX</code> bytes,
-which <code>Bytes</code> can't hold; use <code><a href="../GPhoto2/CameraFile.html#write_to%28io%3AIO%29%3ANil-instance-method">#write_to</a></code> or <code><a href="../GPhoto2/CameraFile.html#save%28path%3APath%7CString%3Dname%29%3ANil-instance-method">#save</a></code> for those instead.</p>
+which <code>Bytes</code> can't hold; use <code><a href="../GPhoto2/CameraFile.html#write_to%28io%3AIO%2Coffset%3AInt%3D0%2Csize%3AInt%7CNil%3Dnil%29%3AUInt64-instance-method">#write_to</a></code> or <code><a href="../GPhoto2/CameraFile.html#save%28path%3APath%7CString%3Dname%29%3ANil-instance-method">#save</a></code> for those instead.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L316" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L316" target="_blank">View source</a>]
         
       </div>
     </div>
   
-    <div class="entry-detail" id="write_to(io:IO):Nil-instance-method">
+    <div class="entry-detail" id="write_to(io:IO,offset:Int=0,size:Int|Nil=nil):UInt64-instance-method">
       <div class="signature">
         
-        def <strong>write_to</strong>(io : IO) : Nil
+        def <strong>write_to</strong>(io : IO, offset : Int = <span class="n">0</span>, size : Int | Nil = <span class="n">nil</span>) : UInt64
 
-        <a class="method-permalink" href="#write_to%28io%3AIO%29%3ANil-instance-method">#</a>
+        <a class="method-permalink" href="#write_to%28io%3AIO%2Coffset%3AInt%3D0%2Csize%3AInt%7CNil%3Dnil%29%3AUInt64-instance-method">#</a>
       </div>
       
         <div class="doc">
           
           <p>Writes file <code><a href="../GPhoto2/CameraFile.html#data%3APointer%28UInt8%29-instance-method">#data</a></code> to the given <em>io</em>, without copying it first.</p>
+<p>Writes (at most) <em>size</em> bytes of the file, starting at <em>offset</em>, when
+given, or up to the end of the file otherwise, writing less when the
+end of the file is reached (or nothing, when <em>offset</em> is past it).</p>
 <p>Unless the data is at hand already (i.e. of previews, or after
 accessing <code><a href="../GPhoto2/CameraFile.html#data%3APointer%28UInt8%29-instance-method">#data</a></code>), it's read from the camera in chunks, so that the
 whole file is never held in memory (i.e. for large videos). Camera
-drivers not supporting that get the whole file downloaded instead.</p>
+drivers not supporting that at all, or past some offset (i.e. 4 GiB,
+for some PTP cameras) get the whole file downloaded instead.</p>
 <pre><code class="language-crystal">file <span class="o">=</span> camera.preview
-file.write_to(<span class="t">STDOUT</span>)</code></pre>
+file.write_to(<span class="t">STDOUT</span>)
+
+<span class="c"># Write the file, skipping its first 1 KiB</span>
+file.write_to(<span class="t">STDOUT</span>, <span class="n">1024</span>)
+
+<span class="c"># Write (at most) 1 KiB of the file, starting at 512 bytes</span>
+file.write_to(<span class="t">STDOUT</span>, <span class="n">512</span>, <span class="n">1024</span>)</code></pre>
+<p>Raises <code>ArgumentError</code> if <em>offset</em> or <em>size</em> is negative, or if
+<em>offset</em> is larger than <code>UInt64::MAX</code> (the largest one libgphoto2
+takes). Unlike with <code><a href="../GPhoto2/CameraFile.html#read%28offset%3AInt%2Csize%3AInt%29%3ABytes-instance-method">#read(offset, size)</a></code>, <em>size</em> isn't limited
+to <code>Int32::MAX</code>, since the data isn't held in memory as a whole.</p>
+<p>Returns the number of bytes written, which is less than <em>size</em> when
+the end of the file is reached. Compare it with the size promised
+upfront (i.e. in the <code>Content-Length</code> HTTP header, based on the size
+reported by the camera, see <code><a href="../GPhoto2/CameraFile.html#info%3ACameraFileInfo-instance-method">#info</a></code>), since that might be bogus.</p>
+<p><span class="flag purple">NOTE</span>  When writing the ranges of the same file over and over (i.e.
+serving HTTP <code>Range</code> requests), keep using the same <code><a href="../GPhoto2/CameraFile.html">CameraFile</a></code>, since
+camera drivers not supporting reading files in chunks get the whole
+file downloaded for each one of them otherwise (kept until <code><a href="../GPhoto2/CameraFile.html#close%3ANil-instance-method">#close</a></code>).
+Reading from the camera is blocking, so the other fibers running on
+the same thread don't get to run while each chunk is read. In
+multithreaded environments, the camera must not be accessed from
+multiple threads at once (i.e. guard it with a <code>Mutex</code>).</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4eebc4d/src/gphoto2/camera_file.cr#L331" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/796f0cf/src/gphoto2/camera_file.cr#L361" target="_blank">View source</a>]
         
       </div>
     </div>
