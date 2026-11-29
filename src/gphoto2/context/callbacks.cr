@@ -111,7 +111,11 @@ module GPhoto2
 
       @callback_state = CallbackState.new
 
-      # Returns the last error message reported by libgphoto2.
+      # Returns the last error message reported by libgphoto2 during the current
+      # call, or `nil` if there's none.
+      #
+      # NOTE: The messages are cleared once the call is checked (see `#check!`),
+      # with the raised error carrying them instead (see `Context::Error`).
       #
       # NOTE: Blank messages are skipped, since these carry no information
       # (and are left out of the raised errors too, see `#check!`).
