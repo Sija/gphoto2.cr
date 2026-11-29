@@ -319,14 +319,15 @@ module GPhoto2
 
     # Writes file `#data` to the given *io*, without copying it first.
     #
-    # Unless the data is at hand already (i.e. of previews, or after
-    # accessing `#data`), it's read from the camera in chunks, so that the
-    # whole file is never held in memory (i.e. for large videos). Camera
-    # drivers not supporting that get the whole file downloaded instead.
-    #
     # Writes (at most) *size* bytes of the file, starting at *offset*, when
     # given, or up to the end of the file otherwise, writing less when the
     # end of the file is reached (or nothing, when *offset* is past it).
+    #
+    # Unless the data is at hand already (i.e. of previews, or after
+    # accessing `#data`), it's read from the camera in chunks, so that the
+    # whole file is never held in memory (i.e. for large videos). Camera
+    # drivers not supporting that at all, or past some offset (i.e. 4 GiB,
+    # for some PTP cameras) get the whole file downloaded instead.
     #
     # ```
     # file = camera.preview
