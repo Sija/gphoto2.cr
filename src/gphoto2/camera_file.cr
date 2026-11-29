@@ -612,9 +612,8 @@ module GPhoto2
         offset += size
       end
 
-      # Don't hold on to the (mostly) unused memory, i.e. when
-      # the expected size was larger than the actual one
-      offset < buffer.size // 2 ? buffer[0, offset].dup : buffer[0, offset]
+      # i.e. when the expected size was larger than the actual one
+      trim(buffer, offset)
     end
 
     # Reads (at most) *size* bytes starting at *offset*, see `#read`.
@@ -642,8 +641,13 @@ module GPhoto2
         count += read
       end
 
-      # Don't hold on to the (mostly) unused memory, see `#_read`
-      count < buffer.size // 2 ? buffer[0, count].dup : buffer[0, count]
+      trim(buffer, count)
+    end
+
+    # Returns the first *size* bytes of *buffer*, copied when that's less
+    # than half of it, so that the (mostly) unused memory isn't held on to.
+    private def trim(buffer : Bytes, size : Int32) : Bytes
+      size < buffer.size // 2 ? buffer[0, size].dup : buffer[0, size]
     end
 
     # Returns a copy of (at most) *size* bytes of `#data`, starting at *offset*.
