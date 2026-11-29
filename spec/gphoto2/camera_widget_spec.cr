@@ -575,6 +575,22 @@ module GPhoto2
         (widget == -BigDecimal.new(Float32::MAX.to_u128 + 1)).should be_false
       end
 
+      it "doesn't take big integers out of the range for Float32::MAX" do
+        widget = build_range(-Float32::MAX, Float32::MAX, 0_f32)
+        widget.value = Float32::MAX
+        # Unlike the other integers, these are rounded by `#to_f32`
+        # (rather than raising), i.e. to `Float32::MAX`
+        too_large = BigInt.new(Float32::MAX.to_u128) + 1
+        (widget == BigInt.new(Float32::MAX.to_u128)).should be_true
+        (widget == too_large).should be_false
+        expect_raises(ArgumentError, "Invalid value") { widget.value = too_large }
+        expect_raises(ArgumentError, "Invalid value") { widget.value = -too_large }
+        widget.value.should eq Float32::MAX
+        # Integers at the bounds of the fixed-size types are still in range
+        widget.value = Int128::MIN
+        (widget == Int128::MIN).should be_true
+      end
+
       it "compares the value with the other numbers rounded the way floats are" do
         widget = build_range(0, 1, 0_f32)
         widget.value = 0.3
