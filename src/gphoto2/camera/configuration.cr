@@ -143,8 +143,13 @@ module GPhoto2
       # camera["f-number"] = "f/2.8"
       # camera["shutterspeed2"] = "1/60"
       # ```
+      #
+      # Raises `GPhoto2::Error` (with `GP_ERROR_NOT_SUPPORTED` code) if the
+      # attribute is read-only (see `CameraWidget::Base#readonly?`).
       def []=(key : String | Symbol, value)
         widget = self[key]
+        check_writable!(widget)
+
         widget.value = value
         flag_changed(widget)
         value
@@ -158,8 +163,12 @@ module GPhoto2
       # iso.value = iso.choices.first
       # camera << iso
       # ```
+      #
+      # Raises `GPhoto2::Error` (with `GP_ERROR_NOT_SUPPORTED` code) if the
+      # attribute is read-only (see `CameraWidget::Base#readonly?`).
       def <<(widget : CameraWidget::Base) : self
         own_widget = self[widget.name]
+        check_writable!(own_widget)
 
         # Widgets not belonging to our configuration tree would be
         # ignored by `#save`, so their value needs to be copied over.
@@ -167,6 +176,15 @@ module GPhoto2
 
         flag_changed(own_widget)
         self
+      end
+
+      # Drivers (i.e. PTP) skip saving the read-only values, which would
+      # make `#save` report these as saved, without any effect.
+      private def check_writable!(widget : CameraWidget::Base) : Nil
+        if widget.readonly?
+          raise Error.new("Setting is read-only: #{widget.name}",
+            LibGPhoto2::GP_ERROR_NOT_SUPPORTED)
+        end
       end
 
       # Flags the *widget* as changed, so that its value gets saved by `#save`.
@@ -190,6 +208,7 @@ module GPhoto2
       def save : Bool
         # NOTE: Same as `#dirty?`, but keeping the changed widgets around
         return false unless @window
+
         pending = config.select { |_, widget| widget.changed? }
         return false if pending.empty?
 
@@ -199,6 +218,7 @@ module GPhoto2
           keep_pending(pending)
           raise ex
         end
+
         # Drivers (i.e. PTP) clear the flags of the saved widgets themselves,
         # make sure none are left behind, so the config isn't dirty anymore.
         # NOTE: The rest of the widgets has been just checked to be unflagged.
@@ -277,62 +297,95 @@ module GPhoto2
       # the widgets they failed to save too, without telling which ones
       # were saved, hence the comparison with the values on the camera.
       private def keep_pending(widgets : Hash(String, CameraWidget::Base)) : Nil
-        saved_window = get_config rescue nil
-        saved_config = saved_window.try &.flatten
+        # The values as saved on the camera, or `nil` if these can't be told,
+        # in which case all of the *widgets* are flagged again. Failures are
+        # tolerated, since it's called on the way out of a failed `#save`,
+        # whose exception must not be masked.
+        saved_values =
+          begin
+            saved_config do |saved|
+              widgets.to_h { |key, _| {key, saved[key]?.try(&.raw_value.to_s)} }
+            end
+          rescue
+          end
 
         widgets.each do |key, widget|
           next if widget.changed?
-          if saved_config && (saved_widget = saved_config[key]?)
-            next if saved_widget.raw_value.to_s == widget.raw_value.to_s
+          if saved_values && (saved_value = saved_values[key])
+            next if saved_value == widget.raw_value.to_s
           end
           widget.changed = true
         end
-      ensure
-        # Free the widget tree right away, since it's allocated outside
-        # of the GC heap, and therefore doesn't trigger garbage collection
-        saved_window.try &.close
       end
 
       private def restore_config(snapshot : Hash(String, String)) : Nil
         # Unsaved values don't reflect the camera state, in which case
         # the values need to be compared with the ones on the camera too
-        saved_window = get_config if dirty?
-        diff = begin
-          saved_config = saved_window.try(&.flatten) || config
-
-          snapshot.select do |key, value|
-            # Settings might come and go (i.e. depending on the camera mode),
-            # those which are gone can't be restored anymore
-            next false unless (widget = self[key]?) &&
-                              (saved_widget = saved_config[key]?)
-
-            widget.raw_value.to_s != value ||
-              saved_widget.raw_value.to_s != value
+        diff =
+          if dirty?
+            saved_config { |saved| config_diff(snapshot, saved) }
+          else
+            config_diff(snapshot, config)
           end
-        ensure
-          # See `#keep_pending`
-          saved_window.try &.close
-        end
         return if diff.empty?
 
         # Unsaved changes of the other settings must not be saved along with
         # the restored ones (see `#save`), so these are set aside meanwhile
         window = @window
+
         unrelated = config.select { |key, widget| !diff.has_key?(key) && widget.changed? }
         unrelated_values = unrelated.transform_values(&.raw_value)
         unrelated.each_value(&.changed = false)
+
         begin
           begin
-            update diff
+            save_values diff, unrelated, unrelated_values
           rescue ex : GPhoto2::Error
             # Cancelled operations (see `Context#cancel_callback`) must not be retried
             raise ex if ex.code == LibGPhoto2::GP_ERROR_CANCEL
+
             reload
-            # Reloaded settings might be gone as well
-            update diff.select { |key, _| self[key]? }
+            # Reloaded settings might be gone (or read-only) as well
+            save_values diff, unrelated, unrelated_values
           end
         ensure
           keep_unsaved(unrelated, unrelated_values, window)
+        end
+      end
+
+      # Sets the *values* once again and saves them, skipping the ones
+      # which can't be set anymore (see `#reapply_value`), so that these
+      # don't keep the others from being restored.
+      #
+      # The unsaved changes of the skipped ones (i.e. made within the block
+      # of `#preserving_config`, after the setting changed its type) must not
+      # be saved along with the restored ones either, so these are set aside
+      # into *aside* (and *aside_values*), the same way as the unrelated ones
+      # (see `#restore_config`).
+      private def save_values(values : Hash(String, String), aside, aside_values) : Nil
+        values.each do |key, value|
+          next if reapply_value(key, value, flag: true)
+          next unless (widget = self[key]?) && widget.changed?
+
+          aside[key] = widget
+          aside_values[key] = widget.raw_value
+          widget.changed = false
+        end
+        save
+      end
+
+      # Returns the values of the *snapshot* which differ from the ones held
+      # locally, or from the ones in the *saved* configuration.
+      private def config_diff(snapshot : Hash(String, String), saved : Hash(String, CameraWidget::Base)) : Hash(String, String)
+        snapshot.select do |key, value|
+          # Settings might come and go (i.e. depending on the camera mode),
+          # those which are gone (or became read-only, possibly on the camera
+          # only, without being reloaded) can't be restored anymore
+          next false if !(widget = self[key]?) || widget.readonly? ||
+                        !(saved_widget = saved[key]?) || saved_widget.readonly?
+
+          widget.raw_value.to_s != value ||
+            saved_widget.raw_value.to_s != value
         end
       end
 
@@ -342,20 +395,15 @@ module GPhoto2
         unsaved = snapshot.select { |key, _| self[key].changed? }
         return unsaved if unsaved.empty?
 
-        saved_window = get_config
-        begin
-          saved_config = saved_window.flatten
+        saved_config do |saved|
           unsaved.each_key do |key|
-            if value = saved_config[key]?.try(&.raw_value)
+            if value = saved[key]?.try(&.raw_value)
               snapshot[key] = value.to_s
             else
               # Gone from the camera, so there's nothing to restore it to
               snapshot.delete(key)
             end
           end
-        ensure
-          # See `#keep_pending`
-          saved_window.close
         end
         unsaved
       end
@@ -363,16 +411,7 @@ module GPhoto2
       # Sets the *values* as unsaved changes (once again), see `#take_unsaved`.
       private def restore_unsaved(values : Hash(String, String)) : Nil
         values.each do |key, value|
-          # Settings might be gone (i.e. depending on the camera mode)
-          next unless widget = self[key]?
-          begin
-            widget.value = value
-            flag_changed(widget)
-          rescue ArgumentError | GPhoto2::Exception
-            # The value might not be valid anymore (i.e. its widget changed
-            # type along with the camera mode), which (being called from
-            # within `ensure`) must not mask the original exception
-          end
+          reapply_value(key, value, flag: true)
         end
       end
 
@@ -385,19 +424,31 @@ module GPhoto2
           widgets.each_value(&.changed = true)
         else
           values.each do |key, value|
-            # Reloaded settings might be gone as well
-            next if value.nil? || !(widget = self[key]?)
-            begin
-              # Flagged as changed by libgphoto2 if it differs from the
-              # reloaded one, otherwise there's nothing left to save
-              widget.value = value
-            rescue ArgumentError | GPhoto2::Exception
-              # The value might not be valid anymore (i.e. its widget changed
-              # type along with the camera mode), which (being called from
-              # within `ensure`) must not mask the original exception
-            end
+            # Flagged as changed by libgphoto2 if it differs from the
+            # reloaded one, otherwise there's nothing left to save
+            reapply_value(key, value, flag: false) unless value.nil?
           end
         end
+      end
+
+      # Sets the *value* of the setting *key* once again (and flags it as
+      # changed, if *flag* is set), unless the setting is gone, or became
+      # read-only meanwhile (i.e. depending on the camera mode).
+      #
+      # Returns `true` if the value has been set, `false` if it's been skipped.
+      #
+      # NOTE: The values not valid anymore (i.e. when their widget changed
+      # type along with the camera mode) are skipped as well, since these
+      # must neither keep the other values from being restored, nor mask
+      # the original exception (when called from within `ensure`).
+      private def reapply_value(key : String, value, *, flag : Bool) : Bool
+        return false if !(widget = self[key]?) || widget.readonly?
+
+        widget.value = value
+        flag_changed(widget) if flag
+        true
+      rescue ArgumentError | GPhoto2::Exception
+        false
       end
 
       private def reset : Nil
@@ -405,38 +456,81 @@ module GPhoto2
         @config = nil
       end
 
-      # Same as `#config`, but returns `nil` if the camera driver
-      # doesn't support configuration at all.
-      private def config? : Hash(String, CameraWidget::Base)?
-        unless @window
-          return unless window = get_config(&.== LibGPhoto2::GP_ERROR_NOT_SUPPORTED)
-          @window = window.as(CameraWidget::Window)
+      # Returns the widget of the given *name*, as set on the camera, or `nil`
+      # if there's no such widget (or the camera driver doesn't support
+      # configuration at all), without reading the whole configuration,
+      # which takes a while with some of the drivers (i.e. PTP).
+      #
+      # NOTE: The widget doesn't belong to the configuration tree (see
+      # `#window`) but owns its memory, so it's best to close it after use
+      # (or to pass a block, closing it upon return).
+      private def single_config?(name : String) : CameraWidget::Base?
+        name = name.check_no_null_byte
+
+        # Unknown names are reported as such by the drivers (i.e. PTP),
+        # as well as by libgphoto2 itself, for the drivers reading the
+        # whole configuration instead.
+        read_widget("the setting: #{name}", LibGPhoto2::GP_ERROR_NOT_SUPPORTED, LibGPhoto2::GP_ERROR_BAD_PARAMETERS) do |widget|
+          LibGPhoto2.gp_camera_get_single_config(self, name, widget, context)
         end
-        config
+      end
+
+      # Same as `#single_config?`, but yields the widget, closing it upon
+      # return, and returns the value of the block, or `nil` if there's
+      # no such widget.
+      #
+      # NOTE: The widget is closed right away, since it's allocated outside
+      # of the GC heap, and therefore doesn't trigger garbage collection.
+      private def single_config?(name : String, &)
+        return unless widget = single_config?(name)
+        begin
+          yield widget
+        ensure
+          widget.close
+        end
+      end
+
+      # Yields the configuration as set on the camera (rather than the one
+      # held locally, see `#config`), returning the value of the block.
+      #
+      # NOTE: Its widget tree is freed upon return, since it's allocated
+      # outside of the GC heap, and therefore doesn't trigger garbage collection.
+      private def saved_config(& : Hash(String, CameraWidget::Base) -> T) : T forall T
+        saved_window = get_config
+        begin
+          yield saved_window.flatten
+        ensure
+          saved_window.close
+        end
       end
 
       private def get_config : CameraWidget::Base
-        get_config { false }.not_nil!
+        read_widget("its configuration") do |window|
+          LibGPhoto2.gp_camera_get_config(self, window, context)
+        end.not_nil!
       end
 
-      # Returns `nil` for the error codes the block returns `true` for
-      # (see `Context#check?`).
-      private def get_config(& : Int32 -> Bool) : CameraWidget::Base?
+      # Returns the widget filled in by the call made in the block, or `nil`
+      # for the *tolerated* error codes (see `Context#check?`), raising
+      # when it's not filled in, naming the *subject* read.
+      private def read_widget(subject : String, *tolerated, & : LibGPhoto2::CameraWidget** -> Int32) : CameraWidget::Base?
         # Null-initialized (unlike `out` variables), since drivers aren't
         # guaranteed to set it, which would leave it pointing to garbage
-        window = Pointer(LibGPhoto2::CameraWidget).null
-        rc = LibGPhoto2.gp_camera_get_config(self, pointerof(window), context)
+        widget = Pointer(LibGPhoto2::CameraWidget).null
+        rc = yield pointerof(widget)
         begin
-          return unless context.check?(rc) { |code| yield code }
+          return unless context.check?(rc, &.in?(tolerated))
 
-          if window.null?
-            raise Error.new("Camera did not report its configuration", LibGPhoto2::GP_ERROR)
+          if widget.null?
+            raise Error.new("Camera did not report #{subject}", LibGPhoto2::GP_ERROR)
           end
-          CameraWidget.factory(window)
+          CameraWidget.factory(widget)
         rescue ex
-          # The widget tree is ours after a successful call (even when one of
-          # the callbacks raised), until owned by the wrapper (see `.factory`)
-          LibGPhoto2.gp_widget_free(window) if GPhoto2.check?(rc) && !window.null?
+          # The widget (tree) is ours after a successful call (even when one
+          # of the callbacks raised), until owned by the wrapper (see `.factory`)
+          if GPhoto2.check?(rc) && !widget.null?
+            LibGPhoto2.gp_widget_free(widget)
+          end
           raise ex
         end
       end

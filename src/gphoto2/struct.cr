@@ -1,4 +1,9 @@
 module GPhoto2
+  # Wraps a pointer to the libgphoto2 struct of type `T`, without allocating
+  # or freeing it itself: the lifetime of the pointed memory is up to the
+  # including wrapper.
+  #
+  # See also: `ManagedStruct`
   module Struct(T)
     # Returns the wrapped pointer, or `nil` if not set
     # (i.e. after the object has been closed).

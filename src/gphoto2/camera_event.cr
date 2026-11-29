@@ -1,6 +1,7 @@
 module GPhoto2
   # Represents a camera event.
   struct CameraEvent(T)
+    # Type of the event (see `#type`).
     alias Type = LibGPhoto2::CameraEventType
 
     # Returns type of the event.

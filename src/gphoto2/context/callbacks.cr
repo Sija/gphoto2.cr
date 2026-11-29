@@ -2,10 +2,17 @@ require "./error"
 
 module GPhoto2
   class Context
+    # Feedback given to libgphoto2 by the cancel callback (see `#cancel_callback=`),
+    # telling whether to cancel the operation.
     alias Feedback = LibGPhoto2::GPContextFeedback
 
     # Provides callbacks for libgphoto2.
     module Callbacks
+      # Defines the getter and setter (unless *public_setter* is `false`)
+      # of the *key* callback, with the given *callback_type*, along with
+      # the function set on the context, taking *args* and calling
+      # the *block*; *fallback* is given back to libgphoto2 instead
+      # when it raises (re-raised later on, see `Context#check!`).
       macro set_callback(key, callback_type, args, public_setter = true, fallback = nil, &block)
         # Returns *{{ key.id }}* callback.
         #
@@ -104,9 +111,16 @@ module GPhoto2
 
       @callback_state = CallbackState.new
 
-      # Returns the last error message reported by libgphoto2.
+      # Returns the last error message reported by libgphoto2 during the current
+      # call, or `nil` if there's none.
+      #
+      # NOTE: The messages are cleared once the call is checked (see `#check!`),
+      # with the raised error carrying them instead (see `Context::Error`).
+      #
+      # NOTE: Blank messages are skipped, since these carry no information
+      # (and are left out of the raised errors too, see `#check!`).
       def last_error : String?
-        @callback_state.messages.last?
+        @callback_state.messages.reverse_each.find(&.presence)
       end
 
       # Sets up tracking of the error messages (see `#last_error`).

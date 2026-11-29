@@ -1,9 +1,13 @@
 require "./struct"
 
 module GPhoto2
+  # Represents a port used to connect to the camera (i.e. an USB device).
+  #
+  # See: `Camera#with_port`
   class Port
     include GPhoto2::Struct(LibGPhoto2Port::GPPort)
 
+    # Type of the port (i.e. USB).
     alias Type = LibGPhoto2Port::GPPortType
 
     # NOTE: allocates memory.

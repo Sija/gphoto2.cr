@@ -1,6 +1,7 @@
 require "./struct"
 
 module GPhoto2
+  # Represents information about a port (i.e. its `#path` and `#type`).
   class PortInfo
     include GPhoto2::Struct(LibGPhoto2Port::GPPortInfo)
 

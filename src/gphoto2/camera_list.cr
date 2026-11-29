@@ -1,7 +1,10 @@
 require "./struct"
 
 module GPhoto2
+  # Represents a list of name and value pairs, returned by libgphoto2
+  # (i.e. the detected cameras, along with their ports).
   class CameraList
+    # Represents an entry of the list, made of its *name* and *value*.
     record Entry,
       name : String,
       value : String
@@ -48,6 +51,13 @@ module GPhoto2
       size.times do |i|
         yield Entry.new(get_name(i), get_value(i))
       end
+    end
+
+    # Returns the names of the entries in the list.
+    #
+    # NOTE: Unlike `#map(&.name)`, it doesn't read the values of the entries.
+    def names : Array(String)
+      Array(String).new(size) { |i| get_name(i) }
     end
 
     private def new

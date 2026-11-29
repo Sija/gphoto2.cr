@@ -43,6 +43,16 @@ module GPhoto2
       end
     end
 
+    describe "#names" do
+      it "returns the names of the entries in order" do
+        list = CameraList.new
+        GPhoto2.check! LibGPhoto2.gp_list_append(list, "foo", "bar")
+        GPhoto2.check! LibGPhoto2.gp_list_append(list, "baz", nil)
+        list.names.should eq %w[foo baz]
+        CameraList.new.names.should be_empty
+      end
+    end
+
     describe "#empty?" do
       it "returns whether the list has any entries" do
         list = CameraList.new

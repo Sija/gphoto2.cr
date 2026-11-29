@@ -106,6 +106,14 @@ module GPhoto2
       end
     end
 
+    describe "#finalize" do
+      it "does not initialize the camera" do
+        camera = Camera.new(DIRECTORY_CAMERA_MODEL, "disk:/tmp")
+        camera.finalize
+        camera.ptr?.should be_falsey
+      end
+    end
+
     describe "#exit" do
       it "does not initialize the camera" do
         camera = Camera.new(DIRECTORY_CAMERA_MODEL, "disk:/tmp")
@@ -160,6 +168,19 @@ module GPhoto2
       it "returns the value of the block" do
         camera = Camera.new(DIRECTORY_CAMERA_MODEL, "disk:/tmp")
         camera.with_port(&.info.path).should eq "disk:/tmp"
+      end
+
+      it "closes the connection to the camera first" do
+        with_fake_camera do |camera|
+          camera.summary_text.should eq "fake text"
+          camera.with_port do
+            # Stubbed functions (see `FakeDriver`) are gone along with the
+            # connection, otherwise still holding the port open
+            expect_raises(GPhoto2::Error, "This camera does not support summaries") do
+              camera.summary_text
+            end
+          end
+        end
       end
     end
 

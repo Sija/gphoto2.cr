@@ -1,5 +1,6 @@
 module GPhoto2
   class Camera
+    # Provides the texts describing the camera (i.e. its summary).
     module Info
       # Retrieves a camera summary.
       #

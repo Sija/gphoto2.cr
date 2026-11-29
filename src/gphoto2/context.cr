@@ -2,6 +2,8 @@ require "./struct"
 require "./context/*"
 
 module GPhoto2
+  # Represents a context of the libgphoto2 operations, used for reporting
+  # their progress and errors, as well as cancelling them (see `Callbacks`).
   class Context
     include Struct(LibGPhoto2::GPContext)
 

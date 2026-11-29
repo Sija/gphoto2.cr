@@ -1,9 +1,17 @@
 require "./struct"
 
 module GPhoto2
+  # Represents a file stored on the camera (or one captured as a preview,
+  # see `Camera#preview`).
+  #
+  # ```
+  # file = camera.blob("/store_00010001/DCIM/100D5100/DSC_0001.JPG")
+  # file.save("photo.jpg")
+  # ```
   class CameraFile
     include GPhoto2::Struct(LibGPhoto2::CameraFile)
 
+    # Type of the file data (i.e. its preview, or the file itself).
     alias Type = LibGPhoto2::CameraFileType
 
     # The unknown mime type as specified by the libgphoto2.
@@ -407,7 +415,13 @@ module GPhoto2
     end
 
     private getter data_and_size : {UInt8*, LibC::ULong} do
-      get unless preview?
+      if preview?
+        # Previews carry data of their own, which can't be downloaded
+        # again once freed, while the newly allocated file would be empty
+        raise GPhoto2::Exception.new("Preview file has been closed") unless ptr?
+      else
+        get
+      end
       get_data_and_size
     end
 
@@ -489,7 +503,15 @@ module GPhoto2
           code == LibGPhoto2::GP_ERROR_NOT_SUPPORTED
         end
       end
-      size if tolerated
+      return unless tolerated
+
+      # Drivers passing the reads to the camera as-is might report more data
+      # than requested, which would otherwise end up past the end of *buffer*
+      if size > buffer.size
+        raise Error.new("Camera reported reading more data than requested",
+          LibGPhoto2::GP_ERROR_CORRUPTED_DATA)
+      end
+      size
     end
 
     private def _read(type = Type::Normal) : Bytes

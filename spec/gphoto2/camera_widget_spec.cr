@@ -1,3 +1,4 @@
+require "big"
 require "../spec_helper"
 
 module GPhoto2
@@ -507,7 +508,7 @@ module GPhoto2
       it "rejects non-finite and out of range values" do
         widget = build_range(0, 10, 1)
         widget.value = 5
-        [Float32::NAN, Float64::INFINITY, -Float64::INFINITY, 1e300, "nan", "-inf"].each do |value|
+        [Float32::NAN, Float64::INFINITY, -Float64::INFINITY, 1e300, UInt128::MAX, Float32::MAX.to_u128 + 1, "nan", "-inf"].each do |value|
           expect_raises(ArgumentError, "Invalid value") do
             widget.value = value
           end
@@ -539,6 +540,73 @@ module GPhoto2
         (widget == 1e300).should be_false
         (widget == Float64::NAN).should be_false
         (widget == UInt128::MAX).should be_false
+      end
+
+      it "doesn't compare the value with numbers out of the range it's set from" do
+        widget = build_range(-Float32::MAX, Float32::MAX, 0_f32)
+        widget.value = Float32::MAX
+        (widget == Float32::MAX).should be_true
+        (widget == Float32::MAX.to_f64).should be_true
+        # Rounded to `Float32::MAX`, while rejected by `#value=`
+        {Float32::MAX.to_u128 + 1, Float32::MAX.to_f64 * (1 + 2.0 ** -25)}.each do |value|
+          expect_raises(ArgumentError, "Invalid value") { widget.value = value }
+          (widget == value).should be_false
+        end
+        widget.value = -Float32::MAX
+        (widget == -Float32::MAX.to_f64 * (1 + 2.0 ** -25)).should be_false
+        (widget == Float64::NAN).should be_false
+      end
+
+      it "compares the value with the other numbers the way floats are" do
+        widget = build_range(-5, 5, 0.5)
+        widget.value = 2.5
+        (widget == BigDecimal.new("2.5")).should be_true
+        (widget == BigDecimal.new("2")).should be_false
+        # Rounded to `Float32::MAX`, while out of the `Float32` range
+        widget = build_range(-Float32::MAX, Float32::MAX, 0_f32)
+        widget.value = Float32::MAX
+        # Built from the integer, since built from a float it's parsed from
+        # its (shortest) decimal representation, a bit above `Float32::MAX`
+        (widget == BigDecimal.new(Float32::MAX.to_u128)).should be_true
+        (widget == BigDecimal.new(Float32::MAX.to_f64 * (1 + 2.0 ** -25))).should be_false
+        # Rounded to `Float32::MAX` when converted to `Float64`
+        (widget == BigDecimal.new(Float32::MAX.to_u128 + 1)).should be_false
+        widget.value = -Float32::MAX
+        (widget == -BigDecimal.new(Float32::MAX.to_u128 + 1)).should be_false
+      end
+
+      it "doesn't take big integers out of the range for Float32::MAX" do
+        widget = build_range(-Float32::MAX, Float32::MAX, 0_f32)
+        widget.value = Float32::MAX
+        # Unlike the other integers, these are rounded by `#to_f32`
+        # (rather than raising), i.e. to `Float32::MAX`
+        too_large = BigInt.new(Float32::MAX.to_u128) + 1
+        (widget == BigInt.new(Float32::MAX.to_u128)).should be_true
+        (widget == too_large).should be_false
+        expect_raises(ArgumentError, "Invalid value") { widget.value = too_large }
+        expect_raises(ArgumentError, "Invalid value") { widget.value = -too_large }
+        widget.value.should eq Float32::MAX
+        # Integers at the bounds of the fixed-size types are still in range
+        widget.value = Int128::MIN
+        (widget == Int128::MIN).should be_true
+      end
+
+      it "compares the value with the other numbers rounded the way floats are" do
+        widget = build_range(0, 1, 0_f32)
+        widget.value = 0.3
+        (widget == 0.3).should be_true
+        (widget == BigDecimal.new("0.3")).should be_true
+      end
+
+      it "compares the value with the strings at the bounds the way they're set" do
+        widget = build_range(-Float32::MAX, Float32::MAX, 0_f32)
+        {"3.40282347e38", "-3.40282347e38"}.each do |string|
+          widget.value = string
+          (widget == string).should be_true
+        end
+        # Out of the `Float32` range, so rejected when set
+        expect_raises(ArgumentError) { widget.value = "3.4028236e38" }
+        (widget == "3.4028236e38").should be_false
       end
 
       it "accepts floats, ints and strings" do
@@ -632,7 +700,7 @@ module GPhoto2
       end
 
       it "raises on invalid strings" do
-        expect_raises(Time::Format::Error) do
+        expect_raises(ArgumentError, %(Invalid time: "yesterday")) do
           build_widget(:date).value = "yesterday"
         end
       end

@@ -66,6 +66,16 @@ module GPhoto2
           camera[:iso].value.should eq "400"
         end
       end
+
+      it "raises for read-only widgets, leaving them unchanged" do
+        with_configured_camera do |camera|
+          expect_raises(GPhoto2::Error, "Setting is read-only: serialnumber") do
+            camera[:serialnumber] = "SN456"
+          end
+          camera[:serialnumber].value.should eq "SN123"
+          camera.dirty?.should be_false
+        end
+      end
     end
 
     describe "#save" do
@@ -152,7 +162,8 @@ module GPhoto2
           camera[:owner].value = "Jane"
           FakeDriver.config_untouched = true
 
-          expect_raises(GPhoto2::Error) { camera.save }
+          # The original error, rather than the one of reading the config
+          expect_raises(GPhoto2::Error, "I/O problem") { camera.save }
           camera.dirty?.should be_true
 
           FakeDriver.failing_setting = nil
@@ -206,6 +217,17 @@ module GPhoto2
           # The reverted values must not be saved implicitly later on
           camera.capture
           FakeDriver.settings["iso"].value.should eq "100"
+        end
+      end
+
+      it "reverts the values set when any of them is read-only" do
+        with_configured_camera do |camera|
+          expect_raises(GPhoto2::Error, "Setting is read-only: serialnumber") do
+            camera.update(iso: 400, serialnumber: "SN456")
+          end
+          camera[:iso].value.should eq "100"
+          camera.dirty?.should be_false
+          FakeDriver.calls[:set_config].should eq 0
         end
       end
 
@@ -325,6 +347,18 @@ module GPhoto2
           end
         end
       end
+
+      it "raises for read-only widgets, leaving them unchanged" do
+        with_configured_camera do |camera|
+          widget = build_widget(:text, "serialnumber")
+          widget.value = "SN456"
+          expect_raises(GPhoto2::Error, "Setting is read-only: serialnumber") do
+            camera << widget
+          end
+          camera[:serialnumber].value.should eq "SN123"
+          camera.dirty?.should be_false
+        end
+      end
     end
 
     describe "#preserving_config" do
@@ -334,6 +368,69 @@ module GPhoto2
           camera.preserving_config { camera.reload }
           FakeDriver.settings["owner"].value.should eq "John"
           camera[:owner].value.should eq "Jane"
+          camera.dirty?.should be_true
+        end
+      end
+
+      it "skips the values changed before the block no longer valid as dates" do
+        with_configured_camera do |camera|
+          camera[:owner] = "Jane"
+          expect_raises(::Exception, "boom") do
+            camera.preserving_config do
+              # The setting changes its type (i.e. along with the camera mode)
+              FakeDriver.settings["owner"] = FakeDriver::Setting.new(:date, "2020-01-02T03:04:05Z")
+              camera.reload
+              raise "boom"
+            end
+          end
+          camera[:owner].value.should eq Time.utc(2020, 1, 2, 3, 4, 5)
+        end
+      end
+
+      it "restores the other values when some are no longer valid" do
+        with_configured_camera do |camera|
+          camera.preserving_config do
+            camera.update(iso: 400, owner: "Jane")
+            # The setting changes its type (i.e. along with the camera mode)
+            FakeDriver.settings["owner"] = FakeDriver::Setting.new(:date, "2020-01-02T03:04:05Z")
+            camera.reload
+          end
+          FakeDriver.settings["iso"].value.should eq "100"
+          camera[:owner].value.should eq Time.utc(2020, 1, 2, 3, 4, 5)
+          camera.dirty?.should be_false
+        end
+      end
+
+      it "keeps the unsaved values of the ones no longer valid out of the restore" do
+        with_configured_camera do |camera|
+          camera.preserving_config do
+            camera.update(iso: 400)
+            # The setting changes its type (i.e. along with the camera mode)
+            FakeDriver.settings["owner"] = FakeDriver::Setting.new(:date, "2020-01-02T03:04:05Z")
+            camera.reload
+            camera[:owner] = Time.utc(2021, 1, 1)
+          end
+          FakeDriver.settings["iso"].value.should eq "100"
+          # Neither restored (as a text), nor saved along with the restore
+          FakeDriver.settings["owner"].value.should eq "2020-01-02T03:04:05Z"
+          camera[:owner].value.should eq Time.utc(2021, 1, 1)
+          camera.dirty?.should be_true
+        end
+      end
+
+      it "keeps the unsaved values of the ones no longer valid out of the retried restore" do
+        with_configured_camera do |camera|
+          camera.preserving_config do
+            camera.update(iso: 400)
+            FakeDriver.settings["owner"] = FakeDriver::Setting.new(:date, "2020-01-02T03:04:05Z")
+            camera.reload
+            camera[:owner] = Time.utc(2021, 1, 1)
+            # The first attempt to restore fails, making it reload and retry
+            FakeDriver.set_config_failures = 1
+          end
+          FakeDriver.settings["iso"].value.should eq "100"
+          FakeDriver.settings["owner"].value.should eq "2020-01-02T03:04:05Z"
+          camera[:owner].value.should eq Time.utc(2021, 1, 1)
           camera.dirty?.should be_true
         end
       end
@@ -481,6 +578,34 @@ module GPhoto2
         end
       end
 
+      it "doesn't restore the values of settings which became read-only" do
+        with_configured_camera do |camera|
+          camera.preserving_config do
+            camera.update(owner: "Jane")
+            # i.e. a setting writable only in some of the camera modes
+            FakeDriver.settings["owner"] = FakeDriver::Setting.new(:text, "Jane", readonly: true)
+            camera.reload
+          end
+          FakeDriver.settings["owner"].value.should eq "Jane"
+          camera.dirty?.should be_false
+        end
+      end
+
+      it "doesn't restore the values of settings which became read-only on the camera only" do
+        with_configured_camera do |camera|
+          camera.preserving_config do
+            camera.update(owner: "Jane")
+            # Left unsaved, so the values on the camera are read (see `#dirty?`)
+            camera[:iso] = 400
+            # Not reloaded, so the setting is still writable locally
+            FakeDriver.settings["owner"] = FakeDriver::Setting.new(:text, "Jane", readonly: true)
+          end
+          FakeDriver.settings["owner"].value.should eq "Jane"
+          camera[:owner].value.should eq "Jane"
+          FakeDriver.settings["iso"].value.should eq "100"
+        end
+      end
+
       it "restores the original values of settings that are still present" do
         with_configured_camera do |camera|
           camera.preserving_config do
@@ -573,6 +698,22 @@ module GPhoto2
         end
       end
 
+      it "skips the unrelated unsaved changes which became read-only after retrying the restore" do
+        with_configured_camera do |camera|
+          camera.preserving_config(:iso) do
+            camera.update(iso: 400)
+            camera[:owner] = "Jane"
+            # i.e. a setting writable only in some of the camera modes
+            FakeDriver.settings["owner"] = FakeDriver::Setting.new(:text, "John", readonly: true)
+            # Make the first restore attempt fail, to have it retried
+            FakeDriver.set_config_failures = 1
+          end
+          FakeDriver.settings["iso"].value.should eq "100"
+          camera[:owner].value.should eq "John"
+          camera.dirty?.should be_false
+        end
+      end
+
       it "restores the original values when leaving the block with break" do
         with_configured_camera do |camera|
           camera.preserving_config do
@@ -600,6 +741,40 @@ module GPhoto2
       it "returns the serial number" do
         with_configured_camera do |camera|
           camera.serialnumber.should eq "SN123"
+        end
+      end
+
+      it "does not read the whole configuration" do
+        with_configured_camera do |camera|
+          camera.serialnumber.should eq "SN123"
+          FakeDriver.calls[:get_config].should eq 0
+          FakeDriver.calls[:get_single_config].should eq 1
+        end
+      end
+
+      it "takes the serial number from the configuration read already" do
+        with_configured_camera do |camera|
+          camera.config
+          camera.serialnumber.should eq "SN123"
+          FakeDriver.calls[:get_config].should eq 1
+          FakeDriver.calls[:get_single_config].should eq 0
+        end
+      end
+
+      it "returns nil when the camera doesn't report it" do
+        with_configured_camera do |camera|
+          FakeDriver.settings.delete("serialnumber")
+          camera.serialnumber.should be_nil
+          camera.context.last_error.should be_nil
+        end
+      end
+
+      it "raises when the driver does not report the setting" do
+        with_configured_camera do |camera|
+          FakeDriver.config_untouched = true
+          expect_raises(GPhoto2::Error, "Camera did not report the setting: serialnumber") do
+            camera.serialnumber
+          end
         end
       end
 

@@ -2,6 +2,17 @@ require "./struct"
 require "./camera/*"
 
 module GPhoto2
+  # Represents a camera, connected to the given port.
+  #
+  # ```
+  # GPhoto2::Camera.first do |camera|
+  #   # Change the configuration
+  #   camera.update(iso: 400)
+  #
+  #   # Take a photo and save it to the current working directory
+  #   camera.capture.save
+  # end
+  # ```
   class Camera
     include GPhoto2::Struct(LibGPhoto2::Camera)
 
@@ -12,6 +23,7 @@ module GPhoto2
     include Info
     include ID
 
+    # Operation supported by the camera (see `#can?`).
     alias Operation = LibGPhoto2::CameraOperation
 
     # Returns name of the camera model (i.e. `"Nikon DSC D5100 (PTP mode)"`).
@@ -174,6 +186,17 @@ module GPhoto2
       yield self ensure close
     end
 
+    # Finalizes object by freeing allocated memory, releasing
+    # the camera (i.e. its USB device) to the other applications.
+    #
+    # NOTE: Accesses the pointer directly, since `#ptr` would initialize
+    # the camera, while raising from a finalizer is not an option.
+    def finalize
+      if ptr = @ptr
+        LibGPhoto2.gp_camera_unref(ptr)
+      end
+    end
+
     # Closes the camera, freeing all associated resources.
     #
     # NOTE: The camera will get reinitialized if you try to access it again.
@@ -201,15 +224,18 @@ module GPhoto2
     # Port is automatically closed on block exit/exception.
     # Returns the value of the block.
     #
+    # NOTE: The connection to the camera is closed first (see `#exit`), since
+    # it holds its port open once initialized (i.e. with its USB device
+    # claimed), which would make opening the port once again fail.
+    #
     # To reset given camera's port you can do:
     #
     # ```
-    # camera.with_port do |port|
-    #   camera.exit
-    #   port.reset
-    # end
+    # camera.with_port(&.reset)
     # ```
     def with_port(&)
+      self.exit # ameba:disable Style/RedundantSelf
+
       port = Port.new
       port.info = port_info
       port.open

@@ -76,6 +76,19 @@ module GPhoto2
     end
 
     describe "#read" do
+      it "raises when the camera reports reading more data than requested" do
+        with_directory_camera do |camera|
+          stub_file_read(camera, "hello".to_slice, over_read: 1)
+          file = camera.blob("/DCIM/a.jpg")
+          expect_raises(GPhoto2::Error, "Camera reported reading more data than requested") do
+            file.read
+          end
+          expect_raises(GPhoto2::Error, "Camera reported reading more data than requested") do
+            file.write_to(IO::Memory.new)
+          end
+        end
+      end
+
       it "reads the files stored under the root folder in chunks" do
         with_directory_camera do |camera|
           # i.e. the root of the memory card, for CHDK cameras
@@ -689,6 +702,19 @@ module GPhoto2
           file.to_slice
           file.close
           file.@data_and_size.should be_nil
+        end
+      end
+
+      it "makes the previews raise instead of returning no data" do
+        with_fake_camera do |camera|
+          file = camera.preview
+          file.close
+          expect_raises(GPhoto2::Exception, "Preview file has been closed") do
+            file.to_slice
+          end
+          expect_raises(GPhoto2::Exception, "Preview file has been closed") do
+            file.write_to(IO::Memory.new)
+          end
         end
       end
     end

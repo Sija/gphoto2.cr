@@ -2,11 +2,17 @@ require "./base"
 
 module GPhoto2
   class CameraWidget
+    # Represents a numeric setting, with values taken from a range
+    # (see `#range`), in increments of `#step`.
     class Range < Base
       # Maximum number of choices returned by `#choices`.
       MAX_CHOICES = 1_000_000
 
       private CHOICES_EPSILON = 1e-4
+
+      # `Float32::MAX` as an integer (which it is), so that the other numbers
+      # (i.e. `BigDecimal`) can be compared with it exactly.
+      private FLOAT32_MAX_INTEGER = Float32::MAX.to_u128
 
       # Relative tolerance for floating-point roundoff, way below `CHOICES_EPSILON`.
       private ROUNDOFF_EPSILON = 1e-9
@@ -72,10 +78,30 @@ module GPhoto2
       # ```
       # camera[:exposurecompensation] == 0
       # ```
+      def ==(other : Int) : Bool
+        # Integers out of the `Float32` range can't be set (see `#value=`)
+        int_in_range?(other) && get_value == other.to_f32
+      end
+
+      # :ditto:
+      def ==(other : Float) : Bool
+        # Numbers out of the `Float32` range can't be set (see `#value=`), so
+        # these never equal the value, including the ones which would be
+        # rounded to `Float32::MAX` (rather than becoming infinite)
+        if -Float32::MAX <= other <= Float32::MAX
+          return get_value == other.to_f32!
+        end
+        false
+      end
+
+      # :ditto:
       def ==(other : Number) : Bool
-        # Numbers out of the `Float32` range become infinite (or NaN),
-        # which never equal the (finite) value
-        get_value == other.to_f32!
+        # Checked against the bounds exactly, before converting them, since
+        # converting (i.e. a `BigDecimal`) might round them to `Float32::MAX`
+        return false unless other.abs <= FLOAT32_MAX_INTEGER
+
+        # Compared as floats are, i.e. the way these are rounded when set
+        self == other.to_f64
       end
 
       # Compares the `#value` with the number given as a string (as accepted
@@ -85,7 +111,9 @@ module GPhoto2
       # camera[:exposurecompensation] == "0.30"
       # ```
       def ==(other : String) : Bool
-        (number = other.to_f64?) ? self == number : super
+        # Parsed the same way as by `#value=`, so that i.e. `"3.40282347e38"`
+        # (rounded to `Float32::MAX` when set) still equals the value
+        (number = other.to_f32?) ? self == number : super
       end
 
       protected def get_value
@@ -103,12 +131,29 @@ module GPhoto2
           end
           float = LibC::Float.new(value)
           set_value_ptr pointerof(float)
-        when Int, String
+        when Int
+          # Rounded the same way as compared (see `#==`), while the ones
+          # out of the `Float32` range are rejected, like the floats above
+          raise ArgumentError.new("Invalid value: #{value}") unless int_in_range?(value)
+          set_value value.to_f32
+        when String
           set_value value.to_f32
         else
           raise ArgumentError.new \
             "Invalid value type, expected Float | Int | String, got #{value.class}"
         end
+      end
+
+      # Returns `true` if *int* is within the `Float32` range, as required
+      # by `#value=`.
+      #
+      # NOTE: Checked exactly, rather than relying on `#to_f32` raising,
+      # since it rounds some of the integers (i.e. `BigInt`, unlike the
+      # fixed-size ones) slightly out of the range to `Float32::MAX`.
+      private def int_in_range?(int : Int) : Bool
+        # Negated without overflowing (i.e. for `Int32::MIN`), subtracted from
+        # the zero of its own type, since unsigned integers can't be negated
+        int.negative? ? int.class.zero - (int + 1) < FLOAT32_MAX_INTEGER : int <= FLOAT32_MAX_INTEGER
       end
 
       private def get_range

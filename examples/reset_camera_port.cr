@@ -7,8 +7,6 @@ GPhoto2::Camera.first do |camera|
     camera.model.colorize(:green),
     camera.port.colorize(:blue),
   }
-  camera.with_port do |port|
-    camera.exit
-    port.reset
-  end
+  # The connection to the camera is closed first, see `Camera#with_port`
+  camera.with_port(&.reset)
 end

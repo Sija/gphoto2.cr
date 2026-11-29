@@ -2,6 +2,7 @@ require "./base"
 
 module GPhoto2
   class CameraWidget
+    # Represents a date and time setting, with `Time` values (see `#value=`).
     class Date < Base
       # Compares the `#value` with the given time, regardless of its location
       # (unlike `#to_s`, which includes it).
@@ -24,7 +25,7 @@ module GPhoto2
         time =
           begin
             parse_time(other)
-          rescue Time::Format::Error | ArgumentError
+          rescue ArgumentError
             # Not a time, or an invalid one (i.e. February 30th)
           end
         time ? self == time : super
@@ -71,10 +72,19 @@ module GPhoto2
       end
 
       # Parses *value* in either `Time#to_s` or ISO 8601 format.
+      #
+      # Raises `ArgumentError` if it's in neither of these, as the other
+      # widgets do for the values they can't be set to, so that i.e.
+      # `Camera#preserving_config` doesn't fail on these when restoring
+      # a value whose widget changed type along with the camera mode.
       private def parse_time(value : String) : Time
         Time.parse!(value, "%F %T %z")
       rescue Time::Format::Error
-        Time::Format::ISO_8601_DATE_TIME.parse(value)
+        begin
+          Time::Format::ISO_8601_DATE_TIME.parse(value)
+        rescue Time::Format::Error
+          raise ArgumentError.new("Invalid time: #{value.inspect}")
+        end
       end
     end
   end

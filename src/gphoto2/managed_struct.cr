@@ -1,6 +1,11 @@
 require "./struct"
 
 module GPhoto2
+  # Wraps a libgphoto2 struct of type `T`, held in the memory managed
+  # by the GC (rather than by libgphoto2), and so freed along with
+  # the wrapper.
+  #
+  # See also: `Struct`
   module ManagedStruct(T)
     include Struct(T)
 

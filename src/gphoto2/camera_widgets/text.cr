@@ -2,6 +2,7 @@ require "./base"
 
 module GPhoto2
   class CameraWidget
+    # Represents a text setting, with `String` values.
     class Text < Base
       # Compares the `#value` with the given number numerically, unless
       # it's equal to its `#to_s` (which would give i.e. `"4.0"` for `4.0`).
