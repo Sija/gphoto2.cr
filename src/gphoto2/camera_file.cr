@@ -593,7 +593,7 @@ module GPhoto2
             else
               Math.min(Math.max(buffer.size.to_i64 * 2, BUFFER_SIZE), MAX_READ_SIZE).to_i32
             end
-          buffer = Bytes.new(new_size).tap(&.copy_from(buffer))
+          buffer = grow(buffer, new_size)
         end
         # Request chunks of (at most) a constant size from the camera
         chunk_size = Math.min(CHUNK_SIZE, buffer.size - offset)
@@ -622,8 +622,7 @@ module GPhoto2
 
       while count < size
         if count == buffer.size
-          new_size = Math.min(buffer.size.to_i64 * 2, size.to_i64).to_i32
-          buffer = Bytes.new(new_size).tap(&.copy_from(buffer))
+          buffer = grow(buffer, Math.min(buffer.size.to_i64 * 2, size.to_i64).to_i32)
         end
         # Request chunks of (at most) a constant size from the camera
         chunk_size = Math.min(CHUNK_SIZE, buffer.size - count)
@@ -639,6 +638,11 @@ module GPhoto2
       end
 
       trim(buffer, count)
+    end
+
+    # Returns a copy of *buffer*, grown to the given *size*.
+    private def grow(buffer : Bytes, size : Int32) : Bytes
+      Bytes.new(size).tap(&.copy_from(buffer))
     end
 
     # Returns the first *size* bytes of *buffer*, copied when that's less
