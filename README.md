@@ -169,6 +169,7 @@ folder.files.map(&.name)
 
 # copy a file from the camera
 file = files.first
+file.content_type # => "image/jpeg"
 file.save
 
 # ...or read just a part of it (i.e. the first 2 bytes)

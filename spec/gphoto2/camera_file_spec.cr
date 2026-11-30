@@ -1077,6 +1077,168 @@ module GPhoto2
           end
         end
       end
+
+      it "normalizes the mime type" do
+        with_directory_camera do |camera|
+          file = camera.blob("/DCIM/a.jpg")
+          file.mime_type = " Image/JPEG; q=1 "
+          file.mime_type.should eq "image/jpeg"
+        end
+      end
+
+      it "returns nil for the malformed mime types" do
+        with_directory_camera do |camera|
+          file = camera.blob("/DCIM/a.jpg")
+          ["vnd.ms-excel", "image/", "/jpeg", "image/jp eg"].each do |type|
+            file.mime_type = type
+            file.mime_type.should be_nil
+          end
+        end
+      end
+    end
+
+    describe "#content_type" do
+      it "returns the mime type reported by the camera without downloading" do
+        with_directory_camera do |camera|
+          stub = stub_file_read(camera, "hello".to_slice, reported_size: 5_u64)
+          # Reported without the type, so it's told by the extension
+          camera.blob("/DCIM/a.jpg").content_type.should eq "image/jpeg"
+          stub.downloads.should eq 0
+          stub.reads.should eq 0
+        end
+      end
+
+      it "returns the mime type reported in the file info" do
+        with_directory_camera do |camera|
+          stub = stub_file_read(camera, "hello".to_slice, reported_size: 5_u64, reported_type: "image/png")
+          camera.blob("/DCIM/a.jpg").content_type.should eq "image/png"
+          stub.downloads.should eq 0
+        end
+      end
+
+      it "prefers a more specific extension over the weak mime type in the file info" do
+        with_directory_camera do |camera|
+          stub_file_read(camera, "hello".to_slice, reported_size: 5_u64, reported_type: LibGPhoto2::GP_MIME_RAW)
+          camera.blob("/DCIM/a.jpg").content_type.should eq "image/jpeg"
+        end
+      end
+
+      it "returns the mime type of the downloaded data" do
+        with_directory_camera do |camera|
+          file = camera.blob("/DCIM/x.zzz")
+          file.data = "data".to_slice
+          file.mime_type = "image/png"
+          file.content_type.should eq "image/png"
+        end
+      end
+
+      it "prefers the mime type of the data over the one in the file info" do
+        with_directory_camera do |camera|
+          file = camera.blob("/DCIM/a.jpg")
+          file.data = "data".to_slice
+          file.mime_type = "image/png"
+          file.content_type.should eq "image/png"
+        end
+      end
+
+      it "ignores the mime type set before downloading" do
+        with_directory_camera do |camera|
+          file = camera.blob("/DCIM/a.jpg")
+          file.mime_type = "image/png"
+          file.content_type.should eq "image/jpeg"
+        end
+      end
+
+      it "falls back to the extension when the file info is not available" do
+        with_directory_camera do |camera|
+          camera.blob("/DCIM/missing.CR2").content_type.should eq LibGPhoto2::GP_MIME_CR2
+          camera.blob("/DCIM/missing.mp4").content_type.should eq "video/mp4"
+        end
+      end
+
+      it "returns nil when it can't be told" do
+        with_directory_camera do |camera|
+          camera.blob("/DCIM/missing.zzz").content_type.should be_nil
+          camera.blob("/DCIM/missing").content_type.should be_nil
+        end
+      end
+
+      it "skips the unknown and malformed mime types" do
+        with_directory_camera do |camera|
+          file = camera.blob("/DCIM/x.zzz")
+          file.data = "data".to_slice
+          [LibGPhoto2::GP_MIME_UNKNOWN, "vnd.ms-excel"].each do |type|
+            file.mime_type = type
+            file.content_type.should be_nil
+          end
+        end
+      end
+
+      it "prefers a more specific mime type over the weak one" do
+        with_directory_camera do |camera|
+          file = camera.blob("/DCIM/x.CR2")
+          file.data = "data".to_slice
+          file.mime_type = LibGPhoto2::GP_MIME_RAW
+          file.content_type.should eq LibGPhoto2::GP_MIME_CR2
+        end
+      end
+
+      it "returns the weak mime type when there's nothing better" do
+        with_directory_camera do |camera|
+          file = camera.blob("/DCIM/x.zzz")
+          file.data = "data".to_slice
+          file.mime_type = LibGPhoto2::GP_MIME_RAW
+          file.content_type.should eq LibGPhoto2::GP_MIME_RAW
+        end
+      end
+
+      it "returns the mime type of the preview" do
+        with_fake_camera do |camera|
+          FakeDriver.preview_mime_type = LibGPhoto2::GP_MIME_PPM
+          camera.preview.content_type.should eq LibGPhoto2::GP_MIME_PPM
+        end
+      end
+
+      it "tells the mime type of the preview by its name, when unknown" do
+        with_fake_camera do |camera|
+          camera.preview.content_type.should eq LibGPhoto2::GP_MIME_JPEG
+        end
+      end
+
+      it "does not raise for closed previews" do
+        with_fake_camera do |camera|
+          preview = camera.preview
+          preview.close
+          preview.content_type.should eq LibGPhoto2::GP_MIME_JPEG
+        end
+      end
+
+      it "does not ignore cancellation while looking up the file info" do
+        with_directory_camera do |camera|
+          stub_file_read(camera, "hello".to_slice, reported_size: 5_u64)
+          camera.context.cancel_callback = -> { true }
+
+          error = expect_raises(GPhoto2::Error) do
+            camera.blob("/DCIM/a.jpg").content_type
+          end
+          error.code.should eq LibGPhoto2::GP_ERROR_CANCEL
+        end
+      end
+
+      it "does not ignore callback exceptions while looking up the file info" do
+        with_directory_camera do |camera|
+          stub_file_read(camera, "hello".to_slice, reported_size: 5_u64)
+          camera.context.cancel_callback = -> {
+            raise GPhoto2::Error.from_code(LibGPhoto2::GP_ERROR_IO) unless camera.nil?
+            false
+          }
+
+          error = expect_raises(GPhoto2::Error) do
+            camera.blob("/DCIM/a.jpg").content_type
+          end
+          error.code.should eq LibGPhoto2::GP_ERROR_IO
+        end
+      end
     end
 
     it "compares by camera and path" do

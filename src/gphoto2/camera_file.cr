@@ -1,4 +1,5 @@
 require "./struct"
+require "./camera_file/*"
 
 module GPhoto2
   # Represents a file stored on the camera (or one captured as a preview,
@@ -443,9 +444,10 @@ module GPhoto2
 
     # :nodoc:
     #
-    # Returns the mime type of the file.
+    # Returns the mime type of the file data, as set by the camera driver
+    # (or `#mime_type=`), see `#content_type` instead.
     def mime_type : String?
-      CameraFile.known_mime_type(get_mime_type)
+      CameraFile.normalize_mime_type(get_mime_type)
     end
 
     # :nodoc:
@@ -738,14 +740,6 @@ module GPhoto2
       return unless context.check?(rc, &.!= LibGPhoto2::GP_ERROR_CANCEL)
 
       CameraFileInfo.new(info).file?.try(&.size)
-    end
-
-    # :nodoc:
-    #
-    # Returns the given mime *type*, or `nil` if it's empty or unknown
-    # (see `UNKNOWN_MIME_TYPES`).
-    protected def self.known_mime_type(type : String) : String?
-      type unless type.empty? || type.in?(UNKNOWN_MIME_TYPES)
     end
 
     private def get_mime_type

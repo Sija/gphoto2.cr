@@ -6,6 +6,7 @@ module GPhoto2::SpecHelpers
   class StubbedFile
     getter data : Bytes
     getter reported_size : UInt64?
+    getter reported_type : String?
     getter max_read_size : UInt64?
     getter unsupported_from : UInt64?
     getter error : Int32
@@ -15,14 +16,15 @@ module GPhoto2::SpecHelpers
     # Number of the partial reads of the file.
     property reads = 0
 
-    def initialize(@data, @reported_size, @max_read_size, @unsupported_from, @error, @over_read)
+    def initialize(@data, @reported_size, @reported_type, @max_read_size, @unsupported_from, @error, @over_read)
     end
   end
 
   # Makes *camera* serve partial reads of any file from *data*.
   #
   # When *reported_size* is given, it's reported as the file size
-  # (see `CameraFile#info`), otherwise file info is not available.
+  # (see `CameraFile#info`), along with *reported_type* as its mime type
+  # (if given), otherwise file info is not available.
   #
   # When *max_read_size* is given, reads return at most that many
   # bytes, even when more were requested and are available.
@@ -36,7 +38,7 @@ module GPhoto2::SpecHelpers
   #
   # Files are served as a whole (see `CameraFile#data`) from *data* as well,
   # counted by `StubbedFile#downloads` of the returned stub.
-  def stub_file_read(camera : Camera, data : Bytes, reported_size : UInt64? = nil, max_read_size : UInt64? = nil, unsupported_from : UInt64? = nil, error : Int32 = LibGPhoto2::GP_ERROR_NOT_SUPPORTED, over_read : UInt64 = 0) : StubbedFile
+  def stub_file_read(camera : Camera, data : Bytes, reported_size : UInt64? = nil, reported_type : String? = nil, max_read_size : UInt64? = nil, unsupported_from : UInt64? = nil, error : Int32 = LibGPhoto2::GP_ERROR_NOT_SUPPORTED, over_read : UInt64 = 0) : StubbedFile
     # Make sure the driver is initialized, so it doesn't override our functions.
     # Listing the files also makes them known to the filesystem cache.
     (camera / "DCIM").files
@@ -45,13 +47,19 @@ module GPhoto2::SpecHelpers
 
     if reported_size
       funcs.get_info_func = ->(_fs : LibGPhoto2::CameraFilesystem*, _folder : LibC::Char*, _file : LibC::Char*, info : LibGPhoto2::CameraFileInfo*, user_data : Void*, _context : LibGPhoto2::GPContext*) {
-        size = Box(StubbedFile).unbox(user_data).reported_size
+        stub = Box(StubbedFile).unbox(user_data)
         file_info = LibGPhoto2::CameraFileInfoFile.new
 
         # Without mtime, libgphoto2 would try to read it from the EXIF
         # data, using the (not stubbed) get_file_func
         file_info.fields = LibGPhoto2::CameraFileInfoFields.flags(Size, Mtime)
-        file_info.size = size.not_nil!
+        file_info.size = stub.reported_size.not_nil!
+        if type = stub.reported_type
+          file_info.fields |= LibGPhoto2::CameraFileInfoFields::Type
+          chars = file_info.type
+          chars.to_slice.fill(0).copy_from(type.to_slice)
+          file_info.type = chars
+        end
 
         info.value = LibGPhoto2::CameraFileInfo.new(file: file_info)
         LibGPhoto2::GP_OK
@@ -89,7 +97,7 @@ module GPhoto2::SpecHelpers
       LibGPhoto2.gp_file_set_data_and_size(camera_file, buffer, bytes.size)
     }
 
-    stub = StubbedFile.new(data, reported_size, max_read_size, unsupported_from, error, over_read)
+    stub = StubbedFile.new(data, reported_size, reported_type, max_read_size, unsupported_from, error, over_read)
     box = Box.box(stub)
     STUBS << box
 

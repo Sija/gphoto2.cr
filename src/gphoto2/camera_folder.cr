@@ -118,6 +118,10 @@ module GPhoto2
 
     # Uploads a new file and returns it
     #
+    # When *mime_type* is not given, it's told by the extension of *name*
+    # (see `CameraFile#content_type`), which some camera drivers (i.e. PTP)
+    # rely on to tell the format of the file.
+    #
     # Raises `ArgumentError` if *name* is not a valid file name
     # (i.e. it's empty, `.`, `..` or contains a `/`), or if *mime_type*
     # is longer than 63 bytes.
@@ -127,7 +131,8 @@ module GPhoto2
       # initialize the file with the data
       open(name) do |file|
         file.data = data
-        file.mime_type = mime_type if mime_type
+        # Lets the camera drivers tell the format of the file (i.e. PTP)
+        file.mime_type = mime_type || CameraFile.content_type_from_extension(Path.posix(name))
         file.mtime = mtime if mtime
 
         folder_put_file(file, name, type)
