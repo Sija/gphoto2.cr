@@ -1,6 +1,12 @@
 require "../spec_helper"
 
 module GPhoto2
+  private def self.file_info_with_type(type : String, fields : CameraFileInfo::Fields = :type)
+    chars = StaticArray(LibC::Char, 64).new(0)
+    chars.to_slice.copy_from(type.to_slice)
+    LibGPhoto2::CameraFileInfoFile.new(fields: fields, type: chars)
+  end
+
   describe CameraFileInfo::File do
     describe "#mtime" do
       it "returns the modification time" do
@@ -48,6 +54,32 @@ module GPhoto2
         file = CameraFileInfo::File.new(pointerof(info))
         file.width.should be_nil
         file.height.should be_nil
+      end
+    end
+  end
+
+  describe CameraFileInfo::Base do
+    describe "#type" do
+      it "returns the mime type" do
+        info = file_info_with_type("image/jpeg")
+        CameraFileInfo::File.new(pointerof(info)).type.should eq "image/jpeg"
+      end
+
+      it "returns nil for the unknown mime types" do
+        CameraFile::UNKNOWN_MIME_TYPES.each do |type|
+          info = file_info_with_type(type)
+          CameraFileInfo::File.new(pointerof(info)).type.should be_nil
+        end
+      end
+
+      it "returns nil for an empty mime type" do
+        info = file_info_with_type("")
+        CameraFileInfo::File.new(pointerof(info)).type.should be_nil
+      end
+
+      it "returns nil if not set" do
+        info = file_info_with_type("image/jpeg", fields: :none)
+        CameraFileInfo::File.new(pointerof(info)).type.should be_nil
       end
     end
   end

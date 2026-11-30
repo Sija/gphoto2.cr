@@ -14,8 +14,16 @@ module GPhoto2
     # Type of the file data (i.e. its preview, or the file itself).
     alias Type = LibGPhoto2::CameraFileType
 
-    # The unknown mime type as specified by the libgphoto2.
-    UNKNOWN_MIME_TYPE = "unknown/unknown"
+    # The mime type of the new files, as set by the libgphoto2.
+    DEFAULT_MIME_TYPE = "unknown/unknown"
+
+    # The mime types used by the libgphoto2 (and its camera drivers)
+    # for the data of unknown type.
+    UNKNOWN_MIME_TYPES = {
+      DEFAULT_MIME_TYPE,
+      LibGPhoto2::GP_MIME_UNKNOWN,
+      "application/x-unknown",
+    }
 
     # Name of the preview files, used when the mime type of their data
     # is unknown (otherwise named after it, i.e. `capture_preview.ppm`).
@@ -433,9 +441,7 @@ module GPhoto2
     #
     # Returns the mime type of the file.
     def mime_type : String?
-      if mime_type = get_mime_type.presence
-        mime_type unless mime_type == UNKNOWN_MIME_TYPE
-      end
+      CameraFile.known_mime_type(get_mime_type)
     end
 
     # :nodoc:
@@ -444,7 +450,7 @@ module GPhoto2
     #
     # NOTE: Used internally by the `CameraFolder#put` method.
     def mime_type=(type : String?)
-      set_mime_type(type || UNKNOWN_MIME_TYPE)
+      set_mime_type(type || DEFAULT_MIME_TYPE)
       type
     end
 
@@ -726,6 +732,14 @@ module GPhoto2
       return unless context.check?(rc, &.!= LibGPhoto2::GP_ERROR_CANCEL)
 
       CameraFileInfo.new(info).file?.try(&.size)
+    end
+
+    # :nodoc:
+    #
+    # Returns the given mime *type*, or `nil` if it's empty or unknown
+    # (see `UNKNOWN_MIME_TYPES`).
+    protected def self.known_mime_type(type : String) : String?
+      type unless type.empty? || type.in?(UNKNOWN_MIME_TYPES)
     end
 
     private def get_mime_type

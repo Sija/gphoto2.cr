@@ -1038,6 +1038,27 @@ module GPhoto2
           file.mime_type.should be_nil
         end
       end
+
+      it "resets the mime type to the libgphoto2 default when given nil" do
+        with_directory_camera do |camera|
+          file = camera.blob("/DCIM/a.jpg")
+          file.mime_type = nil
+          LibGPhoto2.gp_file_get_mime_type(file, out ptr)
+          String.new(ptr).should eq CameraFile::DEFAULT_MIME_TYPE
+        end
+      end
+    end
+
+    describe "#mime_type" do
+      it "returns nil for the unknown mime types" do
+        with_directory_camera do |camera|
+          file = camera.blob("/DCIM/a.jpg")
+          CameraFile::UNKNOWN_MIME_TYPES.each do |type|
+            file.mime_type = type
+            file.mime_type.should be_nil
+          end
+        end
+      end
     end
 
     it "compares by camera and path" do
