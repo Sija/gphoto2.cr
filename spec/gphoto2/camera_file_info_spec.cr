@@ -66,7 +66,7 @@ module GPhoto2
       end
 
       it "returns nil for the unknown mime types" do
-        CameraFile::UNKNOWN_MIME_TYPES.each do |type|
+        MimeType::UNKNOWN.each do |type|
           info = file_info_with_type(type)
           CameraFileInfo::File.new(pointerof(info)).type.should be_nil
         end

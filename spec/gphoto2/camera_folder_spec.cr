@@ -242,7 +242,7 @@ module GPhoto2
         with_directory_camera do |camera|
           uploads = stub_file_put(camera)
           (camera / "DCIM").put("c.jpg", "data".to_slice, :preview)
-          uploads.files.should eq [{CameraFile::Type::Preview, CameraFile::DEFAULT_MIME_TYPE}]
+          uploads.files.should eq [{CameraFile::Type::Preview, MimeType::DEFAULT}]
         end
       end
 
@@ -268,11 +268,11 @@ module GPhoto2
         end
       end
 
-      it "does not tell the mime type of the uploaded file when too long" do
+      it "does not tell the mime type of the uploaded file of other formats" do
         with_directory_camera do |camera|
           uploads = stub_file_put(camera)
           (camera / "DCIM").put("c.docx", "data".to_slice)
-          uploads.files.should eq [{CameraFile::Type::Normal, CameraFile::DEFAULT_MIME_TYPE}]
+          uploads.files.should eq [{CameraFile::Type::Normal, MimeType::DEFAULT}]
         end
       end
 

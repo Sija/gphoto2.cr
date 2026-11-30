@@ -36,9 +36,9 @@ module GPhoto2
 
       # Returns the mime type of the file, lowercased and stripped of the
       # parameters (i.e. `; charset=utf-8`), or `nil` if it's unknown
-      # (see `CameraFile::UNKNOWN_MIME_TYPES`) or malformed.
+      # (i.e. `application/octet-stream`) or malformed.
       def type : String?
-        CameraFile.normalize_mime_type(GPhoto2.string_from(wrapped.type)) if field?(:type)
+        MimeType.normalize(GPhoto2.string_from(wrapped.type)) if field?(:type)
       end
     end
   end
