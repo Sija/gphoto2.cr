@@ -25,6 +25,10 @@ module GPhoto2
       "application/x-unknown",
     }
 
+    # Size of the buffer holding the mime type within libgphoto2
+    # (including the terminating null byte).
+    private MAX_MIME_TYPE_SIZE = 64
+
     # Name of the preview files, used when the mime type of their data
     # is unknown (otherwise named after it, i.e. `capture_preview.ppm`).
     PREVIEW_FILENAME = "capture_preview.jpg"
@@ -448,6 +452,8 @@ module GPhoto2
     #
     # Sets the mime type of the file.
     #
+    # Raises `ArgumentError` if *type* is longer than 63 bytes.
+    #
     # NOTE: Used internally by the `CameraFolder#put` method.
     def mime_type=(type : String?)
       set_mime_type(type || DEFAULT_MIME_TYPE)
@@ -749,6 +755,12 @@ module GPhoto2
     end
 
     private def set_mime_type(mime_type)
+      # libgphoto2 copies the mime type into a fixed-size buffer
+      # (with `strncpy`), leaving it unterminated if it doesn't fit.
+      if mime_type.bytesize >= MAX_MIME_TYPE_SIZE
+        raise ArgumentError.new \
+          "Mime type too long (max #{MAX_MIME_TYPE_SIZE - 1} bytes): #{mime_type.inspect}"
+      end
       GPhoto2.check! \
         LibGPhoto2.gp_file_set_mime_type(self, mime_type.check_no_null_byte)
     end

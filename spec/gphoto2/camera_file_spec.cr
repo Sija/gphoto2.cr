@@ -1039,6 +1039,24 @@ module GPhoto2
         end
       end
 
+      it "accepts mime types up to 63 bytes" do
+        with_directory_camera do |camera|
+          file = camera.blob("/DCIM/a.jpg")
+          type = "image/#{"x" * 57}"
+          file.mime_type = type
+          file.mime_type.should eq type
+        end
+      end
+
+      it "rejects mime types longer than 63 bytes" do
+        with_directory_camera do |camera|
+          file = camera.blob("/DCIM/a.jpg")
+          expect_raises(ArgumentError, "Mime type too long") do
+            file.mime_type = "image/#{"x" * 58}"
+          end
+        end
+      end
+
       it "resets the mime type to the libgphoto2 default when given nil" do
         with_directory_camera do |camera|
           file = camera.blob("/DCIM/a.jpg")

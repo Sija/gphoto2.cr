@@ -119,7 +119,8 @@ module GPhoto2
     # Uploads a new file and returns it
     #
     # Raises `ArgumentError` if *name* is not a valid file name
-    # (i.e. it's empty, `.`, `..` or contains a `/`).
+    # (i.e. it's empty, `.`, `..` or contains a `/`), or if *mime_type*
+    # is longer than 63 bytes.
     def put(name : String, data : Bytes, type : CameraFile::Type = :normal, *, mime_type : String? = nil, mtime : Time? = nil) : CameraFile
       validate_name!(name)
 
