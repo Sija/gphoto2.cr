@@ -226,6 +226,56 @@ module GPhoto2
         end
       end
 
+      it "tells the mime type of the uploaded file by its extension" do
+        with_directory_camera do |camera|
+          uploads = stub_file_put(camera)
+          (camera / "DCIM").put("c.CR2", "data".to_slice)
+          (camera / "DCIM").put("c.jpg", "data".to_slice, mime_type: "image/png")
+          uploads.files.should eq [
+            {CameraFile::Type::Normal, LibGPhoto2::GP_MIME_CR2},
+            {CameraFile::Type::Normal, "image/png"},
+          ]
+        end
+      end
+
+      it "does not tell the mime type of the uploaded file data other than normal" do
+        with_directory_camera do |camera|
+          uploads = stub_file_put(camera)
+          (camera / "DCIM").put("c.jpg", "data".to_slice, :preview)
+          uploads.files.should eq [{CameraFile::Type::Preview, CameraFile::DEFAULT_MIME_TYPE}]
+        end
+      end
+
+      it "normalizes the given mime type" do
+        with_directory_camera do |camera|
+          uploads = stub_file_put(camera)
+          (camera / "DCIM").put("c.jpg", "data".to_slice, mime_type: "IMAGE/PNG; q=1")
+          (camera / "DCIM").put("d.jpg", "data".to_slice, mime_type: LibGPhoto2::GP_MIME_UNKNOWN)
+          (camera / "DCIM").put("e.jpg", "data".to_slice, mime_type: "malformed")
+          uploads.files.map(&.last).should eq ["image/png", LibGPhoto2::GP_MIME_UNKNOWN, "malformed"]
+        end
+      end
+
+      it "tells the mime type of the uploaded file by its extension when given blank" do
+        with_directory_camera do |camera|
+          uploads = stub_file_put(camera)
+          (camera / "DCIM").put("c.jpg", "data".to_slice, mime_type: "")
+          (camera / "DCIM").put("d.jpg", "data".to_slice, mime_type: "  ")
+          uploads.files.should eq [
+            {CameraFile::Type::Normal, LibGPhoto2::GP_MIME_JPEG},
+            {CameraFile::Type::Normal, LibGPhoto2::GP_MIME_JPEG},
+          ]
+        end
+      end
+
+      it "does not tell the mime type of the uploaded file when too long" do
+        with_directory_camera do |camera|
+          uploads = stub_file_put(camera)
+          (camera / "DCIM").put("c.docx", "data".to_slice)
+          uploads.files.should eq [{CameraFile::Type::Normal, CameraFile::DEFAULT_MIME_TYPE}]
+        end
+      end
+
       it "rejects too long mime types" do
         with_directory_camera do |camera, dir|
           expect_raises(ArgumentError, "Mime type too long") do

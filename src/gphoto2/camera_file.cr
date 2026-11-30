@@ -273,6 +273,8 @@ module GPhoto2
     def delete : Nil
       check_stored!
       _delete
+      # Whatever the camera reported about it is gone along with it
+      @info_content_type = nil
     end
 
     # :nodoc:
@@ -748,10 +750,18 @@ module GPhoto2
       ptr ? String.new(ptr) : ""
     end
 
+    # :nodoc:
+    #
+    # Returns whether the mime *type* fits within libgphoto2
+    # (see `#mime_type=`).
+    protected def self.mime_type_fits?(type : String) : Bool
+      type.bytesize < MAX_MIME_TYPE_SIZE
+    end
+
     private def set_mime_type(mime_type)
       # libgphoto2 copies the mime type into a fixed-size buffer
       # (with `strncpy`), leaving it unterminated if it doesn't fit.
-      if mime_type.bytesize >= MAX_MIME_TYPE_SIZE
+      unless CameraFile.mime_type_fits?(mime_type)
         raise ArgumentError.new \
           "Mime type too long (max #{MAX_MIME_TYPE_SIZE - 1} bytes): #{mime_type.inspect}"
       end

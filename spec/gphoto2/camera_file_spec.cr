@@ -1199,17 +1199,92 @@ module GPhoto2
         end
       end
 
-      it "tells the mime type of the preview by its name, when unknown" do
+      it "tells the mime type of the preview by its data, when unknown" do
         with_fake_camera do |camera|
-          camera.preview.content_type.should eq LibGPhoto2::GP_MIME_JPEG
+          {
+            "\xFF\xD8\xFF\xE0\0\x10JFIF" => LibGPhoto2::GP_MIME_JPEG,
+            "\x89PNG\r\n\x1A\n\0\0"      => LibGPhoto2::GP_MIME_PNG,
+            "GIF89a\x01\0"               => "image/gif",
+            "GIF87a\x01\0"               => "image/gif",
+            "MM\0*\0\0"                  => LibGPhoto2::GP_MIME_TIFF,
+            "BM\x36\0\0\0"               => LibGPhoto2::GP_MIME_BMP,
+            "II*\0\x08\0"                => LibGPhoto2::GP_MIME_TIFF,
+            "P6\n2 2\n255\n"             => LibGPhoto2::GP_MIME_PPM,
+            "P5 2 2 255 "                => LibGPhoto2::GP_MIME_PGM,
+          }.each do |data, type|
+            FakeDriver.preview_data = data
+            camera.preview.content_type.should eq type
+          end
+        end
+      end
+
+      it "does not tell the mime type of the preview by its placeholder name" do
+        with_fake_camera do |camera|
+          ["preview", "P7\n", "P6", ""].each do |data|
+            FakeDriver.preview_data = data
+            camera.preview.content_type.should be_nil
+          end
         end
       end
 
       it "does not raise for closed previews" do
         with_fake_camera do |camera|
+          FakeDriver.preview_data = "\xFF\xD8\xFF\xE0"
           preview = camera.preview
           preview.close
-          preview.content_type.should eq LibGPhoto2::GP_MIME_JPEG
+          preview.content_type.should be_nil
+
+          FakeDriver.preview_mime_type = LibGPhoto2::GP_MIME_PPM
+          preview = camera.preview
+          preview.close
+          preview.content_type.should eq LibGPhoto2::GP_MIME_PPM
+        end
+      end
+
+      it "tells the mime type of the camera file formats by the extension" do
+        with_directory_camera do |camera|
+          {
+            "MVI_0001.MOV" => LibGPhoto2::GP_MIME_QUICKTIME,
+            "GL010001.LRV" => "video/mp4",
+            "IMG_0001.TIF" => LibGPhoto2::GP_MIME_TIFF,
+            "DSC_0001.NRW" => "image/x-nikon-nrw",
+            "SDIM0001.X3F" => "image/x-sigma-x3f",
+            "DSCF0001.MPO" => LibGPhoto2::GP_MIME_MPO,
+          }.each do |name, type|
+            camera.blob("/DCIM/#{name}").content_type.should eq type
+          end
+        end
+      end
+
+      it "caches the file info not being supported" do
+        with_directory_camera do |camera|
+          stub = stub_file_read(camera, "hello".to_slice, info_error: LibGPhoto2::GP_ERROR_NOT_SUPPORTED)
+          file = camera.blob("/DCIM/a.jpg")
+          2.times { file.content_type.should eq LibGPhoto2::GP_MIME_JPEG }
+          stub.info_lookups.should eq 1
+        end
+      end
+
+      it "retries the file info lookup after the other errors" do
+        [LibGPhoto2::GP_ERROR_IO, LibGPhoto2::GP_ERROR_FILE_NOT_FOUND].each do |error|
+          with_directory_camera do |camera|
+            stub = stub_file_read(camera, "hello".to_slice, info_error: error)
+            file = camera.blob("/DCIM/a.jpg")
+            2.times { file.content_type.should eq LibGPhoto2::GP_MIME_JPEG }
+            stub.info_lookups.should eq 2
+          end
+        end
+      end
+
+      it "forgets the file info of deleted files" do
+        with_directory_camera do |camera|
+          stub = stub_file_read(camera, "hello".to_slice, reported_size: 5_u64, reported_type: "image/png")
+          file = camera.blob("/DCIM/a.jpg")
+          file.content_type.should eq "image/png"
+          file.delete
+          # Gone from the listing, so it's not looked up anymore
+          file.content_type.should eq LibGPhoto2::GP_MIME_JPEG
+          stub.info_lookups.should eq 1
         end
       end
 

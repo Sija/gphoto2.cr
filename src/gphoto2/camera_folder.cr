@@ -118,13 +118,22 @@ module GPhoto2
 
     # Uploads a new file and returns it
     #
-    # When *mime_type* is not given, it's told by the extension of *name*
+    # Given *mime_type* is lowercased and stripped of the parameters (i.e.
+    # `; charset=utf-8`), which the camera drivers don't expect, unless it's
+    # unknown (see `CameraFile::UNKNOWN_MIME_TYPES`) or malformed, in which
+    # case it's passed as is.
+    #
+    # When *mime_type* is not given (or blank), it's told by the extension of *name*
     # (see `CameraFile#content_type`), which some camera drivers (i.e. PTP)
-    # rely on to tell the format of the file.
+    # rely on to tell the format of the file. That's for the files of
+    # `:normal` *type* only, since the extension tells nothing about the
+    # others (i.e. the preview or the EXIF data of the file). Nor is it
+    # when too long for libgphoto2 (i.e. the ones of the office documents),
+    # leaving it unknown instead.
     #
     # Raises `ArgumentError` if *name* is not a valid file name
     # (i.e. it's empty, `.`, `..` or contains a `/`), or if *mime_type*
-    # is longer than 63 bytes.
+    # is longer than 63 bytes (once normalized).
     def put(name : String, data : Bytes, type : CameraFile::Type = :normal, *, mime_type : String? = nil, mtime : Time? = nil) : CameraFile
       validate_name!(name)
 
@@ -132,13 +141,25 @@ module GPhoto2
       open(name) do |file|
         file.data = data
         # Lets the camera drivers tell the format of the file (i.e. PTP)
-        file.mime_type = mime_type || CameraFile.content_type_from_extension(Path.posix(name))
+        file.mime_type = mime_type_for_put(name, type, mime_type)
         file.mtime = mtime if mtime
 
         folder_put_file(file, name, type)
       end
       # reopen the file to get it "fresh" from the device
       open(name)
+    end
+
+    # Mime type of the file uploaded by `#put`, see there.
+    private def mime_type_for_put(name : String, type : CameraFile::Type, mime_type : String?) : String?
+      if given = mime_type.presence
+        CameraFile.normalize_mime_type(given) || given
+      elsif type.normal?
+        # Unless it doesn't fit within libgphoto2 (i.e. the ones of the office
+        # documents), which is only an error when given explicitly
+        CameraFile.content_type_from_extension(Path.posix(name))
+          .try { |derived| derived if CameraFile.mime_type_fits?(derived) }
+      end
     end
 
     # Returns parent folder or `nil`.
