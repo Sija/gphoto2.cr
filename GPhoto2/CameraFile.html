@@ -501,7 +501,7 @@ file.save(<span class="s">&quot;photo.jpg&quot;</span>)</code></pre>
   </h2>
   
     
-      <a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L11" target="_blank">
+      <a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L11" target="_blank">
         gphoto2/camera_file.cr
       </a>
     
@@ -543,6 +543,15 @@ round trips, while some cameras might not handle these too large.</p>
       </dd>
       
     
+      <dt class="entry-const" id="DEFAULT_MIME_TYPE">
+        <strong>DEFAULT_MIME_TYPE</strong> = <code><span class="s">&quot;unknown/unknown&quot;</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>The mime type of the new files, as set by the libgphoto2.</p>
+      </dd>
+      
+    
       <dt class="entry-const" id="MAX_PREALLOCATED_SIZE">
         <strong>MAX_PREALLOCATED_SIZE</strong> = <code>(<span class="n">64</span> <span class="o">*</span> <span class="n">1024</span>) <span class="o">*</span> <span class="n">1024</span></code>
       </dt>
@@ -563,12 +572,13 @@ is unknown (otherwise named after it, i.e. <code>capture_preview.ppm</code>).</p
       </dd>
       
     
-      <dt class="entry-const" id="UNKNOWN_MIME_TYPE">
-        <strong>UNKNOWN_MIME_TYPE</strong> = <code><span class="s">&quot;unknown/unknown&quot;</span></code>
+      <dt class="entry-const" id="UNKNOWN_MIME_TYPES">
+        <strong>UNKNOWN_MIME_TYPES</strong> = <code>{<span class="t">DEFAULT_MIME_TYPE</span>, <span class="t">LibGPhoto2</span><span class="t">::</span><span class="t">GP_MIME_UNKNOWN</span>, <span class="s">&quot;application/x-unknown&quot;</span>}</code>
       </dt>
       
       <dd class="entry-const-doc">
-        <p>The unknown mime type as specified by the libgphoto2.</p>
+        <p>The mime types used by the libgphoto2 (and its camera drivers)
+for the data of unknown type.</p>
       </dd>
       
     
@@ -875,7 +885,7 @@ a file (i.e. it's empty, ends with <code>/</code>, <code>.</code> or <code>..</c
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L114" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L126" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -897,7 +907,7 @@ a file (i.e. it's empty, ends with <code>/</code>, <code>.</code> or <code>..</c
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L124" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L136" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -936,7 +946,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L133" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L145" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -957,7 +967,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L189" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L201" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -978,7 +988,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L299" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L311" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1000,7 +1010,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L260" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L272" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1021,7 +1031,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L184" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L196" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1042,7 +1052,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L173" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L185" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1065,7 +1075,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L141" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L153" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1087,7 +1097,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L471" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L483" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1109,7 +1119,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L156" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L168" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1130,7 +1140,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L168" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L180" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1151,7 +1161,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L46" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L58" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1173,7 +1183,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L163" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L175" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1194,7 +1204,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L53" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L65" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1215,7 +1225,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L178" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L190" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1249,7 +1259,7 @@ well, without reading it from the camera once again.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L401" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L413" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1273,7 +1283,7 @@ camera (see <code>Camera#capture</code>) aren't stored on the camera, so their
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L377" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L389" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1301,7 +1311,7 @@ to <em>path</em> once done, or removed if that fails.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L203" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L215" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1322,7 +1332,7 @@ to <em>path</em> once done, or removed if that fails.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L304" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L316" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1343,7 +1353,7 @@ to <em>path</em> once done, or removed if that fails.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L150" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L162" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1369,7 +1379,7 @@ which <code>Bytes</code> can't hold; use <code><a href="../GPhoto2/CameraFile.ht
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L316" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L328" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1422,7 +1432,7 @@ multiple threads at once (i.e. guard it with a <code>Mutex</code>).</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/218c65d/src/gphoto2/camera_file.cr#L361" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L373" target="_blank">View source</a>]
         
       </div>
     </div>
