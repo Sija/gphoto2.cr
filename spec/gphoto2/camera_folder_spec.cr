@@ -226,6 +226,15 @@ module GPhoto2
         end
       end
 
+      it "rejects too long mime types" do
+        with_directory_camera do |camera, dir|
+          expect_raises(ArgumentError, "Mime type too long") do
+            (camera / "DCIM").put("c.jpg", "data".to_slice, mime_type: "image/#{"x" * 58}")
+          end
+          File.exists?(File.join(dir, "DCIM", "c.jpg")).should be_false
+        end
+      end
+
       it "returns a fresh file" do
         with_directory_camera do |camera|
           file = (camera / "DCIM").put("c.jpg", "data".to_slice)
