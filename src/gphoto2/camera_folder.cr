@@ -118,22 +118,51 @@ module GPhoto2
 
     # Uploads a new file and returns it
     #
+    # Given *mime_type* is lowercased and stripped of the parameters (i.e.
+    # `; charset=utf-8`), which the camera drivers don't expect, unless it's
+    # unknown (i.e. `application/octet-stream`) or malformed, in which case
+    # it's passed as is.
+    #
+    # When *mime_type* is not given (or blank), it's told by the extension of *name*
+    # for the file formats used by the cameras (see `CameraFile#content_type`),
+    # which some camera drivers (i.e. PTP) rely on to tell the format of the file,
+    # leaving it unknown otherwise. That's for the files of `:normal` *type* only,
+    # since the extension tells nothing about the others (i.e. the preview or
+    # the EXIF data of the file). Other file formats are left to the `MIME`
+    # database, as a fallback:
+    #
+    # ```
+    # require "mime"
+    #
+    # folder.put(name, data, mime_type: MIME.from_filename?(name))
+    # ```
+    #
     # Raises `ArgumentError` if *name* is not a valid file name
     # (i.e. it's empty, `.`, `..` or contains a `/`), or if *mime_type*
-    # is longer than 63 bytes.
+    # is longer than 63 bytes (once normalized).
     def put(name : String, data : Bytes, type : CameraFile::Type = :normal, *, mime_type : String? = nil, mtime : Time? = nil) : CameraFile
       validate_name!(name)
 
       # initialize the file with the data
       open(name) do |file|
         file.data = data
-        file.mime_type = mime_type if mime_type
+        # Lets the camera drivers tell the format of the file (i.e. PTP)
+        file.mime_type = mime_type_for_put(name, type, mime_type)
         file.mtime = mtime if mtime
 
         folder_put_file(file, name, type)
       end
       # reopen the file to get it "fresh" from the device
       open(name)
+    end
+
+    # Mime type of the file uploaded by `#put`, see there.
+    private def mime_type_for_put(name : String, type : CameraFile::Type, mime_type : String?) : String?
+      if given = mime_type.presence
+        MimeType.normalize(given) || given
+      elsif type.normal?
+        MimeType.from_filename?(name)
+      end
     end
 
     # Returns parent folder or `nil`.

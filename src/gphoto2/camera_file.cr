@@ -1,4 +1,5 @@
 require "./struct"
+require "./camera_file/*"
 
 module GPhoto2
   # Represents a file stored on the camera (or one captured as a preview,
@@ -13,21 +14,6 @@ module GPhoto2
 
     # Type of the file data (i.e. its preview, or the file itself).
     alias Type = LibGPhoto2::CameraFileType
-
-    # The mime type of the new files, as set by the libgphoto2.
-    DEFAULT_MIME_TYPE = "unknown/unknown"
-
-    # The mime types used by the libgphoto2 (and its camera drivers)
-    # for the data of unknown type.
-    UNKNOWN_MIME_TYPES = {
-      DEFAULT_MIME_TYPE,
-      LibGPhoto2::GP_MIME_UNKNOWN,
-      "application/x-unknown",
-    }
-
-    # Size of the buffer holding the mime type within libgphoto2
-    # (including the terminating null byte).
-    private MAX_MIME_TYPE_SIZE = 64
 
     # Name of the preview files, used when the mime type of their data
     # is unknown (otherwise named after it, i.e. `capture_preview.ppm`).
@@ -272,6 +258,8 @@ module GPhoto2
     def delete : Nil
       check_stored!
       _delete
+      # Whatever the camera reported about it is gone along with it
+      @info_content_type = nil
     end
 
     # :nodoc:
@@ -443,9 +431,10 @@ module GPhoto2
 
     # :nodoc:
     #
-    # Returns the mime type of the file.
+    # Returns the mime type of the file data, as set by the camera driver
+    # (or `#mime_type=`), see `#content_type` instead.
     def mime_type : String?
-      CameraFile.known_mime_type(get_mime_type)
+      MimeType.normalize(get_mime_type)
     end
 
     # :nodoc:
@@ -456,7 +445,7 @@ module GPhoto2
     #
     # NOTE: Used internally by the `CameraFolder#put` method.
     def mime_type=(type : String?)
-      set_mime_type(type || DEFAULT_MIME_TYPE)
+      set_mime_type(type || MimeType::DEFAULT)
       type
     end
 
@@ -740,14 +729,6 @@ module GPhoto2
       CameraFileInfo.new(info).file?.try(&.size)
     end
 
-    # :nodoc:
-    #
-    # Returns the given mime *type*, or `nil` if it's empty or unknown
-    # (see `UNKNOWN_MIME_TYPES`).
-    protected def self.known_mime_type(type : String) : String?
-      type unless type.empty? || type.in?(UNKNOWN_MIME_TYPES)
-    end
-
     private def get_mime_type
       GPhoto2.check! \
         LibGPhoto2.gp_file_get_mime_type(self, out ptr)
@@ -755,11 +736,9 @@ module GPhoto2
     end
 
     private def set_mime_type(mime_type)
-      # libgphoto2 copies the mime type into a fixed-size buffer
-      # (with `strncpy`), leaving it unterminated if it doesn't fit.
-      if mime_type.bytesize >= MAX_MIME_TYPE_SIZE
+      unless MimeType.fits?(mime_type)
         raise ArgumentError.new \
-          "Mime type too long (max #{MAX_MIME_TYPE_SIZE - 1} bytes): #{mime_type.inspect}"
+          "Mime type too long (max #{MimeType::MAX_BYTESIZE} bytes): #{mime_type.inspect}"
       end
       GPhoto2.check! \
         LibGPhoto2.gp_file_set_mime_type(self, mime_type.check_no_null_byte)

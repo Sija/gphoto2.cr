@@ -66,10 +66,20 @@ module GPhoto2
       end
 
       it "returns nil for the unknown mime types" do
-        CameraFile::UNKNOWN_MIME_TYPES.each do |type|
+        MimeType::UNKNOWN.each do |type|
           info = file_info_with_type(type)
           CameraFileInfo::File.new(pointerof(info)).type.should be_nil
         end
+      end
+
+      it "normalizes the mime type" do
+        info = file_info_with_type("Audio/MP4A-LATM; rate=48000")
+        CameraFileInfo::File.new(pointerof(info)).type.should eq "audio/mp4a-latm"
+      end
+
+      it "returns nil for a malformed mime type" do
+        info = file_info_with_type("vnd.ms-excel")
+        CameraFileInfo::File.new(pointerof(info)).type.should be_nil
       end
 
       it "returns nil for an empty mime type" do

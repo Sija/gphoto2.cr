@@ -34,10 +34,11 @@ module GPhoto2
         wrapped.size.to_u64 if field?(:size)
       end
 
-      # Returns the mime type of the file, or `nil` if it's unknown
-      # (see `CameraFile::UNKNOWN_MIME_TYPES`).
+      # Returns the mime type of the file, lowercased and stripped of the
+      # parameters (i.e. `; charset=utf-8`), or `nil` if it's unknown
+      # (i.e. `application/octet-stream`) or malformed.
       def type : String?
-        CameraFile.known_mime_type(GPhoto2.string_from(wrapped.type)) if field?(:type)
+        MimeType.normalize(GPhoto2.string_from(wrapped.type)) if field?(:type)
       end
     end
   end
