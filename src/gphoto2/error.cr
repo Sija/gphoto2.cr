@@ -45,6 +45,20 @@ module GPhoto2
   class NotImplementedError < Exception
   end
 
+  # Raised for an attempt to update a setting having no value
+  # (see `CameraWidget::Base#has_value?`).
+  #
+  # NOTE: Inherits from `NotImplementedError`, which was raised for these before.
+  class ValuelessSettingError < NotImplementedError
+    # Returns the name of the setting having no value.
+    getter name : String
+
+    # Creates an error for the setting of the given *name*.
+    def initialize(@name : String)
+      super("Setting has no value: #{name}")
+    end
+  end
+
   # Raised when no cameras are detected (see `Camera.first`).
   class NoDevicesError < Exception
     # Creates an error with the default message.

@@ -62,7 +62,7 @@ module GPhoto2
         with_configured_camera do |camera|
           FakeDriver.settings["autofocus"] = FakeDriver::Setting.new(:button)
           camera.reload
-          expect_raises(NotImplementedError, "Setting has no value: autofocus") do
+          expect_raises(ValuelessSettingError, "Setting has no value: autofocus") do
             camera[:autofocus] = 1
           end
           camera.dirty?.should be_false
