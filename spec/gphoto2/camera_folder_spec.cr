@@ -14,6 +14,23 @@ module GPhoto2
   end
 
   describe CameraFolder do
+    it "rejects paths containing a null byte" do
+      with_directory_camera do |camera|
+        expect_raises(InvalidValueError, "Invalid folder path") do
+          CameraFolder.new(camera, "/DCIM\0x")
+        end
+        expect_raises(InvalidValueError, "Invalid folder path") do
+          camera.filesystem("/DCIM\0x")
+        end
+        expect_raises(InvalidValueError, "Invalid path") do
+          camera.filesystem / "DCIM\0x"
+        end
+        expect_raises(InvalidValueError, "Invalid file name") do
+          camera.filesystem("/DCIM").open("a.jpg\0.png")
+        end
+      end
+    end
+
     it "lists files" do
       with_directory_camera do |camera|
         (camera / "DCIM").files.map(&.name).should eq ["a.jpg"]
@@ -200,7 +217,7 @@ module GPhoto2
 
       it "rejects invalid names" do
         with_directory_camera do |camera|
-          ["", ".", "..", "x/y"].each do |name|
+          ["", ".", "..", "x/y", "x\0y"].each do |name|
             expect_raises(InvalidValueError, "Invalid name") do
               (camera / "DCIM").mkdir(name)
             end
@@ -244,7 +261,7 @@ module GPhoto2
 
       it "rejects invalid names" do
         with_directory_camera do |camera, dir|
-          ["", ".", "..", "sub/c.jpg"].each do |name|
+          ["", ".", "..", "sub/c.jpg", "c.jpg\0.png"].each do |name|
             expect_raises(InvalidValueError, "Invalid name") do
               (camera / "DCIM").put(name, "data".to_slice)
             end

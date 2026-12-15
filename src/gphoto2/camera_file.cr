@@ -120,11 +120,12 @@ module GPhoto2
     # Relative *path* is resolved from the root folder.
     #
     # Raises `InvalidValueError` if *path* points to a folder, rather than
-    # a file (i.e. it's empty, ends with `/`, `.` or `..`).
+    # a file (i.e. it's empty, ends with `/`, `.` or `..`), or contains
+    # a null byte, which can't be passed to libgphoto2.
     #
     # NOTE: Memory is allocated lazily, on first access to `#ptr`.
     def initialize(@camera, path : Path | String)
-      if GPhoto2.folder_path?(path)
+      if path.to_s.includes?('\0') || GPhoto2.folder_path?(path)
         raise InvalidValueError.new("Invalid file path: #{path.to_s.inspect}")
       end
       @path = GPhoto2.absolute_path(path)

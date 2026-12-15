@@ -20,6 +20,17 @@ module GPhoto2
       end
     end
 
+    it "rejects paths containing a null byte" do
+      with_directory_camera do |camera|
+        expect_raises(InvalidValueError, "Invalid file path") do
+          CameraFile.new(camera, "/DCIM/a.jpg\0.png")
+        end
+        expect_raises(InvalidValueError, "Invalid file path") do
+          camera.blob("/DCIM/a.jpg\0.png")
+        end
+      end
+    end
+
     it "rejects paths pointing to a folder" do
       with_directory_camera do |camera|
         ["", "/", "DCIM/..", Path.posix("/"), "/DCIM/", "DCIM/.", "/DCIM/sub/..", Path.windows("DCIM\\.."), Path.windows("DCIM\\")].each do |path|

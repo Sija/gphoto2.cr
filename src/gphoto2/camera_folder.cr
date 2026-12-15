@@ -18,7 +18,13 @@ module GPhoto2
       to: @camera
 
     # Relative *path* is resolved from the root folder.
+    #
+    # Raises `InvalidValueError` if *path* contains a null byte,
+    # which can't be passed to libgphoto2.
     def initialize(@camera, path : Path | String = "/")
+      if path.to_s.includes?('\0')
+        raise InvalidValueError.new("Invalid folder path: #{path.to_s.inspect}")
+      end
       @path = GPhoto2.absolute_path(path)
     end
 
@@ -71,6 +77,8 @@ module GPhoto2
     # folder.cd("sub/../x").path # => Path["/DCIM/x"]
     # folder.cd("/x").path       # => Path["/x"]
     # ```
+    #
+    # Raises `InvalidValueError` if *name* contains a null byte.
     def cd(name : Path | String) : CameraFolder
       self.class.new(@camera, resolve(name))
     end
@@ -83,7 +91,7 @@ module GPhoto2
     # Creates a new folder and returns it
     #
     # Raises `InvalidValueError` if *name* is not a valid folder name
-    # (i.e. it's empty, `.`, `..` or contains a `/`).
+    # (i.e. it's empty, `.`, `..`, or contains a `/` or a null byte).
     def mkdir(name : String) : CameraFolder
       validate_name!(name)
       folder_make_dir(name)
@@ -95,9 +103,10 @@ module GPhoto2
     # See `#cd` for the supported *name* formats.
     #
     # Raises `InvalidValueError` if *name* points to a folder, rather than
-    # a file (i.e. it's empty, ends with `/`, `.` or `..`).
+    # a file (i.e. it's empty, ends with `/`, `.` or `..`), or contains
+    # a null byte.
     def open(name : Path | String) : CameraFile
-      if GPhoto2.folder_path?(name)
+      if name.to_s.includes?('\0') || GPhoto2.folder_path?(name)
         raise InvalidValueError.new("Invalid file name: #{name.to_s.inspect}")
       end
       CameraFile.new(@camera, resolve(name))
@@ -119,7 +128,7 @@ module GPhoto2
     # Uploads a new file and returns it
     #
     # Raises `InvalidValueError` if *name* is not a valid file name
-    # (i.e. it's empty, `.`, `..` or contains a `/`), or if *mime_type*
+    # (i.e. it's empty, `.`, `..`, or contains a `/` or a null byte), or if *mime_type*
     # is longer than 63 bytes.
     def put(name : String, data : Bytes, type : CameraFile::Type = :normal, *, mime_type : String? = nil, mtime : Time? = nil) : CameraFile
       validate_name!(name)
@@ -167,13 +176,16 @@ module GPhoto2
     # Names are passed to the camera as-is, while the returned objects
     # have their paths resolved (see `#resolve`), so the two must agree.
     private def validate_name!(name : String) : Nil
-      if name.empty? || name.in?(".", "..") || name.includes?('/')
+      if name.empty? || name.in?(".", "..") || name.includes?('/') || name.includes?('\0')
         raise InvalidValueError.new("Invalid name: #{name.inspect}")
       end
     end
 
     # Absolute *name* is resolved from the root folder, as in a shell.
     private def resolve(name : Path | String) : Path
+      if name.to_s.includes?('\0')
+        raise InvalidValueError.new("Invalid path: #{name.to_s.inspect}")
+      end
       # Converted the same way as by `GPhoto2.absolute_path`
       path = name.is_a?(String) ? Path.posix(name) : name.to_posix
       path = @path / path unless path.absolute?
