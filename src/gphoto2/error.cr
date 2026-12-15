@@ -33,6 +33,11 @@ module GPhoto2
     end
   end
 
+  # Raised for the operations not allowed on the root folder
+  # (see `CameraFolder#delete`).
+  class RootFolderError < Exception
+  end
+
   # Raised by the operations not supported by the given object,
   # i.e. reading the value of the widgets having no value
   # (see `CameraWidget::Window`, `CameraWidget::Section`

@@ -154,8 +154,10 @@ module GPhoto2
     end
 
     # Deletes this folder (along with all files and subfolders) from the camera.
+    #
+    # Raises `RootFolderError` for the root folder (see `#root?`).
     def delete : Nil
-      raise GPhoto2::Exception.new("Cannot delete root folder") if root?
+      raise RootFolderError.new("Cannot delete root folder") if root?
       # delete files and subfolders
       clear files: true, folders: true
       # finally, delete itself

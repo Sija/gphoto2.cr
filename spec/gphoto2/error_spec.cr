@@ -62,6 +62,12 @@ module GPhoto2
     end
   end
 
+  describe RootFolderError do
+    it "is a `GPhoto2::Exception`" do
+      RootFolderError.new.should be_a GPhoto2::Exception
+    end
+  end
+
   describe NoDevicesError do
     it "has a default message" do
       NoDevicesError.new.message.should eq "No devices detected"
