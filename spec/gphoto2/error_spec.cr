@@ -10,6 +10,16 @@ module GPhoto2
       end
     end
 
+    describe "#result" do
+      it "returns the code as `Result`" do
+        Error.from_code(LibGPhoto2::GP_ERROR_CAMERA_BUSY).result.should eq Result::CAMERA_BUSY
+      end
+
+      it "returns the codes specific to the camera drivers as well" do
+        Error.new("Boom", -1000).result.value.should eq -1000
+      end
+    end
+
     describe "#to_s" do
       it "includes the message and the code" do
         Error.new("Boom", -1).to_s.should eq "Boom (-1)"

@@ -30,6 +30,16 @@ module GPhoto2
       new(message, code)
     end
 
+    # Returns the libgphoto2 error code as `Result` (i.e. `Result::IO`).
+    #
+    # ```
+    # rescue ex : GPhoto2::Error
+    #   retry if ex.result.camera_busy?
+    # ```
+    def result : Result
+      Result.new(code)
+    end
+
     # Creates an error with the given *message* and libgphoto2 error *code*.
     def initialize(message : String?, @code : Int32)
       super(message)
