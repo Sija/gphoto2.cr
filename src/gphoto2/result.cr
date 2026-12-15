@@ -9,7 +9,7 @@ module GPhoto2
   #
   # NOTE: Camera drivers might return codes of their own, not represented
   # by any of the members (i.e. `GPhoto2::Result[-1000]`), for which all
-  # of the predicates return `false`.
+  # of the predicates return `false`, except for `#failure?`.
   enum Result
     OK = LibGPhoto2::GP_OK
 
@@ -51,10 +51,14 @@ module GPhoto2
     OS_FAILURE          = LibGPhoto2::GP_ERROR_OS_FAILURE
     NO_SPACE            = LibGPhoto2::GP_ERROR_NO_SPACE
 
-    # Returns `true` for any error, as opposed to `#ok?`
-    # (unlike `#error?`, returning `true` for the generic `ERROR` only).
+    # Returns `true` for any error (i.e. a negative code), the same way
+    # as `GPhoto2.check?` (unlike `#error?`, returning `true` for the
+    # generic `ERROR` only).
+    #
+    # NOTE: Some of the libgphoto2 calls return a non-negative value
+    # (i.e. a count) on success, for which `#ok?` returns `false`.
     def failure? : Bool
-      !ok?
+      value.negative?
     end
 
     # Returns `true` for a file or directory not found

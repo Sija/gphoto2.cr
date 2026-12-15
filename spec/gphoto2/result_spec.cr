@@ -31,6 +31,10 @@ module GPhoto2
       it "returns false for `OK`" do
         Result::OK.failure?.should be_false
       end
+
+      it "returns false for the non-negative values" do
+        Result.new(3).failure?.should be_false
+      end
     end
 
     describe "#error?" do
