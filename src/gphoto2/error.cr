@@ -82,4 +82,20 @@ module GPhoto2
       io << '(' << code << ')'
     end
   end
+
+  # Raised for an attempt to update a read-only setting
+  # (see `CameraWidget::Base#readonly?`).
+  #
+  # NOTE: Carries the `GP_ERROR_NOT_SUPPORTED` code, which was used for
+  # these before, while it's reported for the operations not supported
+  # by the camera as well.
+  class ReadOnlySettingError < Error
+    # Returns the name of the read-only setting.
+    getter name : String
+
+    # Creates an error for the setting of the given *name*.
+    def initialize(@name : String)
+      super("Setting is read-only: #{name}", LibGPhoto2::GP_ERROR_NOT_SUPPORTED)
+    end
+  end
 end

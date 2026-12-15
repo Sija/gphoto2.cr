@@ -147,8 +147,8 @@ module GPhoto2
       # ```
       #
       # Raises `UnknownSettingError` if the attribute doesn't exist,
-      # or `GPhoto2::Error` (with `GP_ERROR_NOT_SUPPORTED` code) if it's
-      # read-only (see `CameraWidget::Base#readonly?`).
+      # or `ReadOnlySettingError` if it's read-only
+      # (see `CameraWidget::Base#readonly?`).
       def []=(key : String | Symbol, value)
         widget = self[key]
         check_writable!(widget)
@@ -168,8 +168,8 @@ module GPhoto2
       # ```
       #
       # Raises `UnknownSettingError` if the attribute doesn't exist,
-      # or `GPhoto2::Error` (with `GP_ERROR_NOT_SUPPORTED` code) if it's
-      # read-only (see `CameraWidget::Base#readonly?`).
+      # or `ReadOnlySettingError` if it's read-only
+      # (see `CameraWidget::Base#readonly?`).
       def <<(widget : CameraWidget::Base) : self
         own_widget = self[widget.name]
         check_writable!(own_widget)
@@ -185,10 +185,7 @@ module GPhoto2
       # Drivers (i.e. PTP) skip saving the read-only values, which would
       # make `#save` report these as saved, without any effect.
       private def check_writable!(widget : CameraWidget::Base) : Nil
-        if widget.readonly?
-          raise Error.new("Setting is read-only: #{widget.name}",
-            LibGPhoto2::GP_ERROR_NOT_SUPPORTED)
-        end
+        raise ReadOnlySettingError.new(widget.name) if widget.readonly?
       end
 
       # Flags the *widget* as changed, so that its value gets saved by `#save`.

@@ -69,7 +69,7 @@ module GPhoto2
 
       it "raises for read-only widgets, leaving them unchanged" do
         with_configured_camera do |camera|
-          expect_raises(GPhoto2::Error, "Setting is read-only: serialnumber") do
+          expect_raises(ReadOnlySettingError, "Setting is read-only: serialnumber") do
             camera[:serialnumber] = "SN456"
           end
           camera[:serialnumber].value.should eq "SN123"
@@ -232,7 +232,7 @@ module GPhoto2
 
       it "reverts the values set when any of them is read-only" do
         with_configured_camera do |camera|
-          expect_raises(GPhoto2::Error, "Setting is read-only: serialnumber") do
+          expect_raises(ReadOnlySettingError, "Setting is read-only: serialnumber") do
             camera.update(iso: 400, serialnumber: "SN456")
           end
           camera[:iso].value.should eq "100"
@@ -362,7 +362,7 @@ module GPhoto2
         with_configured_camera do |camera|
           widget = build_widget(:text, "serialnumber")
           widget.value = "SN456"
-          expect_raises(GPhoto2::Error, "Setting is read-only: serialnumber") do
+          expect_raises(ReadOnlySettingError, "Setting is read-only: serialnumber") do
             camera << widget
           end
           camera[:serialnumber].value.should eq "SN123"
