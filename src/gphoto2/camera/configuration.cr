@@ -516,9 +516,9 @@ module GPhoto2
       end
 
       # Returns the widget filled in by the call made in the block, or `nil`
-      # for the *tolerated* error codes (see `Context#check?`), raising
+      # for the *tolerated* errors (see `Context#check?`), raising
       # when it's not filled in, naming the *subject* read.
-      private def read_widget(subject : String, *tolerated, & : LibGPhoto2::CameraWidget** -> Int32) : CameraWidget::Base?
+      private def read_widget(subject : String, tolerated : Enumerable(Result) = Slice(Result).empty, & : LibGPhoto2::CameraWidget** -> Int32) : CameraWidget::Base?
         # Null-initialized (unlike `out` variables), since drivers aren't
         # guaranteed to set it, which would leave it pointing to garbage
         widget = Pointer(LibGPhoto2::CameraWidget).null
@@ -538,6 +538,11 @@ module GPhoto2
           end
           raise ex
         end
+      end
+
+      # :ditto:
+      private def read_widget(subject : String, *tolerated : Result, & : LibGPhoto2::CameraWidget** -> Int32) : CameraWidget::Base?
+        read_widget(subject, tolerated) { |widget| yield widget }
       end
 
       private def set_config
