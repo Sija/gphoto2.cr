@@ -112,7 +112,7 @@ module GPhoto2
           String.new(folder.open(Path.posix("../a.jpg")).to_slice).should eq "hello"
           folder.open(Path.windows("..\\a.jpg")).path.should eq Path.posix("/DCIM/a.jpg")
           folder.open(Path.posix("b.jpg"), &.size).should eq 3
-          expect_raises(ArgumentError, "Invalid file name: \"..\"") do
+          expect_raises(InvalidValueError, "Invalid file name: \"..\"") do
             folder.open(Path.posix(".."))
           end
         end
@@ -138,7 +138,7 @@ module GPhoto2
         with_directory_camera do |camera|
           folder = camera / "DCIM/sub"
           {"", ".", "..", "sub/", "../..", "/", "x/."}.each do |name|
-            expect_raises(ArgumentError, "Invalid file name: #{name.inspect}") do
+            expect_raises(InvalidValueError, "Invalid file name: #{name.inspect}") do
               folder.open(name)
             end
           end
@@ -201,7 +201,7 @@ module GPhoto2
       it "rejects invalid names" do
         with_directory_camera do |camera|
           ["", ".", "..", "x/y"].each do |name|
-            expect_raises(ArgumentError, "Invalid name") do
+            expect_raises(InvalidValueError, "Invalid name") do
               (camera / "DCIM").mkdir(name)
             end
           end
@@ -228,7 +228,7 @@ module GPhoto2
 
       it "rejects too long mime types" do
         with_directory_camera do |camera, dir|
-          expect_raises(ArgumentError, "Mime type too long") do
+          expect_raises(InvalidValueError, "Mime type too long") do
             (camera / "DCIM").put("c.jpg", "data".to_slice, mime_type: "image/#{"x" * 58}")
           end
           File.exists?(File.join(dir, "DCIM", "c.jpg")).should be_false
@@ -245,7 +245,7 @@ module GPhoto2
       it "rejects invalid names" do
         with_directory_camera do |camera, dir|
           ["", ".", "..", "sub/c.jpg"].each do |name|
-            expect_raises(ArgumentError, "Invalid name") do
+            expect_raises(InvalidValueError, "Invalid name") do
               (camera / "DCIM").put(name, "data".to_slice)
             end
           end

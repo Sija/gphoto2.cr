@@ -82,7 +82,7 @@ module GPhoto2
 
     # Creates a new folder and returns it
     #
-    # Raises `ArgumentError` if *name* is not a valid folder name
+    # Raises `InvalidValueError` if *name* is not a valid folder name
     # (i.e. it's empty, `.`, `..` or contains a `/`).
     def mkdir(name : String) : CameraFolder
       validate_name!(name)
@@ -94,11 +94,11 @@ module GPhoto2
     #
     # See `#cd` for the supported *name* formats.
     #
-    # Raises `ArgumentError` if *name* points to a folder, rather than
+    # Raises `InvalidValueError` if *name* points to a folder, rather than
     # a file (i.e. it's empty, ends with `/`, `.` or `..`).
     def open(name : Path | String) : CameraFile
       if GPhoto2.folder_path?(name)
-        raise ArgumentError.new("Invalid file name: #{name.to_s.inspect}")
+        raise InvalidValueError.new("Invalid file name: #{name.to_s.inspect}")
       end
       CameraFile.new(@camera, resolve(name))
     end
@@ -118,7 +118,7 @@ module GPhoto2
 
     # Uploads a new file and returns it
     #
-    # Raises `ArgumentError` if *name* is not a valid file name
+    # Raises `InvalidValueError` if *name* is not a valid file name
     # (i.e. it's empty, `.`, `..` or contains a `/`), or if *mime_type*
     # is longer than 63 bytes.
     def put(name : String, data : Bytes, type : CameraFile::Type = :normal, *, mime_type : String? = nil, mtime : Time? = nil) : CameraFile
@@ -166,7 +166,7 @@ module GPhoto2
     # have their paths resolved (see `#resolve`), so the two must agree.
     private def validate_name!(name : String) : Nil
       if name.empty? || name.in?(".", "..") || name.includes?('/')
-        raise ArgumentError.new("Invalid name: #{name.inspect}")
+        raise InvalidValueError.new("Invalid name: #{name.inspect}")
       end
     end
 

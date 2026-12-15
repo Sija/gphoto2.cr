@@ -23,11 +23,11 @@ module GPhoto2
     it "rejects paths pointing to a folder" do
       with_directory_camera do |camera|
         ["", "/", "DCIM/..", Path.posix("/"), "/DCIM/", "DCIM/.", "/DCIM/sub/..", Path.windows("DCIM\\.."), Path.windows("DCIM\\")].each do |path|
-          expect_raises(ArgumentError, "Invalid file path") do
+          expect_raises(InvalidValueError, "Invalid file path") do
             CameraFile.new(camera, path)
           end
         end
-        expect_raises(ArgumentError, "Invalid file path") do
+        expect_raises(InvalidValueError, "Invalid file path") do
           camera.blob("/")
         end
       end
@@ -1051,7 +1051,7 @@ module GPhoto2
       it "rejects mime types longer than 63 bytes" do
         with_directory_camera do |camera|
           file = camera.blob("/DCIM/a.jpg")
-          expect_raises(ArgumentError, "Mime type too long") do
+          expect_raises(InvalidValueError, "Mime type too long") do
             file.mime_type = "image/#{"x" * 58}"
           end
         end

@@ -1,7 +1,22 @@
 module GPhoto2
   # Base class of the exceptions specific to the shard (others, such as
-  # `ArgumentError` for invalid setting values, are raised as well).
+  # `InvalidValueError` for invalid setting values, are raised as well).
   class Exception < ::Exception
+  end
+
+  # Raised for the invalid values given by the caller, i.e. the setting values
+  # (see `CameraWidget::Base#value=`), or the file and folder names (see
+  # `CameraFolder#mkdir`), as opposed to the other `ArgumentError`s, raised
+  # for the invalid use of the API.
+  #
+  # NOTE: Inherits from `ArgumentError`, which was raised for these before.
+  class InvalidValueError < ArgumentError
+    # Creates an error with the given *message*, and the *cause*
+    # (i.e. the `ArgumentError` raised by the standard library).
+    def initialize(message : String? = nil, cause : ::Exception? = nil)
+      super(message)
+      @cause = cause
+    end
   end
 
   # Raised by the operations not supported by the given object,

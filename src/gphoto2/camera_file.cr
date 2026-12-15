@@ -119,13 +119,13 @@ module GPhoto2
 
     # Relative *path* is resolved from the root folder.
     #
-    # Raises `ArgumentError` if *path* points to a folder, rather than
+    # Raises `InvalidValueError` if *path* points to a folder, rather than
     # a file (i.e. it's empty, ends with `/`, `.` or `..`).
     #
     # NOTE: Memory is allocated lazily, on first access to `#ptr`.
     def initialize(@camera, path : Path | String)
       if GPhoto2.folder_path?(path)
-        raise ArgumentError.new("Invalid file path: #{path.to_s.inspect}")
+        raise InvalidValueError.new("Invalid file path: #{path.to_s.inspect}")
       end
       @path = GPhoto2.absolute_path(path)
     end
@@ -452,7 +452,7 @@ module GPhoto2
     #
     # Sets the mime type of the file.
     #
-    # Raises `ArgumentError` if *type* is longer than 63 bytes.
+    # Raises `InvalidValueError` if *type* is longer than 63 bytes.
     #
     # NOTE: Used internally by the `CameraFolder#put` method.
     def mime_type=(type : String?)
@@ -758,7 +758,7 @@ module GPhoto2
       # libgphoto2 copies the mime type into a fixed-size buffer
       # (with `strncpy`), leaving it unterminated if it doesn't fit.
       if mime_type.bytesize >= MAX_MIME_TYPE_SIZE
-        raise ArgumentError.new \
+        raise InvalidValueError.new \
           "Mime type too long (max #{MAX_MIME_TYPE_SIZE - 1} bytes): #{mime_type.inspect}"
       end
       GPhoto2.check! \

@@ -120,9 +120,17 @@ module GPhoto2
       end
 
       # Sets widget value.
+      #
+      # Raises `InvalidValueError` if the *value* is invalid for the widget,
+      # either by its type, or by its content (i.e. out of range).
       def value=(value)
         set_value(value)
         value
+      rescue ex : ArgumentError
+        # Including the ones raised by the standard library
+        # while converting the value (i.e. `String#to_f32`)
+        raise ex if ex.is_a?(InvalidValueError)
+        raise InvalidValueError.new(ex.message, ex)
       end
 
       # Returns widget children.

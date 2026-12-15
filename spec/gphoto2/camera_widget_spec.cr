@@ -3,6 +3,21 @@ require "../spec_helper"
 
 module GPhoto2
   describe CameraWidget do
+    describe "#value=" do
+      it "raises `InvalidValueError` for the values rejected by the widget" do
+        expect_raises(InvalidValueError, "Invalid value: :maybe") do
+          build_widget(:toggle).value = :maybe
+        end
+      end
+
+      it "raises `InvalidValueError` for the values rejected by the standard library, keeping the cause" do
+        error = expect_raises(InvalidValueError, "Invalid Float32") do
+          build_range(0_f32, 10_f32, 1_f32).value = "bogus"
+        end
+        error.cause.should be_a ArgumentError
+      end
+    end
+
     describe ".factory" do
       it "builds widget of a matching class" do
         {% for type in %w[Window Section Text Range Toggle Radio Menu Button Date] %}
@@ -348,7 +363,7 @@ module GPhoto2
       end
 
       it "rejects other types" do
-        expect_raises(ArgumentError) do
+        expect_raises(InvalidValueError) do
           build_widget(:text).value = [1]
         end
       end
@@ -368,7 +383,7 @@ module GPhoto2
       it "rejects values out of the C int range" do
         widget = build_widget(:toggle)
         widget.value = 1
-        expect_raises(ArgumentError, "Invalid value: 9223372036854775807") do
+        expect_raises(InvalidValueError, "Invalid value: 9223372036854775807") do
           widget.value = Int64::MAX
         end
         widget.value.should eq 1
@@ -396,7 +411,7 @@ module GPhoto2
         widget.value.should eq 0
         (widget == :off).should be_true
         (widget == :maybe).should be_false
-        expect_raises(ArgumentError, "Invalid value: :maybe") do
+        expect_raises(InvalidValueError, "Invalid value: :maybe") do
           widget.value = :maybe
         end
       end
@@ -509,7 +524,7 @@ module GPhoto2
         widget = build_range(0, 10, 1)
         widget.value = 5
         [Float32::NAN, Float64::INFINITY, -Float64::INFINITY, 1e300, UInt128::MAX, Float32::MAX.to_u128 + 1, "nan", "-inf"].each do |value|
-          expect_raises(ArgumentError, "Invalid value") do
+          expect_raises(InvalidValueError, "Invalid value") do
             widget.value = value
           end
         end
@@ -549,7 +564,7 @@ module GPhoto2
         (widget == Float32::MAX.to_f64).should be_true
         # Rounded to `Float32::MAX`, while rejected by `#value=`
         {Float32::MAX.to_u128 + 1, Float32::MAX.to_f64 * (1 + 2.0 ** -25)}.each do |value|
-          expect_raises(ArgumentError, "Invalid value") { widget.value = value }
+          expect_raises(InvalidValueError, "Invalid value") { widget.value = value }
           (widget == value).should be_false
         end
         widget.value = -Float32::MAX
@@ -583,8 +598,8 @@ module GPhoto2
         too_large = BigInt.new(Float32::MAX.to_u128) + 1
         (widget == BigInt.new(Float32::MAX.to_u128)).should be_true
         (widget == too_large).should be_false
-        expect_raises(ArgumentError, "Invalid value") { widget.value = too_large }
-        expect_raises(ArgumentError, "Invalid value") { widget.value = -too_large }
+        expect_raises(InvalidValueError, "Invalid value") { widget.value = too_large }
+        expect_raises(InvalidValueError, "Invalid value") { widget.value = -too_large }
         widget.value.should eq Float32::MAX
         # Integers at the bounds of the fixed-size types are still in range
         widget.value = Int128::MIN
@@ -605,7 +620,7 @@ module GPhoto2
           (widget == string).should be_true
         end
         # Out of the `Float32` range, so rejected when set
-        expect_raises(ArgumentError) { widget.value = "3.4028236e38" }
+        expect_raises(InvalidValueError) { widget.value = "3.4028236e38" }
         (widget == "3.4028236e38").should be_false
       end
 
@@ -684,15 +699,15 @@ module GPhoto2
         widget.value = Time.unix(Int32::MAX)
         widget.value.should eq Time.unix(Int32::MAX)
 
-        expect_raises(ArgumentError, "Time out of range: 2040-01-01 00:00:00 UTC") do
+        expect_raises(InvalidValueError, "Time out of range: 2040-01-01 00:00:00 UTC") do
           widget.value = Time.utc(2040, 1, 1)
         end
-        expect_raises(ArgumentError, "Time out of range") do
+        expect_raises(InvalidValueError, "Time out of range") do
           widget.value = Int32::MIN.to_i64 - 1
         end
         # Out of the range supported by `Time` as well
         {Int64::MAX, Int64::MIN, UInt64::MAX}.each do |value|
-          expect_raises(ArgumentError, "Time out of range: #{value}") do
+          expect_raises(InvalidValueError, "Time out of range: #{value}") do
             widget.value = value
           end
         end
@@ -700,7 +715,7 @@ module GPhoto2
       end
 
       it "raises on invalid strings" do
-        expect_raises(ArgumentError, %(Invalid time: "yesterday")) do
+        expect_raises(InvalidValueError, %(Invalid time: "yesterday")) do
           build_widget(:date).value = "yesterday"
         end
       end
@@ -801,7 +816,7 @@ module GPhoto2
       end
 
       it "raises if no choice matches" do
-        expect_raises(ArgumentError, "No matching value found") do
+        expect_raises(InvalidValueError, "No matching value found") do
           build_radio(%w[100 200]).value = /^3/
         end
       end

@@ -207,7 +207,7 @@ module GPhoto2
     describe "#update" do
       it "reverts the values set when any of them is invalid" do
         with_configured_camera do |camera|
-          expect_raises(ArgumentError) do
+          expect_raises(InvalidValueError) do
             camera.update(iso: 400, owner: "Jane", flash: "bogus")
           end
           camera[:iso].value.should eq "100"
@@ -234,7 +234,7 @@ module GPhoto2
       it "restores the changed flags of the reverted values" do
         with_configured_camera do |camera|
           camera[:owner] = "Jane"
-          expect_raises(ArgumentError) do
+          expect_raises(InvalidValueError) do
             camera.update(iso: 400, owner: "Jim", flash: "bogus")
           end
           # Drivers save the widgets flagged as changed
@@ -245,7 +245,7 @@ module GPhoto2
 
       it "does not save the reverted values along with subsequent changes" do
         with_configured_camera do |camera|
-          expect_raises(ArgumentError) do
+          expect_raises(InvalidValueError) do
             camera.update(iso: 400, flash: "bogus")
           end
           # i.e. a value changing on the camera on its own
@@ -260,7 +260,7 @@ module GPhoto2
       it "keeps the unsaved changes made before" do
         with_configured_camera do |camera|
           camera[:owner] = "Jane"
-          expect_raises(ArgumentError) do
+          expect_raises(InvalidValueError) do
             camera.update(iso: 400, flash: "bogus")
           end
           camera[:iso].value.should eq "100"
