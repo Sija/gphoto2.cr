@@ -11,7 +11,10 @@ module GPhoto2
   # by any of the members (i.e. `GPhoto2::Result[-1000]`), for which all
   # of the predicates return `false`.
   enum Result
-    OK    = LibGPhoto2::GP_OK
+    OK = LibGPhoto2::GP_OK
+
+    # The generic error, so `#error?` returns `true` only for this one,
+    # rather than for any error (see `#failure?`).
     ERROR = LibGPhoto2::GP_ERROR
 
     BAD_PARAMETERS       = LibGPhoto2::GP_ERROR_BAD_PARAMETERS
@@ -47,6 +50,12 @@ module GPhoto2
     CAMERA_ERROR        = LibGPhoto2::GP_ERROR_CAMERA_ERROR
     OS_FAILURE          = LibGPhoto2::GP_ERROR_OS_FAILURE
     NO_SPACE            = LibGPhoto2::GP_ERROR_NO_SPACE
+
+    # Returns `true` for any error, as opposed to `#ok?`
+    # (unlike `#error?`, returning `true` for the generic `ERROR` only).
+    def failure? : Bool
+      !ok?
+    end
 
     # Returns `true` for a file or directory not found
     # (`FILE_NOT_FOUND` or `DIRECTORY_NOT_FOUND`).

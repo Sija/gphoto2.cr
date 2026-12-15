@@ -21,6 +21,25 @@ module GPhoto2
       result.not_found?.should be_false
     end
 
+    describe "#failure?" do
+      it "returns true for any error" do
+        Result::ERROR.failure?.should be_true
+        Result::IO.failure?.should be_true
+        Result.new(-1000).failure?.should be_true
+      end
+
+      it "returns false for `OK`" do
+        Result::OK.failure?.should be_false
+      end
+    end
+
+    describe "#error?" do
+      it "returns true for the generic error only" do
+        Result::ERROR.error?.should be_true
+        Result::IO.error?.should be_false
+      end
+    end
+
     describe "#not_found?" do
       it "returns true for a missing file or directory" do
         Result::FILE_NOT_FOUND.not_found?.should be_true
