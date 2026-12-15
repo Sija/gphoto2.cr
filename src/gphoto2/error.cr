@@ -19,6 +19,20 @@ module GPhoto2
     end
   end
 
+  # Raised for the settings not found in the camera configuration
+  # (see `Camera::Configuration#[]`).
+  #
+  # NOTE: Inherits from `KeyError`, which was raised for these before.
+  class UnknownSettingError < KeyError
+    # Returns the name of the setting not found.
+    getter name : String
+
+    # Creates an error for the setting of the given *name*.
+    def initialize(@name : String)
+      super("Unknown setting: #{name}")
+    end
+  end
+
   # Raised by the operations not supported by the given object,
   # i.e. reading the value of the widgets having no value
   # (see `CameraWidget::Window`, `CameraWidget::Section`

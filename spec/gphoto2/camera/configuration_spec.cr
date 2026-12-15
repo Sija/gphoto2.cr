@@ -52,7 +52,7 @@ module GPhoto2
           camera[:iso].value.should eq "100"
           camera["owner"].value.should eq "John"
           camera[:missing]?.should be_nil
-          expect_raises(KeyError) { camera[:missing] }
+          expect_raises(UnknownSettingError, "Unknown setting: missing") { camera[:missing] }
         end
       end
     end
@@ -205,6 +205,16 @@ module GPhoto2
     end
 
     describe "#update" do
+      it "raises for unknown settings, reverting the values set" do
+        with_configured_camera do |camera|
+          expect_raises(UnknownSettingError, "Unknown setting: nope") do
+            camera.update(iso: 400, nope: "bogus")
+          end
+          camera[:iso].value.should eq "100"
+          camera.dirty?.should be_false
+        end
+      end
+
       it "reverts the values set when any of them is invalid" do
         with_configured_camera do |camera|
           expect_raises(InvalidValueError) do
@@ -342,7 +352,7 @@ module GPhoto2
 
       it "raises for unknown widget" do
         with_configured_camera do |camera|
-          expect_raises(KeyError) do
+          expect_raises(UnknownSettingError, "Unknown setting: unknown") do
             camera << build_widget(:text, "unknown")
           end
         end
@@ -494,7 +504,7 @@ module GPhoto2
       it "raises on unknown keys" do
         with_configured_camera do |camera|
           called = false
-          expect_raises(KeyError) do
+          expect_raises(UnknownSettingError, "Unknown setting: nope") do
             camera.preserving_config(:iso, :nope) { called = true }
           end
           called.should be_false

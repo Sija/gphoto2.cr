@@ -42,7 +42,7 @@ module GPhoto2
       #
       # Returns the value of the block.
       #
-      # Raises `KeyError` if any of the given *keys* doesn't exist.
+      # Raises `UnknownSettingError` if any of the given *keys* doesn't exist.
       def preserving_config(keys : Enumerable(String | Symbol)? = nil, &)
         config_snapshot =
           if keys
@@ -124,8 +124,10 @@ module GPhoto2
       # camera[:whitebalance].to_s  # => "Automatic"
       # camera["whitebalance"].to_s # => "Automatic"
       # ```
+      #
+      # Raises `UnknownSettingError` if the attribute doesn't exist.
       def [](key : String | Symbol) : CameraWidget::Base
-        config[key.to_s]
+        self[key]? || raise UnknownSettingError.new(key.to_s)
       end
 
       # :ditto:
@@ -144,8 +146,9 @@ module GPhoto2
       # camera["shutterspeed2"] = "1/60"
       # ```
       #
-      # Raises `GPhoto2::Error` (with `GP_ERROR_NOT_SUPPORTED` code) if the
-      # attribute is read-only (see `CameraWidget::Base#readonly?`).
+      # Raises `UnknownSettingError` if the attribute doesn't exist,
+      # or `GPhoto2::Error` (with `GP_ERROR_NOT_SUPPORTED` code) if it's
+      # read-only (see `CameraWidget::Base#readonly?`).
       def []=(key : String | Symbol, value)
         widget = self[key]
         check_writable!(widget)
@@ -164,8 +167,9 @@ module GPhoto2
       # camera << iso
       # ```
       #
-      # Raises `GPhoto2::Error` (with `GP_ERROR_NOT_SUPPORTED` code) if the
-      # attribute is read-only (see `CameraWidget::Base#readonly?`).
+      # Raises `UnknownSettingError` if the attribute doesn't exist,
+      # or `GPhoto2::Error` (with `GP_ERROR_NOT_SUPPORTED` code) if it's
+      # read-only (see `CameraWidget::Base#readonly?`).
       def <<(widget : CameraWidget::Base) : self
         own_widget = self[widget.name]
         check_writable!(own_widget)

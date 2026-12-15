@@ -43,6 +43,15 @@ module GPhoto2
     end
   end
 
+  describe UnknownSettingError do
+    it "is a `KeyError`, carrying the setting name" do
+      error = UnknownSettingError.new("iso")
+      error.should be_a KeyError
+      error.name.should eq "iso"
+      error.message.should eq "Unknown setting: iso"
+    end
+  end
+
   describe NoDevicesError do
     it "has a default message" do
       NoDevicesError.new.message.should eq "No devices detected"
