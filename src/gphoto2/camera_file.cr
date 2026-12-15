@@ -606,13 +606,13 @@ module GPhoto2
       rc = LibGPhoto2.gp_camera_file_read(@camera, folder, name, Type::Normal,
         offset, buffer, pointerof(size), context)
 
-      tolerated = context.check?(rc) do |code|
+      tolerated = context.check?(rc) do |result|
         if first
           # Cancellation (see `Context#cancel_callback`) must not be retried
-          code != LibGPhoto2::GP_ERROR_CANCEL
+          !result.cancel?
         else
           # Reading worked before, so any other error is a genuine one
-          code == LibGPhoto2::GP_ERROR_NOT_SUPPORTED
+          result.not_supported?
         end
       end
       return unless tolerated
@@ -735,7 +735,7 @@ module GPhoto2
 
       # Cancellation (see `Context#cancel_callback`) must not be mistaken
       # for the file info not being available
-      return unless context.check?(rc, &.!= LibGPhoto2::GP_ERROR_CANCEL)
+      return unless context.check?(rc) { |result| !result.cancel? }
 
       CameraFileInfo.new(info).file?.try(&.size)
     end

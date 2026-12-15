@@ -180,12 +180,13 @@ module GPhoto2
       # :nodoc:
       #
       # Same as `#check!`, but returns `false` (instead of raising) for the
-      # error codes the block returns `true` for, or `true` on success.
+      # errors the block returns `true` for (given as `Result`), or `true`
+      # on success.
       #
       # NOTE: Exceptions raised by any of the callbacks are re-raised
       # regardless, so these are never mistaken for the tolerated errors.
-      def check?(rc : Int32, & : Int32 -> Bool) : Bool
-        if !GPhoto2.check?(rc) && @callback_state.exception.nil? && yield rc
+      def check?(rc : Int32, & : Result -> Bool) : Bool
+        if !GPhoto2.check?(rc) && @callback_state.exception.nil? && yield Result.new(rc)
           Debug.log(rc, backtrace_offset: 1, progname: "gphoto2.cr")
           # The error messages belong to this call, see `#check!`
           take_error_message
