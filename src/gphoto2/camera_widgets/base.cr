@@ -115,10 +115,10 @@ module GPhoto2
       end
 
       # Returns widget `value` unless it's empty or is known to be
-      # an empty string, like `none` or raises `NotImplementedError`.
+      # an empty string, like `none`, or the widget has no value
+      # (see `#has_value?`).
       def value?
-        value
-      rescue NotImplementedError
+        value if has_value?
       end
 
       # Returns widget value.
@@ -286,10 +286,9 @@ module GPhoto2
       # :nodoc:
       #
       # Returns the raw widget value, without treating any values as empty
-      # (see `#value`), or `nil` for widgets without value.
+      # (see `#value`), or `nil` for widgets without value (see `#has_value?`).
       def raw_value
-        get_value
-      rescue NotImplementedError
+        get_value if has_value?
       end
 
       # :nodoc:

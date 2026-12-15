@@ -188,6 +188,20 @@ module GPhoto2
         end
       end
 
+      describe "#raw_value" do
+        it "returns nil for widgets without value" do
+          build_widget(:window).raw_value.should be_nil
+          build_widget(:section).raw_value.should be_nil
+          build_widget(:button).raw_value.should be_nil
+        end
+
+        it "returns the value of the other widgets, even the empty one" do
+          widget = build_widget(:text)
+          widget.value = "none"
+          widget.raw_value.should eq "none"
+        end
+      end
+
       describe "#==" do
         it "compares value with any object using #to_s" do
           widget = build_widget(:text)
