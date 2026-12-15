@@ -342,7 +342,7 @@ module GPhoto2
             save_values diff, unrelated, unrelated_values
           rescue ex : GPhoto2::Error
             # Cancelled operations (see `Context#cancel_callback`) must not be retried
-            raise ex if ex.code == LibGPhoto2::GP_ERROR_CANCEL
+            raise ex if ex.result.cancel?
 
             reload
             # Reloaded settings might be gone (or read-only) as well

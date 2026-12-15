@@ -105,7 +105,7 @@ module GPhoto2
       @unstored = true
     rescue ex : GPhoto2::Error
       # Cancellation (see `Context#cancel_callback`) must not go unnoticed
-      raise ex if ex.code == LibGPhoto2::GP_ERROR_CANCEL
+      raise ex if ex.result.cancel?
       # Otherwise it's left to be downloaded later on, as any other file,
       # since it might be stored on the camera after all
     end
