@@ -3,6 +3,35 @@ require "../spec_helper"
 
 module GPhoto2
   describe CameraWidget do
+    describe "#has_value?" do
+      it "returns false for the widgets without a value" do
+        build_widget(:window).has_value?.should be_false
+        build_widget(:section).has_value?.should be_false
+        build_widget(:button).has_value?.should be_false
+      end
+
+      it "returns true for the other widgets" do
+        build_widget(:text).has_value?.should be_true
+        build_widget(:toggle).has_value?.should be_true
+      end
+    end
+
+    describe "#writable?" do
+      it "returns true for the widgets with a value, not being read-only" do
+        build_widget(:text).writable?.should be_true
+      end
+
+      it "returns false for the read-only widgets" do
+        widget = build_widget(:text)
+        LibGPhoto2.gp_widget_set_readonly(widget, 1)
+        widget.writable?.should be_false
+      end
+
+      it "returns false for the widgets without a value" do
+        build_widget(:button).writable?.should be_false
+      end
+    end
+
     describe "#value=" do
       it "raises `InvalidValueError` for the values rejected by the widget" do
         expect_raises(InvalidValueError, "Invalid value: :maybe") do

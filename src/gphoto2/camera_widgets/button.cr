@@ -5,6 +5,10 @@ module GPhoto2
     # Represents a button, performing an action on the camera
     # (i.e. autofocusing) when triggered, rather than having a value.
     class Button < Base
+      def has_value? : Bool
+        false
+      end
+
       protected def get_value
         raise NotImplementedError.new
       end

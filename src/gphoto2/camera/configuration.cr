@@ -147,8 +147,8 @@ module GPhoto2
       # ```
       #
       # Raises `UnknownSettingError` if the attribute doesn't exist,
-      # or `ReadOnlySettingError` if it's read-only
-      # (see `CameraWidget::Base#readonly?`).
+      # `NotImplementedError` if it has no value (see `CameraWidget::Base#has_value?`),
+      # or `ReadOnlySettingError` if it's read-only (see `CameraWidget::Base#readonly?`).
       def []=(key : String | Symbol, value)
         widget = self[key]
         check_writable!(widget)
@@ -168,8 +168,8 @@ module GPhoto2
       # ```
       #
       # Raises `UnknownSettingError` if the attribute doesn't exist,
-      # or `ReadOnlySettingError` if it's read-only
-      # (see `CameraWidget::Base#readonly?`).
+      # `NotImplementedError` if it has no value (see `CameraWidget::Base#has_value?`),
+      # or `ReadOnlySettingError` if it's read-only (see `CameraWidget::Base#readonly?`).
       def <<(widget : CameraWidget::Base) : self
         own_widget = self[widget.name]
         check_writable!(own_widget)
@@ -185,6 +185,10 @@ module GPhoto2
       # Drivers (i.e. PTP) skip saving the read-only values, which would
       # make `#save` report these as saved, without any effect.
       private def check_writable!(widget : CameraWidget::Base) : Nil
+        unless widget.has_value?
+          # Checked upfront, since setting the value raises it without a message
+          raise NotImplementedError.new("Setting has no value: #{widget.name}")
+        end
         raise ReadOnlySettingError.new(widget.name) if widget.readonly?
       end
 

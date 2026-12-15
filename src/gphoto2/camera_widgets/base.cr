@@ -74,6 +74,21 @@ module GPhoto2
         get_readonly != 0
       end
 
+      # Returns `true` if the widget has a value, which isn't the case for
+      # the ones grouping the other widgets (`Window` and `Section`),
+      # or performing an action (`Button`), raising `NotImplementedError`
+      # when their value is read or set.
+      def has_value? : Bool
+        true
+      end
+
+      # Returns `true` if the widget value can be set, which requires it
+      # to have one (see `#has_value?`), and not being read-only
+      # (see `#readonly?`).
+      def writable? : Bool
+        has_value? && !readonly?
+      end
+
       # Returns type of the widget.
       getter type : Type do
         get_type
