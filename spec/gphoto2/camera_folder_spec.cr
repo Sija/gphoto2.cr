@@ -446,6 +446,23 @@ module GPhoto2
         end
       end
 
+      it "leaves the archive incomplete on failure" do
+        with_directory_camera do |camera, dir|
+          # Remove the (already listed) file, so that the compression
+          # fails midway (regardless of the process privileges)
+          (camera / "DCIM").files
+          File.delete(File.join(dir, "DCIM", "a.jpg"))
+
+          io = IO::Memory.new
+          expect_raises(GPhoto2::Error) do
+            (camera / "DCIM").to_zip_file(io)
+          end
+          # Lacking the end of central directory record (by its signature),
+          # so that it can't pass for a complete one
+          io.to_s.should_not contain "PK\x05\x06"
+        end
+      end
+
       it "compresses the root folder" do
         with_directory_camera do |camera|
           zip_entries(camera / "/").should eq({
