@@ -189,10 +189,18 @@ module GPhoto2
         context.close
       end
 
+      it "yields the error as `Result`" do
+        context = Context.new
+        yielded = nil
+        context.check?(LibGPhoto2::GP_ERROR_CAMERA_BUSY) { |result| yielded = result; true }
+        yielded.should eq Result::CAMERA_BUSY
+        context.close
+      end
+
       it "returns false for the tolerated errors, discarding their messages" do
         context = Context.new
         LibGPhoto2.gp_context_error(context, "Not supported")
-        context.check?(LibGPhoto2::GP_ERROR_NOT_SUPPORTED, &.== LibGPhoto2::GP_ERROR_NOT_SUPPORTED)
+        context.check?(LibGPhoto2::GP_ERROR_NOT_SUPPORTED, &.not_supported?)
           .should be_false
         context.last_error.should be_nil
         context.close
@@ -201,7 +209,7 @@ module GPhoto2
       it "raises for the other errors" do
         context = Context.new
         expect_raises(GPhoto2::Error, "I/O problem") do
-          context.check?(LibGPhoto2::GP_ERROR_IO, &.== LibGPhoto2::GP_ERROR_NOT_SUPPORTED)
+          context.check?(LibGPhoto2::GP_ERROR_IO, &.not_supported?)
         end
         context.close
       end
@@ -232,7 +240,7 @@ module GPhoto2
         error = expect_raises(Context::Error, "Something went wrong") do
           context.check!(LibGPhoto2::GP_ERROR_IO)
         end
-        error.code.should eq LibGPhoto2::GP_ERROR_IO
+        error.result.should eq Result::IO
         error.cause.try(&.message).should eq "I/O problem"
         context.last_error.should be_nil
         context.close

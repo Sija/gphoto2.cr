@@ -42,7 +42,7 @@ module GPhoto2
       #
       # Returns the value of the block.
       #
-      # Raises `KeyError` if any of the given *keys* doesn't exist.
+      # Raises `UnknownSettingError` if any of the given *keys* doesn't exist.
       def preserving_config(keys : Enumerable(String | Symbol)? = nil, &)
         config_snapshot =
           if keys
@@ -124,8 +124,10 @@ module GPhoto2
       # camera[:whitebalance].to_s  # => "Automatic"
       # camera["whitebalance"].to_s # => "Automatic"
       # ```
+      #
+      # Raises `UnknownSettingError` if the attribute doesn't exist.
       def [](key : String | Symbol) : CameraWidget::Base
-        config[key.to_s]
+        self[key]? || raise UnknownSettingError.new(key.to_s)
       end
 
       # :ditto:
@@ -144,8 +146,10 @@ module GPhoto2
       # camera["shutterspeed2"] = "1/60"
       # ```
       #
-      # Raises `GPhoto2::Error` (with `GP_ERROR_NOT_SUPPORTED` code) if the
-      # attribute is read-only (see `CameraWidget::Base#readonly?`).
+      # Raises `UnknownSettingError` if the attribute doesn't exist,
+      # `ValuelessSettingError` if it has no value (see `CameraWidget::Base#has_value?`),
+      # `ReadOnlySettingError` if it's read-only (see `CameraWidget::Base#readonly?`),
+      # or `InvalidValueError` if the *value* is invalid for it (see `CameraWidget::Base#value=`).
       def []=(key : String | Symbol, value)
         widget = self[key]
         check_writable!(widget)
@@ -164,8 +168,11 @@ module GPhoto2
       # camera << iso
       # ```
       #
-      # Raises `GPhoto2::Error` (with `GP_ERROR_NOT_SUPPORTED` code) if the
-      # attribute is read-only (see `CameraWidget::Base#readonly?`).
+      # Raises `UnknownSettingError` if the attribute doesn't exist,
+      # `ValuelessSettingError` if it has no value (see `CameraWidget::Base#has_value?`),
+      # `ReadOnlySettingError` if it's read-only (see `CameraWidget::Base#readonly?`),
+      # or `InvalidValueError` if the value of the *widget* is invalid for it
+      # (i.e. being of a different type, see `CameraWidget::Base#value=`).
       def <<(widget : CameraWidget::Base) : self
         own_widget = self[widget.name]
         check_writable!(own_widget)
@@ -181,10 +188,10 @@ module GPhoto2
       # Drivers (i.e. PTP) skip saving the read-only values, which would
       # make `#save` report these as saved, without any effect.
       private def check_writable!(widget : CameraWidget::Base) : Nil
-        if widget.readonly?
-          raise Error.new("Setting is read-only: #{widget.name}",
-            LibGPhoto2::GP_ERROR_NOT_SUPPORTED)
-        end
+        # Checked first, as the widgets without a value are reported
+        # as such (when setting the value), regardless of `#readonly?`
+        raise ValuelessSettingError.new(widget.name) unless widget.has_value?
+        raise ReadOnlySettingError.new(widget.name) if widget.readonly?
       end
 
       # Flags the *widget* as changed, so that its value gets saved by `#save`.
@@ -244,6 +251,9 @@ module GPhoto2
       # camera[:iso]           # => 400
       # camera[:shutterspeed2] # => "1/60"
       # ```
+      #
+      # Raises the same errors as `#[]=` for any of the attributes, as well as
+      # the `GPhoto2::Error`s raised by `#save`.
       #
       # NOTE: When any of the attributes can't be set (i.e. due to an invalid
       # value), the ones set before are reverted and the error is reraised.
@@ -342,7 +352,7 @@ module GPhoto2
             save_values diff, unrelated, unrelated_values
           rescue ex : GPhoto2::Error
             # Cancelled operations (see `Context#cancel_callback`) must not be retried
-            raise ex if ex.code == LibGPhoto2::GP_ERROR_CANCEL
+            raise ex if ex.result.cancel?
 
             reload
             # Reloaded settings might be gone (or read-only) as well
@@ -432,8 +442,9 @@ module GPhoto2
       end
 
       # Sets the *value* of the setting *key* once again (and flags it as
-      # changed, if *flag* is set), unless the setting is gone, or became
-      # read-only meanwhile (i.e. depending on the camera mode).
+      # changed, if *flag* is set), unless the setting is gone, or isn't
+      # writable anymore (see `CameraWidget::Base#writable?`), i.e. became
+      # read-only meanwhile (depending on the camera mode).
       #
       # Returns `true` if the value has been set, `false` if it's been skipped.
       #
@@ -442,12 +453,12 @@ module GPhoto2
       # must neither keep the other values from being restored, nor mask
       # the original exception (when called from within `ensure`).
       private def reapply_value(key : String, value, *, flag : Bool) : Bool
-        return false if !(widget = self[key]?) || widget.readonly?
+        return false unless (widget = self[key]?) && widget.writable?
 
         widget.value = value
         flag_changed(widget) if flag
         true
-      rescue ArgumentError | GPhoto2::Exception
+      rescue InvalidValueError | GPhoto2::Error
         false
       end
 
@@ -465,12 +476,10 @@ module GPhoto2
       # `#window`) but owns its memory, so it's best to close it after use
       # (or to pass a block, closing it upon return).
       private def single_config?(name : String) : CameraWidget::Base?
-        name = name.check_no_null_byte
-
         # Unknown names are reported as such by the drivers (i.e. PTP),
         # as well as by libgphoto2 itself, for the drivers reading the
         # whole configuration instead.
-        read_widget("the setting: #{name}", LibGPhoto2::GP_ERROR_NOT_SUPPORTED, LibGPhoto2::GP_ERROR_BAD_PARAMETERS) do |widget|
+        read_widget("the setting: #{name}", :not_supported, :bad_parameters) do |widget|
           LibGPhoto2.gp_camera_get_single_config(self, name, widget, context)
         end
       end
@@ -511,9 +520,9 @@ module GPhoto2
       end
 
       # Returns the widget filled in by the call made in the block, or `nil`
-      # for the *tolerated* error codes (see `Context#check?`), raising
+      # for the *tolerated* errors (see `Context#check?`), raising
       # when it's not filled in, naming the *subject* read.
-      private def read_widget(subject : String, *tolerated, & : LibGPhoto2::CameraWidget** -> Int32) : CameraWidget::Base?
+      private def read_widget(subject : String, tolerated : Enumerable(Result) = Slice(Result).empty, & : LibGPhoto2::CameraWidget** -> Int32) : CameraWidget::Base?
         # Null-initialized (unlike `out` variables), since drivers aren't
         # guaranteed to set it, which would leave it pointing to garbage
         widget = Pointer(LibGPhoto2::CameraWidget).null
@@ -522,7 +531,7 @@ module GPhoto2
           return unless context.check?(rc, &.in?(tolerated))
 
           if widget.null?
-            raise Error.new("Camera did not report #{subject}", LibGPhoto2::GP_ERROR)
+            raise Error.new("Camera did not report #{subject}", :error)
           end
           CameraWidget.factory(widget)
         rescue ex
@@ -533,6 +542,11 @@ module GPhoto2
           end
           raise ex
         end
+      end
+
+      # :ditto:
+      private def read_widget(subject : String, *tolerated : Result, & : LibGPhoto2::CameraWidget** -> Int32) : CameraWidget::Base?
+        read_widget(subject, tolerated) { |widget| yield widget }
       end
 
       private def set_config

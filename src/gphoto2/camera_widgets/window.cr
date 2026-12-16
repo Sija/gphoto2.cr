@@ -1,4 +1,5 @@
 require "./base"
+require "./valueless"
 
 module GPhoto2
   class CameraWidget
@@ -6,13 +7,7 @@ module GPhoto2
     # `Camera#window`), grouping the sections (see `#children`), rather
     # than having a value.
     class Window < Base
-      protected def get_value
-        raise NotImplementedError.new
-      end
-
-      protected def set_value(value)
-        raise NotImplementedError.new
-      end
+      include Valueless
     end
   end
 end

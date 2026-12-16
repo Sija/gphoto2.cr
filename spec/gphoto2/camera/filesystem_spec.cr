@@ -104,7 +104,7 @@ module GPhoto2
           error = expect_raises(GPhoto2::Error) do
             camera.storage_info
           end
-          error.code.should eq LibGPhoto2::GP_ERROR_NOT_SUPPORTED
+          error.result.should eq Result::NOT_SUPPORTED
         end
       end
     end

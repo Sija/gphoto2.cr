@@ -14,6 +14,23 @@ module GPhoto2
   end
 
   describe CameraFolder do
+    it "rejects paths containing a null byte" do
+      with_directory_camera do |camera|
+        expect_raises(InvalidValueError, "Invalid folder path") do
+          CameraFolder.new(camera, "/DCIM\0x")
+        end
+        expect_raises(InvalidValueError, "Invalid folder path") do
+          camera.filesystem("/DCIM\0x")
+        end
+        expect_raises(InvalidValueError, "Invalid path") do
+          camera.filesystem / "DCIM\0x"
+        end
+        expect_raises(InvalidValueError, "Invalid file name") do
+          camera.filesystem("/DCIM").open("a.jpg\0.png")
+        end
+      end
+    end
+
     it "lists files" do
       with_directory_camera do |camera|
         (camera / "DCIM").files.map(&.name).should eq ["a.jpg"]
@@ -112,7 +129,7 @@ module GPhoto2
           String.new(folder.open(Path.posix("../a.jpg")).to_slice).should eq "hello"
           folder.open(Path.windows("..\\a.jpg")).path.should eq Path.posix("/DCIM/a.jpg")
           folder.open(Path.posix("b.jpg"), &.size).should eq 3
-          expect_raises(ArgumentError, "Invalid file name: \"..\"") do
+          expect_raises(InvalidValueError, "Invalid file name: \"..\"") do
             folder.open(Path.posix(".."))
           end
         end
@@ -138,7 +155,7 @@ module GPhoto2
         with_directory_camera do |camera|
           folder = camera / "DCIM/sub"
           {"", ".", "..", "sub/", "../..", "/", "x/."}.each do |name|
-            expect_raises(ArgumentError, "Invalid file name: #{name.inspect}") do
+            expect_raises(InvalidValueError, "Invalid file name: #{name.inspect}") do
               folder.open(name)
             end
           end
@@ -200,8 +217,8 @@ module GPhoto2
 
       it "rejects invalid names" do
         with_directory_camera do |camera|
-          ["", ".", "..", "x/y"].each do |name|
-            expect_raises(ArgumentError, "Invalid name") do
+          ["", ".", "..", "x/y", "x\0y"].each do |name|
+            expect_raises(InvalidValueError, "Invalid name") do
               (camera / "DCIM").mkdir(name)
             end
           end
@@ -228,8 +245,17 @@ module GPhoto2
 
       it "rejects too long mime types" do
         with_directory_camera do |camera, dir|
-          expect_raises(ArgumentError, "Mime type too long") do
+          expect_raises(InvalidValueError, "Mime type too long") do
             (camera / "DCIM").put("c.jpg", "data".to_slice, mime_type: "image/#{"x" * 58}")
+          end
+          File.exists?(File.join(dir, "DCIM", "c.jpg")).should be_false
+        end
+      end
+
+      it "rejects mime types containing a null byte" do
+        with_directory_camera do |camera, dir|
+          expect_raises(InvalidValueError, "Invalid mime type") do
+            (camera / "DCIM").put("c.jpg", "data".to_slice, mime_type: "image/jpeg\0x")
           end
           File.exists?(File.join(dir, "DCIM", "c.jpg")).should be_false
         end
@@ -244,8 +270,8 @@ module GPhoto2
 
       it "rejects invalid names" do
         with_directory_camera do |camera, dir|
-          ["", ".", "..", "sub/c.jpg"].each do |name|
-            expect_raises(ArgumentError, "Invalid name") do
+          ["", ".", "..", "sub/c.jpg", "c.jpg\0.png"].each do |name|
+            expect_raises(InvalidValueError, "Invalid name") do
               (camera / "DCIM").put(name, "data".to_slice)
             end
           end
@@ -274,7 +300,7 @@ module GPhoto2
 
       it "refuses to delete the root folder" do
         with_directory_camera do |camera|
-          expect_raises(GPhoto2::Exception, "Cannot delete root folder") do
+          expect_raises(RootFolderError, "Cannot delete root folder") do
             (camera / "/").delete
           end
         end
@@ -419,13 +445,23 @@ module GPhoto2
 
       it "refuses entry names pointing outside of the archive" do
         with_directory_camera do |camera|
-          ["../evil", "..\\evil", "C:/evil", "c:evil"].each do |root|
-            expect_raises(ArgumentError, "Invalid entry name") do
+          ["../evil", "..\\evil", "C:/evil", "c:evil", "evil\0x"].each do |root|
+            expect_raises(InvalidValueError, "Invalid entry name") do
               (camera / "DCIM").to_zip_file(root) { }
             end
           end
           # Plain names are fine
           (camera / "DCIM").to_zip_file("photos") { }
+        end
+      end
+
+      it "leaves the io untouched for entry names pointing outside of the archive" do
+        with_directory_camera do |camera|
+          io = IO::Memory.new
+          expect_raises(InvalidValueError, "Invalid entry name") do
+            (camera / "DCIM").to_zip_file(io, "../evil")
+          end
+          io.size.should eq 0
         end
       end
 

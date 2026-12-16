@@ -20,14 +20,25 @@ module GPhoto2
       end
     end
 
+    it "rejects paths containing a null byte" do
+      with_directory_camera do |camera|
+        expect_raises(InvalidValueError, "Invalid file path") do
+          CameraFile.new(camera, "/DCIM/a.jpg\0.png")
+        end
+        expect_raises(InvalidValueError, "Invalid file path") do
+          camera.blob("/DCIM/a.jpg\0.png")
+        end
+      end
+    end
+
     it "rejects paths pointing to a folder" do
       with_directory_camera do |camera|
         ["", "/", "DCIM/..", Path.posix("/"), "/DCIM/", "DCIM/.", "/DCIM/sub/..", Path.windows("DCIM\\.."), Path.windows("DCIM\\")].each do |path|
-          expect_raises(ArgumentError, "Invalid file path") do
+          expect_raises(InvalidValueError, "Invalid file path") do
             CameraFile.new(camera, path)
           end
         end
-        expect_raises(ArgumentError, "Invalid file path") do
+        expect_raises(InvalidValueError, "Invalid file path") do
           camera.blob("/")
         end
       end
@@ -68,7 +79,7 @@ module GPhoto2
     describe "#info" do
       it "raises for preview files" do
         with_fake_camera do |camera|
-          expect_raises(GPhoto2::Error, "Preview files aren't stored on the camera") do
+          expect_raises(PreviewFileError, "Preview files aren't stored on the camera") do
             camera.preview.info
           end
         end
@@ -240,7 +251,7 @@ module GPhoto2
           error = expect_raises(GPhoto2::Error) do
             camera.blob("/DCIM/a.jpg").read
           end
-          error.code.should eq LibGPhoto2::GP_ERROR_CANCEL
+          error.result.should eq Result::CANCEL
         end
       end
 
@@ -251,7 +262,7 @@ module GPhoto2
           checks = 0
           camera.context.cancel_callback = -> {
             if (checks += 1) == 1
-              raise GPhoto2::Error.from_code(LibGPhoto2::GP_ERROR_IO)
+              raise GPhoto2::Error.from_code(:io)
             end
             false
           }
@@ -259,7 +270,7 @@ module GPhoto2
           error = expect_raises(GPhoto2::Error) do
             camera.blob("/DCIM/a.jpg").read
           end
-          error.code.should eq LibGPhoto2::GP_ERROR_IO
+          error.result.should eq Result::IO
         end
       end
 
@@ -372,7 +383,7 @@ module GPhoto2
           error = expect_raises(GPhoto2::Error) do
             camera.blob("/DCIM/a.jpg").read(5, 10)
           end
-          error.code.should eq LibGPhoto2::GP_ERROR_CANCEL
+          error.result.should eq Result::CANCEL
           stub.downloads.should eq 0
         end
       end
@@ -381,7 +392,7 @@ module GPhoto2
         with_directory_camera do |camera|
           stub = stub_file_read(camera, data, unsupported_from: 0_u64)
           camera.context.idle_callback = -> : Nil {
-            raise GPhoto2::Error.from_code(LibGPhoto2::GP_ERROR_NOT_SUPPORTED)
+            raise GPhoto2::Error.from_code(:not_supported)
           }
           expect_raises(GPhoto2::Error) do
             camera.blob("/DCIM/a.jpg").read(5, 10)
@@ -406,7 +417,7 @@ module GPhoto2
         with_fake_camera do |camera|
           file = camera.preview
           file.close
-          expect_raises(GPhoto2::Exception, "Preview file has been closed") do
+          expect_raises(ClosedError, "Preview file has been closed") do
             file.read(0, 1)
           end
         end
@@ -576,7 +587,7 @@ module GPhoto2
         with_directory_camera do |camera|
           stub = stub_file_read(camera, "hello".to_slice, unsupported_from: 0_u64)
           camera.context.idle_callback = -> : Nil {
-            raise GPhoto2::Error.from_code(LibGPhoto2::GP_ERROR_NOT_SUPPORTED)
+            raise GPhoto2::Error.from_code(:not_supported)
           }
 
           io = IO::Memory.new
@@ -746,7 +757,7 @@ module GPhoto2
           error = expect_raises(GPhoto2::Error) do
             camera.blob("/DCIM/a.jpg").write_to(IO::Memory.new, 5, 10)
           end
-          error.code.should eq LibGPhoto2::GP_ERROR_CANCEL
+          error.result.should eq Result::CANCEL
           stub.downloads.should eq 0
         end
       end
@@ -862,13 +873,13 @@ module GPhoto2
           # Something else gets written to the created directory meanwhile
           camera.context.idle_callback = -> : Nil {
             File.write(other, "other")
-            raise GPhoto2::Error.from_code(LibGPhoto2::GP_ERROR_IO)
+            raise GPhoto2::Error.from_code(:io)
           }
 
           error = expect_raises(GPhoto2::Error) do
             camera.blob("/DCIM/a.jpg").save(target)
           end
-          error.code.should eq LibGPhoto2::GP_ERROR_IO
+          error.result.should eq Result::IO
           File.exists?(target).should be_false
           File.read(other).should eq "other"
         end
@@ -881,7 +892,7 @@ module GPhoto2
           # Another writer creates the target file during the transfer
           camera.context.idle_callback = -> : Nil {
             File.write(target, "other")
-            raise GPhoto2::Error.from_code(LibGPhoto2::GP_ERROR_IO)
+            raise GPhoto2::Error.from_code(:io)
           }
 
           expect_raises(GPhoto2::Error) do
@@ -993,7 +1004,7 @@ module GPhoto2
     describe "#delete" do
       it "raises for preview files" do
         with_fake_camera do |camera|
-          expect_raises(GPhoto2::Error, "Preview files aren't stored on the camera") do
+          expect_raises(PreviewFileError, "Preview files aren't stored on the camera") do
             camera.preview.delete
           end
         end
@@ -1051,8 +1062,17 @@ module GPhoto2
       it "rejects mime types longer than 63 bytes" do
         with_directory_camera do |camera|
           file = camera.blob("/DCIM/a.jpg")
-          expect_raises(ArgumentError, "Mime type too long") do
+          expect_raises(InvalidValueError, "Mime type too long") do
             file.mime_type = "image/#{"x" * 58}"
+          end
+        end
+      end
+
+      it "rejects mime types containing a null byte" do
+        with_directory_camera do |camera|
+          file = camera.blob("/DCIM/a.jpg")
+          expect_raises(InvalidValueError, "Invalid mime type") do
+            file.mime_type = "image/jpeg\0x"
           end
         end
       end
@@ -1145,10 +1165,10 @@ module GPhoto2
         with_fake_camera do |camera|
           file = camera.preview
           file.close
-          expect_raises(GPhoto2::Exception, "Preview file has been closed") do
+          expect_raises(ClosedError, "Preview file has been closed") do
             file.to_slice
           end
-          expect_raises(GPhoto2::Exception, "Preview file has been closed") do
+          expect_raises(ClosedError, "Preview file has been closed") do
             file.write_to(IO::Memory.new)
           end
         end

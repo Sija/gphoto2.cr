@@ -65,13 +65,28 @@ module GPhoto2
       # owned by their root widget) any of its ancestors, has been closed.
       def to_unsafe : LibGPhoto2::CameraWidget*
         @parent.try &.to_unsafe
-        @ptr || raise GPhoto2::Exception.new("Widget has been closed")
+        @ptr || raise ClosedError.new("Widget has been closed")
       end
 
       # Returns `true` if the widget has readonly flag set.
       getter? readonly : Bool do
         # Any non-zero value is truthy in C
         get_readonly != 0
+      end
+
+      # Returns `true` if the widget has a value, which isn't the case for
+      # the ones grouping the other widgets (`Window` and `Section`),
+      # or performing an action (`Button`), raising `ValuelessSettingError`
+      # when their value is read or set.
+      def has_value? : Bool
+        true
+      end
+
+      # Returns `true` if the widget value can be set, which requires it
+      # to have one (see `#has_value?`), and not being read-only
+      # (see `#readonly?`).
+      def writable? : Bool
+        has_value? && !readonly?
       end
 
       # Returns type of the widget.
@@ -100,13 +115,16 @@ module GPhoto2
       end
 
       # Returns widget `value` unless it's empty or is known to be
-      # an empty string, like `none` or raises `NotImplementedError`.
+      # an empty string, like `none`, or the widget has no value
+      # (see `#has_value?`).
       def value?
-        value
-      rescue NotImplementedError
+        value if has_value?
       end
 
       # Returns widget value.
+      #
+      # Raises `ValuelessSettingError` for the widgets without a value
+      # (see `#has_value?`), use `#value?` to get `nil` for these instead.
       def value
         value = get_value
         value unless empty_value?(value)
@@ -120,9 +138,18 @@ module GPhoto2
       end
 
       # Sets widget value.
+      #
+      # Raises `InvalidValueError` if the *value* is invalid for the widget,
+      # either by its type, or by its content (i.e. out of range),
+      # or `ValuelessSettingError` for the widgets without a value
+      # (see `#has_value?`).
       def value=(value)
         set_value(value)
         value
+      rescue ex : ArgumentError
+        # Raised by the standard library while converting the value
+        # (i.e. `String#to_f32`), kept as the cause
+        raise InvalidValueError.new(ex.message, ex)
       end
 
       # Returns widget children.
@@ -151,8 +178,8 @@ module GPhoto2
         io << value?
       end
 
-      # Returns the widget `#name` and `#value`, i.e.
-      # `#<GPhoto2::CameraWidget::Radio name="iso" value="400">`.
+      # Returns the widget `#name` and `#value` (unless it has none, see
+      # `#has_value?`), i.e. `#<GPhoto2::CameraWidget::Radio name="iso" value="400">`.
       def inspect(io : IO) : Nil
         # Built upfront, so that a closed widget doesn't leave the output half-written
         details =
@@ -160,11 +187,22 @@ module GPhoto2
             # Checked upfront, since the name might be cached already, while
             # widgets without value (i.e. `Window`) don't read it at all
             to_unsafe
-            "name=#{name.inspect} value=#{value?.inspect}"
-          rescue GPhoto2::Exception
+            String.build do |str|
+              str << "name=" << name.inspect
+              str << ' ' << inspect_value if has_value?
+            end
+          rescue ClosedError
             "(closed)"
           end
         io << "#<" << self.class.name << ' ' << details << '>'
+      end
+
+      # Reading the value might fail on its own (i.e. with a libgphoto2 error),
+      # which must neither be mistaken for the widget being closed, nor raised.
+      private def inspect_value : String
+        "value=#{value.inspect}"
+      rescue ex : GPhoto2::Error
+        "error=#{ex.message.inspect}"
       end
 
       # :ditto:
@@ -263,17 +301,19 @@ module GPhoto2
       # :nodoc:
       #
       # Returns the raw widget value, without treating any values as empty
-      # (see `#value`), or `nil` for widgets without value.
+      # (see `#value`), or `nil` for widgets without value (see `#has_value?`).
       def raw_value
-        get_value
-      rescue NotImplementedError
+        get_value if has_value?
       end
 
       # :nodoc:
       #
       # Sets the value of this widget to the raw value of the *other* one.
+      #
+      # Raises `InvalidValueError` if it's invalid for this widget (see `#value=`),
+      # i.e. when the *other* one is of a different type.
       def copy_value_from(other : Base) : Nil
-        set_value(other.get_value)
+        self.value = other.get_value
       end
 
       # Returns `true` if the given *string* is named by the *symbol*,

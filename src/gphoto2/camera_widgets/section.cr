@@ -1,17 +1,12 @@
 require "./base"
+require "./valueless"
 
 module GPhoto2
   class CameraWidget
     # Represents a section, grouping the other widgets (see `#children`),
     # rather than having a value.
     class Section < Base
-      protected def get_value
-        raise NotImplementedError.new
-      end
-
-      protected def set_value(value)
-        raise NotImplementedError.new
-      end
+      include Valueless
     end
   end
 end

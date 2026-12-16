@@ -18,7 +18,11 @@ module GPhoto2
       to: @camera
 
     # Relative *path* is resolved from the root folder.
+    #
+    # Raises `InvalidValueError` if *path* contains a null byte,
+    # which can't be passed to libgphoto2.
     def initialize(@camera, path : Path | String = "/")
+      GPhoto2.check_no_null_byte!(path, "folder path")
       @path = GPhoto2.absolute_path(path)
     end
 
@@ -71,6 +75,8 @@ module GPhoto2
     # folder.cd("sub/../x").path # => Path["/DCIM/x"]
     # folder.cd("/x").path       # => Path["/x"]
     # ```
+    #
+    # Raises `InvalidValueError` if *name* contains a null byte.
     def cd(name : Path | String) : CameraFolder
       self.class.new(@camera, resolve(name))
     end
@@ -82,8 +88,8 @@ module GPhoto2
 
     # Creates a new folder and returns it
     #
-    # Raises `ArgumentError` if *name* is not a valid folder name
-    # (i.e. it's empty, `.`, `..` or contains a `/`).
+    # Raises `InvalidValueError` if *name* is not a valid folder name
+    # (i.e. it's empty, `.`, `..`, or contains a `/` or a null byte).
     def mkdir(name : String) : CameraFolder
       validate_name!(name)
       folder_make_dir(name)
@@ -94,11 +100,12 @@ module GPhoto2
     #
     # See `#cd` for the supported *name* formats.
     #
-    # Raises `ArgumentError` if *name* points to a folder, rather than
-    # a file (i.e. it's empty, ends with `/`, `.` or `..`).
+    # Raises `InvalidValueError` if *name* points to a folder, rather than
+    # a file (i.e. it's empty, ends with `/`, `.` or `..`), or contains
+    # a null byte.
     def open(name : Path | String) : CameraFile
-      if GPhoto2.folder_path?(name)
-        raise ArgumentError.new("Invalid file name: #{name.to_s.inspect}")
+      if name.to_s.includes?('\0') || GPhoto2.folder_path?(name)
+        raise InvalidValueError.new("Invalid file name: #{name.to_s.inspect}")
       end
       CameraFile.new(@camera, resolve(name))
     end
@@ -118,9 +125,9 @@ module GPhoto2
 
     # Uploads a new file and returns it
     #
-    # Raises `ArgumentError` if *name* is not a valid file name
-    # (i.e. it's empty, `.`, `..` or contains a `/`), or if *mime_type*
-    # is longer than 63 bytes.
+    # Raises `InvalidValueError` if *name* is not a valid file name
+    # (i.e. it's empty, `.`, `..`, or contains a `/` or a null byte), or if *mime_type*
+    # is longer than 63 bytes, or contains a null byte.
     def put(name : String, data : Bytes, type : CameraFile::Type = :normal, *, mime_type : String? = nil, mtime : Time? = nil) : CameraFile
       validate_name!(name)
 
@@ -154,8 +161,10 @@ module GPhoto2
     end
 
     # Deletes this folder (along with all files and subfolders) from the camera.
+    #
+    # Raises `RootFolderError` for the root folder (see `#root?`).
     def delete : Nil
-      raise GPhoto2::Exception.new("Cannot delete root folder") if root?
+      raise RootFolderError.new("Cannot delete root folder") if root?
       # delete files and subfolders
       clear files: true, folders: true
       # finally, delete itself
@@ -165,13 +174,15 @@ module GPhoto2
     # Names are passed to the camera as-is, while the returned objects
     # have their paths resolved (see `#resolve`), so the two must agree.
     private def validate_name!(name : String) : Nil
-      if name.empty? || name.in?(".", "..") || name.includes?('/')
-        raise ArgumentError.new("Invalid name: #{name.inspect}")
+      if name.empty? || name.in?(".", "..") || name.includes?('/') || name.includes?('\0')
+        raise InvalidValueError.new("Invalid name: #{name.inspect}")
       end
     end
 
     # Absolute *name* is resolved from the root folder, as in a shell.
     private def resolve(name : Path | String) : Path
+      GPhoto2.check_no_null_byte!(name, "path")
+
       # Converted the same way as by `GPhoto2.absolute_path`
       path = name.is_a?(String) ? Path.posix(name) : name.to_posix
       path = @path / path unless path.absolute?
@@ -213,12 +224,12 @@ module GPhoto2
 
     private def folder_make_dir(name)
       context.check! \
-        LibGPhoto2.gp_camera_folder_make_dir(@camera, @path.to_s, name.check_no_null_byte, context)
+        LibGPhoto2.gp_camera_folder_make_dir(@camera, @path.to_s, name, context)
     end
 
     private def folder_put_file(file, name, type)
       context.check! \
-        LibGPhoto2.gp_camera_folder_put_file(@camera, @path.to_s, name.check_no_null_byte, type, file, context)
+        LibGPhoto2.gp_camera_folder_put_file(@camera, @path.to_s, name, type, file, context)
     end
   end
 end

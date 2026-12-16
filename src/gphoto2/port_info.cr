@@ -17,7 +17,8 @@ module GPhoto2
 
     # Returns info of the given *port* (i.e. `"usb:001,005"`).
     #
-    # Raises `GPhoto2::Error` if the port isn't found.
+    # Raises `GPhoto2::Error` if the port isn't found, or `InvalidValueError`
+    # if *port* contains a null byte (see `PortInfoList#lookup_path`).
     def self.find(port : String) : self
       port_info_list = PortInfoList.new
       port_info_list[port]

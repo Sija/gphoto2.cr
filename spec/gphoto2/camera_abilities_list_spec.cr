@@ -57,7 +57,7 @@ module GPhoto2
       context = Context.new
       begin
         list = CameraAbilitiesList.new(context)
-        expect_raises(ArgumentError, "String contains null byte") do
+        expect_raises(InvalidValueError, "Invalid model") do
           list["#{DIRECTORY_CAMERA_MODEL}\0junk"]
         end
       ensure

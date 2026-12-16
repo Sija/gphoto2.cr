@@ -27,12 +27,12 @@ module GPhoto2
 
     # Returns wrapped value.
     #
-    # Raises `GPhoto2::Exception` if there's no value to return,
+    # Raises `ClosedError` if there's no value to return,
     # i.e. after the object has been closed.
     def wrapped : T
       ptr = to_unsafe
       if ptr.null?
-        raise GPhoto2::Exception.new("#{self.class} is closed or not initialized")
+        raise ClosedError.new("#{self.class} is closed or not initialized")
       end
       ptr.value
     end

@@ -52,7 +52,7 @@ module GPhoto2
         when Int
           # libgphoto2 stores the value as a C `int`
           unless LibC::Int::MIN <= value <= LibC::Int::MAX
-            raise ArgumentError.new("Invalid value: #{value}")
+            raise InvalidValueError.new("Invalid value: #{value}")
           end
           int = LibC::Int.new(value)
           set_value_ptr pointerof(int)
@@ -64,11 +64,11 @@ module GPhoto2
         when Symbol
           state = parse_state(value.to_s)
           if state.nil?
-            raise ArgumentError.new("Invalid value: #{value.inspect}")
+            raise InvalidValueError.new("Invalid value: #{value.inspect}")
           end
           set_value state
         else
-          raise ArgumentError.new \
+          raise InvalidValueError.new \
             "Invalid value type, expected Int | Bool | String | Symbol, got #{value.class}"
         end
       end

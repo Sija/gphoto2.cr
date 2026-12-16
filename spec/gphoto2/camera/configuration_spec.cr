@@ -52,12 +52,23 @@ module GPhoto2
           camera[:iso].value.should eq "100"
           camera["owner"].value.should eq "John"
           camera[:missing]?.should be_nil
-          expect_raises(KeyError) { camera[:missing] }
+          expect_raises(UnknownSettingError, "Unknown setting: missing") { camera[:missing] }
         end
       end
     end
 
     describe "#[]=" do
+      it "raises for widgets without a value" do
+        with_configured_camera do |camera|
+          FakeDriver.settings["autofocus"] = FakeDriver::Setting.new(:button)
+          camera.reload
+          expect_raises(ValuelessSettingError, "Setting has no value: autofocus") do
+            camera[:autofocus] = 1
+          end
+          camera.dirty?.should be_false
+        end
+      end
+
       it "marks configuration as dirty" do
         with_configured_camera do |camera|
           camera.dirty?.should be_false
@@ -69,7 +80,7 @@ module GPhoto2
 
       it "raises for read-only widgets, leaving them unchanged" do
         with_configured_camera do |camera|
-          expect_raises(GPhoto2::Error, "Setting is read-only: serialnumber") do
+          expect_raises(ReadOnlySettingError, "Setting is read-only: serialnumber") do
             camera[:serialnumber] = "SN456"
           end
           camera[:serialnumber].value.should eq "SN123"
@@ -205,9 +216,19 @@ module GPhoto2
     end
 
     describe "#update" do
+      it "raises for unknown settings, reverting the values set" do
+        with_configured_camera do |camera|
+          expect_raises(UnknownSettingError, "Unknown setting: nope") do
+            camera.update(iso: 400, nope: "bogus")
+          end
+          camera[:iso].value.should eq "100"
+          camera.dirty?.should be_false
+        end
+      end
+
       it "reverts the values set when any of them is invalid" do
         with_configured_camera do |camera|
-          expect_raises(ArgumentError) do
+          expect_raises(InvalidValueError) do
             camera.update(iso: 400, owner: "Jane", flash: "bogus")
           end
           camera[:iso].value.should eq "100"
@@ -222,7 +243,7 @@ module GPhoto2
 
       it "reverts the values set when any of them is read-only" do
         with_configured_camera do |camera|
-          expect_raises(GPhoto2::Error, "Setting is read-only: serialnumber") do
+          expect_raises(ReadOnlySettingError, "Setting is read-only: serialnumber") do
             camera.update(iso: 400, serialnumber: "SN456")
           end
           camera[:iso].value.should eq "100"
@@ -234,7 +255,7 @@ module GPhoto2
       it "restores the changed flags of the reverted values" do
         with_configured_camera do |camera|
           camera[:owner] = "Jane"
-          expect_raises(ArgumentError) do
+          expect_raises(InvalidValueError) do
             camera.update(iso: 400, owner: "Jim", flash: "bogus")
           end
           # Drivers save the widgets flagged as changed
@@ -245,7 +266,7 @@ module GPhoto2
 
       it "does not save the reverted values along with subsequent changes" do
         with_configured_camera do |camera|
-          expect_raises(ArgumentError) do
+          expect_raises(InvalidValueError) do
             camera.update(iso: 400, flash: "bogus")
           end
           # i.e. a value changing on the camera on its own
@@ -260,7 +281,7 @@ module GPhoto2
       it "keeps the unsaved changes made before" do
         with_configured_camera do |camera|
           camera[:owner] = "Jane"
-          expect_raises(ArgumentError) do
+          expect_raises(InvalidValueError) do
             camera.update(iso: 400, flash: "bogus")
           end
           camera[:iso].value.should eq "100"
@@ -342,9 +363,22 @@ module GPhoto2
 
       it "raises for unknown widget" do
         with_configured_camera do |camera|
-          expect_raises(KeyError) do
+          expect_raises(UnknownSettingError, "Unknown setting: unknown") do
             camera << build_widget(:text, "unknown")
           end
+        end
+      end
+
+      it "raises `InvalidValueError` for the values invalid for the own widget, leaving it unchanged" do
+        with_configured_camera do |camera|
+          # Of a different type than the own widget (i.e. one of another camera)
+          widget = build_widget(:text, "flash")
+          widget.value = "maybe"
+          expect_raises(InvalidValueError) do
+            camera << widget
+          end
+          camera[:flash].value.should eq 0
+          camera.dirty?.should be_false
         end
       end
 
@@ -352,7 +386,7 @@ module GPhoto2
         with_configured_camera do |camera|
           widget = build_widget(:text, "serialnumber")
           widget.value = "SN456"
-          expect_raises(GPhoto2::Error, "Setting is read-only: serialnumber") do
+          expect_raises(ReadOnlySettingError, "Setting is read-only: serialnumber") do
             camera << widget
           end
           camera[:serialnumber].value.should eq "SN123"
@@ -494,7 +528,7 @@ module GPhoto2
       it "raises on unknown keys" do
         with_configured_camera do |camera|
           called = false
-          expect_raises(KeyError) do
+          expect_raises(UnknownSettingError, "Unknown setting: nope") do
             camera.preserving_config(:iso, :nope) { called = true }
           end
           called.should be_false
@@ -591,6 +625,17 @@ module GPhoto2
         end
       end
 
+      it "doesn't restore the values of settings which have no value anymore" do
+        with_configured_camera do |camera|
+          camera.preserving_config do
+            camera.update(owner: "Jane")
+            FakeDriver.settings["owner"] = FakeDriver::Setting.new(:button)
+            camera.reload
+          end
+          camera.dirty?.should be_false
+        end
+      end
+
       it "doesn't restore the values of settings which became read-only on the camera only" do
         with_configured_camera do |camera|
           camera.preserving_config do
@@ -641,7 +686,7 @@ module GPhoto2
               FakeDriver.calls.clear
             end
           end
-          error.code.should eq LibGPhoto2::GP_ERROR_CANCEL
+          error.result.should eq Result::CANCEL
           FakeDriver.calls[:set_config].should eq 1
           FakeDriver.settings["iso"].value.should eq "400"
         end
@@ -781,7 +826,7 @@ module GPhoto2
       it "does not mistake callback exceptions for the lack of configuration" do
         with_configured_camera do |camera|
           camera.context.idle_callback = -> : Nil {
-            raise GPhoto2::Error.from_code(LibGPhoto2::GP_ERROR_NOT_SUPPORTED)
+            raise GPhoto2::Error.from_code(:not_supported)
           }
           expect_raises(GPhoto2::Error) do
             camera.serialnumber

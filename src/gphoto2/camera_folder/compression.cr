@@ -42,7 +42,7 @@ module GPhoto2
       # Returns name of the entry for the given *path*, relative to
       # the compressed folder (and prefixed with *root*, if given).
       #
-      # Raises `ArgumentError` for names pointing outside of the archive
+      # Raises `InvalidValueError` for names pointing outside of the archive
       # (i.e. given *root* containing `..`), which would make the extracting
       # tools write files outside of the target directory. That includes
       # names with a `\` or a drive prefix (i.e. `C:`), which extractors
@@ -62,7 +62,7 @@ module GPhoto2
                   name.matches?(/\A[A-Za-z]:/)
 
         if invalid
-          raise ArgumentError.new("Invalid entry name: #{name.inspect}")
+          raise InvalidValueError.new("Invalid entry name: #{name.inspect}")
         end
         name
       end
@@ -80,9 +80,20 @@ module GPhoto2
         end
       end
 
-      # Writes the compressed contents of the folder to *io*.
+      # Writes the compressed contents of the folder to *io*, with
+      # the entries placed under *root* (the folder name by default).
+      #
+      # Raises `InvalidValueError` if *root* points outside of the archive
+      # (i.e. contains `..`, a `\` or a drive prefix, such as `C:`),
+      # or contains a null byte.
       def to_zip_file(io : IO, root : String? = nil) : Nil
         root ||= name
+
+        # Checked upfront, since the writer is closed (writing an empty
+        # archive to *io*) even when raising, with the root folder entry
+        # named after the (normalized) *root* itself
+        GPhoto2.check_no_null_byte!(root, "entry name")
+        zip_entry_name(@path, root)
 
         Compress::Zip::Writer.open(io) do |zip|
           zip_visitor zip, self, root
@@ -90,6 +101,8 @@ module GPhoto2
       end
 
       # Returns a temporary file with the compressed contents of the folder.
+      #
+      # See `#to_zip_file(io, root)` for the meaning of *root*.
       def to_zip_file(root : String? = nil) : File
         tempfile = File.tempfile(prefix: "camera.fs-", suffix: ".zip")
         begin

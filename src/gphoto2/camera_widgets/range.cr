@@ -34,7 +34,7 @@ module GPhoto2
       # NOTE: When the widget reports no (or negative, or NaN) increment,
       # the range is considered continuous and only its bounds are returned.
       #
-      # Raises `GPhoto2::Exception` if the range has more than `MAX_CHOICES`
+      # Raises `TooManyChoicesError` if the range has more than `MAX_CHOICES`
       # choices (i.e. generic 32-bit ranges), use `#range` and `#step` instead.
       def choices : Array(Float32)
         min, max, inc = get_range
@@ -58,8 +58,7 @@ module GPhoto2
         count -= 1 if overshoot > inc * ROUNDOFF_EPSILON
 
         if count >= MAX_CHOICES
-          raise GPhoto2::Exception.new \
-            "Too many choices, use #range and #step instead"
+          raise TooManyChoicesError.new(name)
         end
 
         Array(Float32).new(count.to_i + 1) do |i|
@@ -127,19 +126,19 @@ module GPhoto2
         when Float
           # libgphoto2 stores the value as a C `float`
           unless value.finite? && value.abs <= Float32::MAX
-            raise ArgumentError.new("Invalid value: #{value}")
+            raise InvalidValueError.new("Invalid value: #{value}")
           end
           float = LibC::Float.new(value)
           set_value_ptr pointerof(float)
         when Int
           # Rounded the same way as compared (see `#==`), while the ones
           # out of the `Float32` range are rejected, like the floats above
-          raise ArgumentError.new("Invalid value: #{value}") unless int_in_range?(value)
+          raise InvalidValueError.new("Invalid value: #{value}") unless int_in_range?(value)
           set_value value.to_f32
         when String
           set_value value.to_f32
         else
-          raise ArgumentError.new \
+          raise InvalidValueError.new \
             "Invalid value type, expected Float | Int | String, got #{value.class}"
         end
       end

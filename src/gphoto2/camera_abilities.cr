@@ -9,6 +9,9 @@ module GPhoto2
       to: wrapped
 
     # Returns the abilities of the given *model* camera.
+    #
+    # Raises `GPhoto2::Error` if the model isn't supported, or `InvalidValueError`
+    # if *model* contains a null byte (see `CameraAbilitiesList#lookup_model`).
     def self.find(model : String) : self
       context = Context.new
       list = CameraAbilitiesList.new(context)

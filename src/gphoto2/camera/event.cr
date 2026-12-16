@@ -36,7 +36,7 @@ module GPhoto2
       # the meantime. To stop waiting while there are no events, use
       # `#wait` to wait for them one by one, or set `Context#cancel_callback`,
       # which drivers (i.e. PTP) check while waiting, making this method
-      # raise `GPhoto2::Error` with `GP_ERROR_CANCEL` code.
+      # raise `GPhoto2::Error` with the `Result::CANCEL` code (see `Error#result`).
       def each_event(timeout : Time::Span = 2.seconds, &)
         loop do
           event = wait(timeout)
@@ -46,8 +46,9 @@ module GPhoto2
 
       # Waits for the specified event type and returns the event.
       #
-      # Raises `GPhoto2::Error` (with `GP_ERROR_TIMEOUT` code) when
-      # no matching event arrives within the given *timeout*.
+      # Raises `GPhoto2::Error` (with the `Result::TIMEOUT` code, see
+      # `Error#result`) when no matching event arrives within the given
+      # *timeout*.
       #
       # NOTE: this method is blocking.
       def wait_for(event_type : CameraEvent::Type, timeout : Time::Span = 2.seconds) : CameraEvent
@@ -57,7 +58,7 @@ module GPhoto2
           remaining -= Time.measure { event = wait(remaining) }
 
           return event if event && event.type == event_type
-          raise Error.from_code(LibGPhoto2::GP_ERROR_TIMEOUT) unless remaining.positive?
+          raise Error.from_code(:timeout) unless remaining.positive?
         end
       end
 

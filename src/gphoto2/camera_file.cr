@@ -105,7 +105,7 @@ module GPhoto2
       @unstored = true
     rescue ex : GPhoto2::Error
       # Cancellation (see `Context#cancel_callback`) must not go unnoticed
-      raise ex if ex.code == LibGPhoto2::GP_ERROR_CANCEL
+      raise ex if ex.result.cancel?
       # Otherwise it's left to be downloaded later on, as any other file,
       # since it might be stored on the camera after all
     end
@@ -119,13 +119,14 @@ module GPhoto2
 
     # Relative *path* is resolved from the root folder.
     #
-    # Raises `ArgumentError` if *path* points to a folder, rather than
-    # a file (i.e. it's empty, ends with `/`, `.` or `..`).
+    # Raises `InvalidValueError` if *path* points to a folder, rather than
+    # a file (i.e. it's empty, ends with `/`, `.` or `..`), or contains
+    # a null byte, which can't be passed to libgphoto2.
     #
     # NOTE: Memory is allocated lazily, on first access to `#ptr`.
     def initialize(@camera, path : Path | String)
-      if GPhoto2.folder_path?(path)
-        raise ArgumentError.new("Invalid file path: #{path.to_s.inspect}")
+      if path.to_s.includes?('\0') || GPhoto2.folder_path?(path)
+        raise InvalidValueError.new("Invalid file path: #{path.to_s.inspect}")
       end
       @path = GPhoto2.absolute_path(path)
     end
@@ -268,7 +269,7 @@ module GPhoto2
 
     # Deletes file from the camera.
     #
-    # Raises `GPhoto2::Error` for preview files, which aren't stored on the camera.
+    # Raises `PreviewFileError` for preview files, which aren't stored on the camera.
     def delete : Nil
       check_stored!
       _delete
@@ -290,7 +291,7 @@ module GPhoto2
 
       # NOTE: `malloc(0)` might legitimately return a null pointer
       if data.null? && !bytes.empty?
-        raise Error.from_code(LibGPhoto2::GP_ERROR_NO_MEMORY)
+        raise Error.from_code(:no_memory)
       end
       data.copy_from(bytes.to_unsafe, bytes.size)
 
@@ -452,7 +453,8 @@ module GPhoto2
     #
     # Sets the mime type of the file.
     #
-    # Raises `ArgumentError` if *type* is longer than 63 bytes.
+    # Raises `InvalidValueError` if *type* is longer than 63 bytes,
+    # or contains a null byte.
     #
     # NOTE: Used internally by the `CameraFolder#put` method.
     def mime_type=(type : String?)
@@ -479,7 +481,7 @@ module GPhoto2
 
     # Returns an object containing information about the file.
     #
-    # Raises `GPhoto2::Error` for preview files, which aren't stored on the camera.
+    # Raises `PreviewFileError` for preview files, which aren't stored on the camera.
     def info : CameraFileInfo
       check_stored!
       get_info
@@ -488,8 +490,7 @@ module GPhoto2
     # Otherwise libgphoto2 fails with a cryptic "The path '.' is not absolute."
     private def check_stored! : Nil
       if preview?
-        raise Error.new "Preview files aren't stored on the camera",
-          LibGPhoto2::GP_ERROR_NOT_SUPPORTED
+        raise PreviewFileError.new("Preview files aren't stored on the camera")
       end
     end
 
@@ -513,7 +514,7 @@ module GPhoto2
       if preview?
         # Previews carry data of their own, which can't be downloaded
         # again once freed, while the newly allocated file would be empty
-        raise GPhoto2::Exception.new("Preview file has been closed") unless ptr?
+        raise ClosedError.new("Preview file has been closed") unless ptr?
       else
         get
       end
@@ -606,13 +607,13 @@ module GPhoto2
       rc = LibGPhoto2.gp_camera_file_read(@camera, folder, name, Type::Normal,
         offset, buffer, pointerof(size), context)
 
-      tolerated = context.check?(rc) do |code|
+      tolerated = context.check?(rc) do |result|
         if first
           # Cancellation (see `Context#cancel_callback`) must not be retried
-          code != LibGPhoto2::GP_ERROR_CANCEL
+          !result.cancel?
         else
           # Reading worked before, so any other error is a genuine one
-          code == LibGPhoto2::GP_ERROR_NOT_SUPPORTED
+          result.not_supported?
         end
       end
       return unless tolerated
@@ -621,7 +622,7 @@ module GPhoto2
       # than requested, which would otherwise end up past the end of *buffer*
       if size > buffer.size
         raise Error.new("Camera reported reading more data than requested",
-          LibGPhoto2::GP_ERROR_CORRUPTED_DATA)
+          :corrupted_data)
       end
       size
     end
@@ -651,7 +652,7 @@ module GPhoto2
               return to_slice
             end
             break if size.zero?
-            raise Error.from_code(LibGPhoto2::GP_ERROR_FIXED_LIMIT_EXCEEDED)
+            raise Error.from_code(:fixed_limit_exceeded)
           end
           # Grow to the expected size right away, if known (and not reached
           # yet), otherwise geometrically, to keep the number of copies low
@@ -735,7 +736,7 @@ module GPhoto2
 
       # Cancellation (see `Context#cancel_callback`) must not be mistaken
       # for the file info not being available
-      return unless context.check?(rc, &.!= LibGPhoto2::GP_ERROR_CANCEL)
+      return unless context.check?(rc) { |result| !result.cancel? }
 
       CameraFileInfo.new(info).file?.try(&.size)
     end
@@ -758,11 +759,13 @@ module GPhoto2
       # libgphoto2 copies the mime type into a fixed-size buffer
       # (with `strncpy`), leaving it unterminated if it doesn't fit.
       if mime_type.bytesize >= MAX_MIME_TYPE_SIZE
-        raise ArgumentError.new \
+        raise InvalidValueError.new \
           "Mime type too long (max #{MAX_MIME_TYPE_SIZE - 1} bytes): #{mime_type.inspect}"
       end
+      GPhoto2.check_no_null_byte!(mime_type, "mime type")
+
       GPhoto2.check! \
-        LibGPhoto2.gp_file_set_mime_type(self, mime_type.check_no_null_byte)
+        LibGPhoto2.gp_file_set_mime_type(self, mime_type)
     end
 
     private def get_mtime
