@@ -95,7 +95,11 @@ module GPhoto2
     end
   end
 
-  # Raised when a libgphoto2 call fails, carrying its error `#code`.
+  # Raised when a libgphoto2 call fails, carrying its error `#result`.
+  #
+  # NOTE: The errors detected by the shard itself, before calling libgphoto2,
+  # are raised as the other `GPhoto2::Exception`s, i.e. `InvalidValueError`
+  # or `SettingError`.
   class Error < Exception
     # Returns the libgphoto2 error code as `Result` (i.e. `Result::IO`).
     #
