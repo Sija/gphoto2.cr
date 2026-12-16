@@ -84,7 +84,8 @@ module GPhoto2
 
   # Raised when a libgphoto2 call fails, carrying its error `#code`.
   class Error < Exception
-    # Returns the libgphoto2 error code (i.e. `LibGPhoto2::GP_ERROR_IO`).
+    # Returns the libgphoto2 error code (i.e. `LibGPhoto2::GP_ERROR_IO`),
+    # see `#result` for checking it.
     getter code : Int32
 
     # Builds a new error from a GPhoto2 error code.
