@@ -529,7 +529,7 @@ module GPhoto2
           return unless context.check?(rc, &.in?(tolerated))
 
           if widget.null?
-            raise Error.new("Camera did not report #{subject}", LibGPhoto2::GP_ERROR)
+            raise Error.new("Camera did not report #{subject}", Result::ERROR)
           end
           CameraWidget.factory(widget)
         rescue ex

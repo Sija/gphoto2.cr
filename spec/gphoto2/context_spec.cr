@@ -240,7 +240,7 @@ module GPhoto2
         error = expect_raises(Context::Error, "Something went wrong") do
           context.check!(LibGPhoto2::GP_ERROR_IO)
         end
-        error.code.should eq LibGPhoto2::GP_ERROR_IO
+        error.result.should eq Result::IO
         error.cause.try(&.message).should eq "I/O problem"
         context.last_error.should be_nil
         context.close

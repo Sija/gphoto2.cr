@@ -57,7 +57,7 @@ module GPhoto2
           remaining -= Time.measure { event = wait(remaining) }
 
           return event if event && event.type == event_type
-          raise Error.from_code(LibGPhoto2::GP_ERROR_TIMEOUT) unless remaining.positive?
+          raise Error.from_code(Result::TIMEOUT) unless remaining.positive?
         end
       end
 

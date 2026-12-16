@@ -10,7 +10,7 @@ module GPhoto2
           error = expect_raises(GPhoto2::Error) do
             camera.wait(10.milliseconds)
           end
-          error.code.should eq LibGPhoto2::GP_ERROR_NOT_SUPPORTED
+          error.result.should eq Result::NOT_SUPPORTED
         end
       end
     end
@@ -173,7 +173,7 @@ module GPhoto2
           error = expect_raises(GPhoto2::Error) do
             camera.each_event(10.milliseconds) { }
           end
-          error.code.should eq LibGPhoto2::GP_ERROR_NOT_SUPPORTED
+          error.result.should eq Result::NOT_SUPPORTED
         end
       end
     end
@@ -194,7 +194,7 @@ module GPhoto2
           error = expect_raises(GPhoto2::Error) do
             camera.wait_for(:file_added, 50.milliseconds)
           end
-          error.code.should eq LibGPhoto2::GP_ERROR_TIMEOUT
+          error.result.should eq Result::TIMEOUT
         end
       end
     end

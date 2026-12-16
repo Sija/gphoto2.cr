@@ -75,7 +75,7 @@ module GPhoto2
 
         CameraFilePath.new(path).tap do |file_path|
           if file_path.name.empty?
-            raise Error.new("Camera did not report the captured file path", LibGPhoto2::GP_ERROR)
+            raise Error.new("Camera did not report the captured file path", Result::ERROR)
           end
         end
       end

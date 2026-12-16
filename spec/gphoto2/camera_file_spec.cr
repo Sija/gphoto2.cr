@@ -251,7 +251,7 @@ module GPhoto2
           error = expect_raises(GPhoto2::Error) do
             camera.blob("/DCIM/a.jpg").read
           end
-          error.code.should eq LibGPhoto2::GP_ERROR_CANCEL
+          error.result.should eq Result::CANCEL
         end
       end
 
@@ -270,7 +270,7 @@ module GPhoto2
           error = expect_raises(GPhoto2::Error) do
             camera.blob("/DCIM/a.jpg").read
           end
-          error.code.should eq LibGPhoto2::GP_ERROR_IO
+          error.result.should eq Result::IO
         end
       end
 
@@ -383,7 +383,7 @@ module GPhoto2
           error = expect_raises(GPhoto2::Error) do
             camera.blob("/DCIM/a.jpg").read(5, 10)
           end
-          error.code.should eq LibGPhoto2::GP_ERROR_CANCEL
+          error.result.should eq Result::CANCEL
           stub.downloads.should eq 0
         end
       end
@@ -757,7 +757,7 @@ module GPhoto2
           error = expect_raises(GPhoto2::Error) do
             camera.blob("/DCIM/a.jpg").write_to(IO::Memory.new, 5, 10)
           end
-          error.code.should eq LibGPhoto2::GP_ERROR_CANCEL
+          error.result.should eq Result::CANCEL
           stub.downloads.should eq 0
         end
       end
@@ -879,7 +879,7 @@ module GPhoto2
           error = expect_raises(GPhoto2::Error) do
             camera.blob("/DCIM/a.jpg").save(target)
           end
-          error.code.should eq LibGPhoto2::GP_ERROR_IO
+          error.result.should eq Result::IO
           File.exists?(target).should be_false
           File.read(other).should eq "other"
         end

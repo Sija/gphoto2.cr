@@ -78,6 +78,11 @@ module GPhoto2
       new(message, code)
     end
 
+    # :ditto:
+    def self.from_code(result : Result) : Error
+      from_code(result.value)
+    end
+
     # Returns the libgphoto2 error code as `Result` (i.e. `Result::IO`).
     #
     # ```
@@ -91,6 +96,11 @@ module GPhoto2
     # Creates an error with the given *message* and libgphoto2 error *code*.
     def initialize(message : String?, @code : Int32)
       super(message)
+    end
+
+    # :ditto:
+    def initialize(message : String?, result : Result)
+      initialize(message, result.value)
     end
 
     # Returns the message followed by the error code, i.e. `I/O problem (-7)`.
@@ -114,7 +124,7 @@ module GPhoto2
 
     # Creates an error for the setting of the given *name*.
     def initialize(@name : String)
-      super("Setting is read-only: #{name}", LibGPhoto2::GP_ERROR_NOT_SUPPORTED)
+      super("Setting is read-only: #{name}", Result::NOT_SUPPORTED)
     end
   end
 end

@@ -291,7 +291,7 @@ module GPhoto2
 
       # NOTE: `malloc(0)` might legitimately return a null pointer
       if data.null? && !bytes.empty?
-        raise Error.from_code(LibGPhoto2::GP_ERROR_NO_MEMORY)
+        raise Error.from_code(Result::NO_MEMORY)
       end
       data.copy_from(bytes.to_unsafe, bytes.size)
 
@@ -491,7 +491,7 @@ module GPhoto2
     private def check_stored! : Nil
       if preview?
         raise Error.new "Preview files aren't stored on the camera",
-          LibGPhoto2::GP_ERROR_NOT_SUPPORTED
+          Result::NOT_SUPPORTED
       end
     end
 
@@ -623,7 +623,7 @@ module GPhoto2
       # than requested, which would otherwise end up past the end of *buffer*
       if size > buffer.size
         raise Error.new("Camera reported reading more data than requested",
-          LibGPhoto2::GP_ERROR_CORRUPTED_DATA)
+          Result::CORRUPTED_DATA)
       end
       size
     end
@@ -653,7 +653,7 @@ module GPhoto2
               return to_slice
             end
             break if size.zero?
-            raise Error.from_code(LibGPhoto2::GP_ERROR_FIXED_LIMIT_EXCEEDED)
+            raise Error.from_code(Result::FIXED_LIMIT_EXCEEDED)
           end
           # Grow to the expected size right away, if known (and not reached
           # yet), otherwise geometrically, to keep the number of copies low

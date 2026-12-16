@@ -673,7 +673,7 @@ module GPhoto2
               FakeDriver.calls.clear
             end
           end
-          error.code.should eq LibGPhoto2::GP_ERROR_CANCEL
+          error.result.should eq Result::CANCEL
           FakeDriver.calls[:set_config].should eq 1
           FakeDriver.settings["iso"].value.should eq "400"
         end
