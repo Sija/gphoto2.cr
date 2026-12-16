@@ -66,7 +66,7 @@ module GPhoto2
     it "is a `KeyError`, carrying the setting name" do
       error = UnknownSettingError.new("iso")
       error.should be_a KeyError
-      error.name.should eq "iso"
+      error.setting_name.should eq "iso"
       error.message.should eq "Unknown setting: iso"
     end
   end
@@ -76,7 +76,7 @@ module GPhoto2
       error = ReadOnlySettingError.new("serialnumber")
       error.should be_a GPhoto2::Exception
       error.should_not be_a Error
-      error.name.should eq "serialnumber"
+      error.setting_name.should eq "serialnumber"
       error.message.should eq "Setting is read-only: serialnumber"
     end
   end
@@ -85,7 +85,7 @@ module GPhoto2
     it "is a `GPhoto2::NotImplementedError`, carrying the setting name" do
       error = ValuelessSettingError.new("autofocus")
       error.should be_a NotImplementedError
-      error.name.should eq "autofocus"
+      error.setting_name.should eq "autofocus"
       error.message.should eq "Setting has no value: autofocus"
     end
   end
@@ -105,7 +105,7 @@ module GPhoto2
       }.each do |error, name|
         raise error
       rescue ex : SettingError
-        ex.name.should eq name
+        ex.setting_name.should eq name
       end
     end
   end

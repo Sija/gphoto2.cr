@@ -28,12 +28,12 @@ module GPhoto2
   # begin
   #   camera[:iso] = 800
   # rescue ex : GPhoto2::SettingError
-  #   puts "Can't set #{ex.name}: #{ex.message}"
+  #   puts "Can't set #{ex.setting_name}: #{ex.message}"
   # end
   # ```
   module SettingError
     # Returns the name of the setting.
-    getter name : String
+    getter setting_name : String
   end
 
   # Raised for the settings not found in the camera configuration
@@ -43,9 +43,9 @@ module GPhoto2
   class UnknownSettingError < KeyError
     include SettingError
 
-    # Creates an error for the setting of the given *name*.
-    def initialize(@name : String)
-      super("Unknown setting: #{name}")
+    # Creates an error for the setting of the given *setting_name*.
+    def initialize(@setting_name : String)
+      super("Unknown setting: #{setting_name}")
     end
   end
 
@@ -54,9 +54,9 @@ module GPhoto2
   class ReadOnlySettingError < Exception
     include SettingError
 
-    # Creates an error for the setting of the given *name*.
-    def initialize(@name : String)
-      super("Setting is read-only: #{name}")
+    # Creates an error for the setting of the given *setting_name*.
+    def initialize(@setting_name : String)
+      super("Setting is read-only: #{setting_name}")
     end
   end
 
@@ -85,9 +85,9 @@ module GPhoto2
   class ValuelessSettingError < NotImplementedError
     include SettingError
 
-    # Creates an error for the setting of the given *name*.
-    def initialize(@name : String)
-      super("Setting has no value: #{name}")
+    # Creates an error for the setting of the given *setting_name*.
+    def initialize(@setting_name : String)
+      super("Setting has no value: #{setting_name}")
     end
   end
 
