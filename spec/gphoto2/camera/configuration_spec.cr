@@ -813,7 +813,7 @@ module GPhoto2
       it "does not mistake callback exceptions for the lack of configuration" do
         with_configured_camera do |camera|
           camera.context.idle_callback = -> : Nil {
-            raise GPhoto2::Error.from_code(LibGPhoto2::GP_ERROR_NOT_SUPPORTED)
+            raise GPhoto2::Error.from_code(GPhoto2::Result::NOT_SUPPORTED)
           }
           expect_raises(GPhoto2::Error) do
             camera.serialnumber

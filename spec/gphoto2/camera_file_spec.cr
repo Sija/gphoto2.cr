@@ -262,7 +262,7 @@ module GPhoto2
           checks = 0
           camera.context.cancel_callback = -> {
             if (checks += 1) == 1
-              raise GPhoto2::Error.from_code(LibGPhoto2::GP_ERROR_IO)
+              raise GPhoto2::Error.from_code(GPhoto2::Result::IO)
             end
             false
           }
@@ -392,7 +392,7 @@ module GPhoto2
         with_directory_camera do |camera|
           stub = stub_file_read(camera, data, unsupported_from: 0_u64)
           camera.context.idle_callback = -> : Nil {
-            raise GPhoto2::Error.from_code(LibGPhoto2::GP_ERROR_NOT_SUPPORTED)
+            raise GPhoto2::Error.from_code(GPhoto2::Result::NOT_SUPPORTED)
           }
           expect_raises(GPhoto2::Error) do
             camera.blob("/DCIM/a.jpg").read(5, 10)
@@ -587,7 +587,7 @@ module GPhoto2
         with_directory_camera do |camera|
           stub = stub_file_read(camera, "hello".to_slice, unsupported_from: 0_u64)
           camera.context.idle_callback = -> : Nil {
-            raise GPhoto2::Error.from_code(LibGPhoto2::GP_ERROR_NOT_SUPPORTED)
+            raise GPhoto2::Error.from_code(GPhoto2::Result::NOT_SUPPORTED)
           }
 
           io = IO::Memory.new
@@ -873,7 +873,7 @@ module GPhoto2
           # Something else gets written to the created directory meanwhile
           camera.context.idle_callback = -> : Nil {
             File.write(other, "other")
-            raise GPhoto2::Error.from_code(LibGPhoto2::GP_ERROR_IO)
+            raise GPhoto2::Error.from_code(GPhoto2::Result::IO)
           }
 
           error = expect_raises(GPhoto2::Error) do
@@ -892,7 +892,7 @@ module GPhoto2
           # Another writer creates the target file during the transfer
           camera.context.idle_callback = -> : Nil {
             File.write(target, "other")
-            raise GPhoto2::Error.from_code(LibGPhoto2::GP_ERROR_IO)
+            raise GPhoto2::Error.from_code(GPhoto2::Result::IO)
           }
 
           expect_raises(GPhoto2::Error) do
