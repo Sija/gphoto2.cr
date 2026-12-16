@@ -94,7 +94,7 @@ module GPhoto2
   end
 
   describe SettingError do
-    it "is included by the setting errors" do
+    it "is the base class of the setting errors" do
       UnknownSettingError.new("iso").should be_a SettingError
       ReadOnlySettingError.new("serialnumber").should be_a SettingError
       ValuelessSettingError.new("autofocus").should be_a SettingError

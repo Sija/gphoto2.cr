@@ -16,9 +16,9 @@ module GPhoto2
     end
   end
 
-  # Included by the errors concerning a single setting of the camera
-  # configuration (see `Camera::Configuration`), which inherit from
-  # different exceptions, so that they can be rescued together.
+  # Base class of the errors concerning a single setting of the camera
+  # configuration (see `Camera::Configuration`), so that they can be
+  # rescued together.
   #
   # ```
   # begin
@@ -27,30 +27,42 @@ module GPhoto2
   #   puts "Can't set #{ex.setting_name}: #{ex.message}"
   # end
   # ```
-  module SettingError
+  abstract class SettingError < Exception
     # Returns the name of the setting.
     getter setting_name : String
+
+    # Creates an error with the given *message*, for the setting
+    # of the given *setting_name*.
+    def initialize(@setting_name : String, message : String)
+      super(message)
+    end
   end
 
   # Raised for the settings not found in the camera configuration
   # (see `Camera::Configuration#[]`).
-  class UnknownSettingError < Exception
-    include SettingError
-
+  class UnknownSettingError < SettingError
     # Creates an error for the setting of the given *setting_name*.
-    def initialize(@setting_name : String)
-      super("Unknown setting: #{setting_name}")
+    def initialize(setting_name : String)
+      super(setting_name, "Unknown setting: #{setting_name}")
     end
   end
 
   # Raised for an attempt to update a read-only setting
   # (see `CameraWidget::Base#readonly?`).
-  class ReadOnlySettingError < Exception
-    include SettingError
-
+  class ReadOnlySettingError < SettingError
     # Creates an error for the setting of the given *setting_name*.
-    def initialize(@setting_name : String)
-      super("Setting is read-only: #{setting_name}")
+    def initialize(setting_name : String)
+      super(setting_name, "Setting is read-only: #{setting_name}")
+    end
+  end
+
+  # Raised for an attempt to read or update the value of a setting having
+  # none (see `CameraWidget::Base#has_value?`), i.e. `CameraWidget::Window`,
+  # `CameraWidget::Section` or `CameraWidget::Button`.
+  class ValuelessSettingError < SettingError
+    # Creates an error for the setting of the given *setting_name*.
+    def initialize(setting_name : String)
+      super(setting_name, "Setting has no value: #{setting_name}")
     end
   end
 
@@ -68,18 +80,6 @@ module GPhoto2
   # attempted on a preview file, which isn't (see `CameraFile#preview?`),
   # i.e. `CameraFile#delete` or `CameraFile#info`.
   class PreviewFileError < Exception
-  end
-
-  # Raised for an attempt to read or update the value of a setting having
-  # none (see `CameraWidget::Base#has_value?`), i.e. `CameraWidget::Window`,
-  # `CameraWidget::Section` or `CameraWidget::Button`.
-  class ValuelessSettingError < Exception
-    include SettingError
-
-    # Creates an error for the setting of the given *setting_name*.
-    def initialize(@setting_name : String)
-      super("Setting has no value: #{setting_name}")
-    end
   end
 
   # Raised when no cameras are detected (see `Camera.first`).
