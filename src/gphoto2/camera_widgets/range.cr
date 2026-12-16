@@ -126,19 +126,19 @@ module GPhoto2
         when Float
           # libgphoto2 stores the value as a C `float`
           unless value.finite? && value.abs <= Float32::MAX
-            raise ArgumentError.new("Invalid value: #{value}")
+            raise InvalidValueError.new("Invalid value: #{value}")
           end
           float = LibC::Float.new(value)
           set_value_ptr pointerof(float)
         when Int
           # Rounded the same way as compared (see `#==`), while the ones
           # out of the `Float32` range are rejected, like the floats above
-          raise ArgumentError.new("Invalid value: #{value}") unless int_in_range?(value)
+          raise InvalidValueError.new("Invalid value: #{value}") unless int_in_range?(value)
           set_value value.to_f32
         when String
           set_value value.to_f32
         else
-          raise ArgumentError.new \
+          raise InvalidValueError.new \
             "Invalid value type, expected Float | Int | String, got #{value.class}"
         end
       end

@@ -49,7 +49,7 @@ module GPhoto2
             in Regex
               choices.find &.matches?(value)
             end
-          match || raise ArgumentError.new("No matching value found")
+          match || raise InvalidValueError.new("No matching value found")
           super match
         when Number, Symbol
           super choice_value(value, choices)

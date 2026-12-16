@@ -61,9 +61,10 @@ module GPhoto2
 
     describe "#value=" do
       it "raises `InvalidValueError` for the values rejected by the widget" do
-        expect_raises(InvalidValueError, "Invalid value: :maybe") do
+        error = expect_raises(InvalidValueError, "Invalid value: :maybe") do
           build_widget(:toggle).value = :maybe
         end
+        error.cause.should be_nil
       end
 
       it "raises `InvalidValueError` for the values rejected by the standard library, keeping the cause" do
@@ -796,6 +797,14 @@ module GPhoto2
       it "raises on invalid strings" do
         expect_raises(InvalidValueError, %(Invalid time: "yesterday")) do
           build_widget(:date).value = "yesterday"
+        end
+      end
+
+      it "raises on invalid dates" do
+        {"2020-02-30 03:04:05 +0000", "2020-02-30T03:04:05Z"}.each do |value|
+          expect_raises(InvalidValueError, "Invalid time: #{value.inspect}") do
+            build_widget(:date).value = value
+          end
         end
       end
     end

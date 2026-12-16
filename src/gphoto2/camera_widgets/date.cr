@@ -25,7 +25,7 @@ module GPhoto2
         time =
           begin
             parse_time(other)
-          rescue ArgumentError
+          rescue InvalidValueError
             # Not a time, or an invalid one (i.e. February 30th)
           end
         time ? self == time : super
@@ -53,38 +53,40 @@ module GPhoto2
           # libgphoto2 stores the value as a (32-bit) C `int`
           unix = LibC::Int.new!(value.to_unix)
           unless unix == value.to_unix
-            raise ArgumentError.new("Time out of range: #{value}")
+            raise InvalidValueError.new("Time out of range: #{value}")
           end
           set_value_ptr pointerof(unix)
         when Int
           # Checked upfront, since `Time.unix` raises other errors
           # (i.e. `OverflowError`) for the values out of its own range
           unless LibC::Int::MIN <= value <= LibC::Int::MAX
-            raise ArgumentError.new("Time out of range: #{value}")
+            raise InvalidValueError.new("Time out of range: #{value}")
           end
           set_value Time.unix(value.to_i64)
         when String
           set_value parse_time(value)
         else
-          raise ArgumentError.new \
+          raise InvalidValueError.new \
             "Invalid value type, expected Time | Int | String, got #{value.class}"
         end
       end
 
       # Parses *value* in either `Time#to_s` or ISO 8601 format.
       #
-      # Raises `ArgumentError` if it's in neither of these, as the other
-      # widgets do for the values they can't be set to, so that i.e.
-      # `Camera#preserving_config` doesn't fail on these when restoring
-      # a value whose widget changed type along with the camera mode.
+      # Raises `InvalidValueError` if it's in neither of these, or is an invalid
+      # date (i.e. February 30th), as the other widgets do for the values they
+      # can't be set to, so that i.e. `Camera#preserving_config` doesn't fail
+      # on these when restoring a value whose widget changed type along with
+      # the camera mode.
       private def parse_time(value : String) : Time
-        Time.parse!(value, "%F %T %z")
-      rescue Time::Format::Error
         begin
-          Time::Format::ISO_8601_DATE_TIME.parse(value)
+          Time.parse!(value, "%F %T %z")
         rescue Time::Format::Error
-          raise ArgumentError.new("Invalid time: #{value.inspect}")
+          Time::Format::ISO_8601_DATE_TIME.parse(value)
         end
+      rescue ex : Time::Format::Error | ArgumentError
+        # The latter is raised for the invalid dates (i.e. February 30th)
+        raise InvalidValueError.new("Invalid time: #{value.inspect}", ex)
       end
     end
   end

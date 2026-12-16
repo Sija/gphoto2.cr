@@ -31,7 +31,7 @@ module GPhoto2
         when Number
           set_value value.to_s
         else
-          raise ArgumentError.new \
+          raise InvalidValueError.new \
             "Invalid value type, expected String | Symbol | Number, got #{value.class}"
         end
       end

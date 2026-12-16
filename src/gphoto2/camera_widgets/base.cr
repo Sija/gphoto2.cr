@@ -142,8 +142,8 @@ module GPhoto2
         set_value(value)
         value
       rescue ex : ArgumentError
-        # Including the ones raised by the standard library
-        # while converting the value (i.e. `String#to_f32`)
+        # Raised by the standard library while converting the value
+        # (i.e. `String#to_f32`), kept as the cause
         raise InvalidValueError.new(ex.message, ex)
       end
 
