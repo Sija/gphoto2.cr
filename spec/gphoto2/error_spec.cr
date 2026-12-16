@@ -110,6 +110,14 @@ module GPhoto2
     end
   end
 
+  describe PreviewFileError do
+    it "is a `GPhoto2::Exception` (rather than a `GPhoto2::Error`)" do
+      error = PreviewFileError.new
+      error.should be_a GPhoto2::Exception
+      error.should_not be_a Error
+    end
+  end
+
   describe RootFolderError do
     it "is a `GPhoto2::Exception`" do
       RootFolderError.new.should be_a GPhoto2::Exception

@@ -65,6 +65,12 @@ module GPhoto2
   class RootFolderError < Exception
   end
 
+  # Raised for the operations requiring a file stored on the camera,
+  # attempted on a preview file, which isn't (see `CameraFile#preview?`),
+  # i.e. `CameraFile#delete` or `CameraFile#info`.
+  class PreviewFileError < Exception
+  end
+
   # Raised by the operations not supported by the given object,
   # i.e. reading the value of the widgets having no value
   # (see `ValuelessSettingError`).

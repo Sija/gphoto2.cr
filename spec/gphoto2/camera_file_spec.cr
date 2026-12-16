@@ -79,7 +79,7 @@ module GPhoto2
     describe "#info" do
       it "raises for preview files" do
         with_fake_camera do |camera|
-          expect_raises(GPhoto2::Error, "Preview files aren't stored on the camera") do
+          expect_raises(PreviewFileError, "Preview files aren't stored on the camera") do
             camera.preview.info
           end
         end
@@ -1004,7 +1004,7 @@ module GPhoto2
     describe "#delete" do
       it "raises for preview files" do
         with_fake_camera do |camera|
-          expect_raises(GPhoto2::Error, "Preview files aren't stored on the camera") do
+          expect_raises(PreviewFileError, "Preview files aren't stored on the camera") do
             camera.preview.delete
           end
         end

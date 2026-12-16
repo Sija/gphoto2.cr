@@ -269,7 +269,7 @@ module GPhoto2
 
     # Deletes file from the camera.
     #
-    # Raises `GPhoto2::Error` for preview files, which aren't stored on the camera.
+    # Raises `PreviewFileError` for preview files, which aren't stored on the camera.
     def delete : Nil
       check_stored!
       _delete
@@ -481,7 +481,7 @@ module GPhoto2
 
     # Returns an object containing information about the file.
     #
-    # Raises `GPhoto2::Error` for preview files, which aren't stored on the camera.
+    # Raises `PreviewFileError` for preview files, which aren't stored on the camera.
     def info : CameraFileInfo
       check_stored!
       get_info
@@ -490,8 +490,7 @@ module GPhoto2
     # Otherwise libgphoto2 fails with a cryptic "The path '.' is not absolute."
     private def check_stored! : Nil
       if preview?
-        raise Error.new "Preview files aren't stored on the camera",
-          Result::NOT_SUPPORTED
+        raise PreviewFileError.new("Preview files aren't stored on the camera")
       end
     end
 
