@@ -146,7 +146,11 @@ module GPhoto2
           widget = build_radio(%w[100 200], "iso")
           widget.value = "200"
           widget.inspect.should eq %(#<GPhoto2::CameraWidget::Radio name="iso" value="200">)
-          build_widget(:window, "main").inspect.should eq %(#<GPhoto2::CameraWidget::Window name="main" value=nil>)
+        end
+
+        it "omits the value of the widgets without one" do
+          build_widget(:window, "main").inspect.should eq %(#<GPhoto2::CameraWidget::Window name="main">)
+          build_widget(:button, "autofocus").inspect.should eq %(#<GPhoto2::CameraWidget::Button name="autofocus">)
         end
 
         it "leaves out the ancestors of the widget" do

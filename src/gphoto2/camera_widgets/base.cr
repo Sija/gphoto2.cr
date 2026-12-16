@@ -173,8 +173,8 @@ module GPhoto2
         io << value?
       end
 
-      # Returns the widget `#name` and `#value`, i.e.
-      # `#<GPhoto2::CameraWidget::Radio name="iso" value="400">`.
+      # Returns the widget `#name` and `#value` (unless it has none, see
+      # `#has_value?`), i.e. `#<GPhoto2::CameraWidget::Radio name="iso" value="400">`.
       def inspect(io : IO) : Nil
         # Built upfront, so that a closed widget doesn't leave the output half-written
         details =
@@ -182,7 +182,10 @@ module GPhoto2
             # Checked upfront, since the name might be cached already, while
             # widgets without value (i.e. `Window`) don't read it at all
             to_unsafe
-            "name=#{name.inspect} #{inspect_value}"
+            String.build do |str|
+              str << "name=" << name.inspect
+              str << ' ' << inspect_value if has_value?
+            end
           rescue ClosedError
             "(closed)"
           end
@@ -192,7 +195,7 @@ module GPhoto2
       # Reading the value might fail on its own (i.e. with a libgphoto2 error),
       # which must neither be mistaken for the widget being closed, nor raised.
       private def inspect_value : String
-        "value=#{value?.inspect}"
+        "value=#{value.inspect}"
       rescue ex : GPhoto2::Error
         "error=#{ex.message.inspect}"
       end
