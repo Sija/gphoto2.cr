@@ -47,8 +47,10 @@ module GPhoto2
   end
 
   describe InvalidValueError do
-    it "is an `ArgumentError`" do
-      InvalidValueError.new("Invalid name").should be_a ArgumentError
+    it "is a `GPhoto2::Exception` (rather than an `ArgumentError`)" do
+      error = InvalidValueError.new("Invalid name")
+      error.should be_a GPhoto2::Exception
+      error.should_not be_a ArgumentError
     end
 
     it "has a generic message by default" do
@@ -63,9 +65,10 @@ module GPhoto2
   end
 
   describe UnknownSettingError do
-    it "is a `KeyError`, carrying the setting name" do
+    it "is a `GPhoto2::Exception` (rather than a `KeyError`), carrying the setting name" do
       error = UnknownSettingError.new("iso")
-      error.should be_a KeyError
+      error.should be_a GPhoto2::Exception
+      error.should_not be_a KeyError
       error.setting_name.should eq "iso"
       error.message.should eq "Unknown setting: iso"
     end

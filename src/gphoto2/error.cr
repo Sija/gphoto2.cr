@@ -1,28 +1,25 @@
 module GPhoto2
   # Base class of the exceptions specific to the shard (others, such as
-  # `InvalidValueError` for invalid setting values, are raised as well).
+  # `ArgumentError` for the invalid use of the API, are raised as well).
   class Exception < ::Exception
   end
 
   # Raised for the invalid values given by the caller, i.e. the setting values
   # (see `CameraWidget::Base#value=`), or the file and folder names (see
-  # `CameraFolder#mkdir`), as opposed to the other `ArgumentError`s, raised
+  # `CameraFolder#mkdir`), as opposed to the `ArgumentError`s, raised
   # for the invalid use of the API.
-  #
-  # NOTE: Inherits from `ArgumentError`, which was raised for these before.
-  class InvalidValueError < ArgumentError
+  class InvalidValueError < Exception
     # Creates an error with the given *message* (or a generic one, if `nil`),
     # and the *cause* (i.e. the `ArgumentError` raised by the standard library).
     def initialize(message : String? = nil, cause : ::Exception? = nil)
-      super(message || "Invalid value")
-      @cause = cause
+      super(message || "Invalid value", cause)
     end
   end
 
   # Included by the errors concerning a single setting of the camera
   # configuration (see `Camera::Configuration`), which inherit from
-  # different exceptions (i.e. `KeyError`, raised for the unknown ones
-  # before), so that they can be rescued together.
+  # different exceptions (i.e. `NotImplementedError`), so that they
+  # can be rescued together.
   #
   # ```
   # begin
@@ -38,9 +35,7 @@ module GPhoto2
 
   # Raised for the settings not found in the camera configuration
   # (see `Camera::Configuration#[]`).
-  #
-  # NOTE: Inherits from `KeyError`, which was raised for these before.
-  class UnknownSettingError < KeyError
+  class UnknownSettingError < Exception
     include SettingError
 
     # Creates an error for the setting of the given *setting_name*.

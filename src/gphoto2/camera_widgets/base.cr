@@ -144,7 +144,6 @@ module GPhoto2
       rescue ex : ArgumentError
         # Including the ones raised by the standard library
         # while converting the value (i.e. `String#to_f32`)
-        raise ex if ex.is_a?(InvalidValueError)
         raise InvalidValueError.new(ex.message, ex)
       end
 
