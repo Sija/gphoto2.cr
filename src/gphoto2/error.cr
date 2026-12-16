@@ -18,8 +18,7 @@ module GPhoto2
 
   # Included by the errors concerning a single setting of the camera
   # configuration (see `Camera::Configuration`), which inherit from
-  # different exceptions (i.e. `NotImplementedError`), so that they
-  # can be rescued together.
+  # different exceptions, so that they can be rescued together.
   #
   # ```
   # begin
@@ -71,18 +70,10 @@ module GPhoto2
   class PreviewFileError < Exception
   end
 
-  # Raised by the operations not supported by the given object,
-  # i.e. reading the value of the widgets having no value
-  # (see `ValuelessSettingError`).
-  class NotImplementedError < Exception
-  end
-
   # Raised for an attempt to read or update the value of a setting having
   # none (see `CameraWidget::Base#has_value?`), i.e. `CameraWidget::Window`,
   # `CameraWidget::Section` or `CameraWidget::Button`.
-  #
-  # NOTE: Inherits from `NotImplementedError`, which was raised for these before.
-  class ValuelessSettingError < NotImplementedError
+  class ValuelessSettingError < Exception
     include SettingError
 
     # Creates an error for the setting of the given *setting_name*.

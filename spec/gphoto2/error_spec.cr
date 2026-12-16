@@ -85,9 +85,9 @@ module GPhoto2
   end
 
   describe ValuelessSettingError do
-    it "is a `GPhoto2::NotImplementedError`, carrying the setting name" do
+    it "is a `GPhoto2::Exception`, carrying the setting name" do
       error = ValuelessSettingError.new("autofocus")
-      error.should be_a NotImplementedError
+      error.should be_a GPhoto2::Exception
       error.setting_name.should eq "autofocus"
       error.message.should eq "Setting has no value: autofocus"
     end
