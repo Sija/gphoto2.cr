@@ -67,13 +67,13 @@ module GPhoto2
 
   # Raised by the operations not supported by the given object,
   # i.e. reading the value of the widgets having no value
-  # (see `CameraWidget::Window`, `CameraWidget::Section`
-  # and `CameraWidget::Button`).
+  # (see `ValuelessSettingError`).
   class NotImplementedError < Exception
   end
 
-  # Raised for an attempt to update a setting having no value
-  # (see `CameraWidget::Base#has_value?`).
+  # Raised for an attempt to read or update the value of a setting having
+  # none (see `CameraWidget::Base#has_value?`), i.e. `CameraWidget::Window`,
+  # `CameraWidget::Section` or `CameraWidget::Button`.
   #
   # NOTE: Inherits from `NotImplementedError`, which was raised for these before.
   class ValuelessSettingError < NotImplementedError

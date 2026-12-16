@@ -76,7 +76,7 @@ module GPhoto2
 
       # Returns `true` if the widget has a value, which isn't the case for
       # the ones grouping the other widgets (`Window` and `Section`),
-      # or performing an action (`Button`), raising `NotImplementedError`
+      # or performing an action (`Button`), raising `ValuelessSettingError`
       # when their value is read or set.
       def has_value? : Bool
         true

@@ -185,11 +185,9 @@ module GPhoto2
       # Drivers (i.e. PTP) skip saving the read-only values, which would
       # make `#save` report these as saved, without any effect.
       private def check_writable!(widget : CameraWidget::Base) : Nil
-        unless widget.has_value?
-          # Checked upfront, since setting the value raises
-          # `NotImplementedError` without a message
-          raise ValuelessSettingError.new(widget.name)
-        end
+        # Checked first, as the widgets without a value are reported
+        # as such (when setting the value), regardless of `#readonly?`
+        raise ValuelessSettingError.new(widget.name) unless widget.has_value?
         raise ReadOnlySettingError.new(widget.name) if widget.readonly?
       end
 

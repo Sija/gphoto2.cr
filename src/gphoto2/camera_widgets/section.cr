@@ -10,11 +10,11 @@ module GPhoto2
       end
 
       protected def get_value
-        raise NotImplementedError.new
+        raise ValuelessSettingError.new(name)
       end
 
       protected def set_value(value)
-        raise NotImplementedError.new
+        raise ValuelessSettingError.new(name)
       end
     end
   end

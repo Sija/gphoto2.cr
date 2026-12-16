@@ -16,6 +16,26 @@ module GPhoto2
       end
     end
 
+    describe "#value" do
+      it "raises `ValuelessSettingError` for the widgets without a value" do
+        {% for type in %i[window section button] %}
+          expect_raises(ValuelessSettingError, "Setting has no value: {{ type.id }}") do
+            build_widget({{ type }}).value
+          end
+        {% end %}
+      end
+    end
+
+    describe "#value=" do
+      it "raises `ValuelessSettingError` for the widgets without a value" do
+        {% for type in %i[window section button] %}
+          expect_raises(ValuelessSettingError, "Setting has no value: {{ type.id }}") do
+            build_widget({{ type }}).value = 1
+          end
+        {% end %}
+      end
+    end
+
     describe "#writable?" do
       it "returns true for the widgets with a value, not being read-only" do
         build_widget(:text).writable?.should be_true
