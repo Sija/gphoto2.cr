@@ -301,8 +301,11 @@ module GPhoto2
       # :nodoc:
       #
       # Sets the value of this widget to the raw value of the *other* one.
+      #
+      # Raises `InvalidValueError` if it's invalid for this widget (see `#value=`),
+      # i.e. when the *other* one is of a different type.
       def copy_value_from(other : Base) : Nil
-        set_value(other.get_value)
+        self.value = other.get_value
       end
 
       # Returns `true` if the given *string* is named by the *symbol*,

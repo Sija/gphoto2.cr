@@ -369,6 +369,19 @@ module GPhoto2
         end
       end
 
+      it "raises `InvalidValueError` for the values invalid for the own widget, leaving it unchanged" do
+        with_configured_camera do |camera|
+          # Of a different type than the own widget (i.e. one of another camera)
+          widget = build_widget(:text, "flash")
+          widget.value = "maybe"
+          expect_raises(InvalidValueError) do
+            camera << widget
+          end
+          camera[:flash].value.should eq 0
+          camera.dirty?.should be_false
+        end
+      end
+
       it "raises for read-only widgets, leaving them unchanged" do
         with_configured_camera do |camera|
           widget = build_widget(:text, "serialnumber")
