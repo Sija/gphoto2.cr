@@ -612,6 +612,17 @@ module GPhoto2
         end
       end
 
+      it "doesn't restore the values of settings which have no value anymore" do
+        with_configured_camera do |camera|
+          camera.preserving_config do
+            camera.update(owner: "Jane")
+            FakeDriver.settings["owner"] = FakeDriver::Setting.new(:button)
+            camera.reload
+          end
+          camera.dirty?.should be_false
+        end
+      end
+
       it "doesn't restore the values of settings which became read-only on the camera only" do
         with_configured_camera do |camera|
           camera.preserving_config do

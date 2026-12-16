@@ -438,8 +438,9 @@ module GPhoto2
       end
 
       # Sets the *value* of the setting *key* once again (and flags it as
-      # changed, if *flag* is set), unless the setting is gone, or became
-      # read-only meanwhile (i.e. depending on the camera mode).
+      # changed, if *flag* is set), unless the setting is gone, or isn't
+      # writable anymore (see `CameraWidget::Base#writable?`), i.e. became
+      # read-only meanwhile (depending on the camera mode).
       #
       # Returns `true` if the value has been set, `false` if it's been skipped.
       #
@@ -448,12 +449,12 @@ module GPhoto2
       # must neither keep the other values from being restored, nor mask
       # the original exception (when called from within `ensure`).
       private def reapply_value(key : String, value, *, flag : Bool) : Bool
-        return false if !(widget = self[key]?) || widget.readonly?
+        return false unless (widget = self[key]?) && widget.writable?
 
         widget.value = value
         flag_changed(widget) if flag
         true
-      rescue ArgumentError | GPhoto2::Exception
+      rescue InvalidValueError | GPhoto2::Exception
         false
       end
 
