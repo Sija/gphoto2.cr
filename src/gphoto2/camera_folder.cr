@@ -22,9 +22,7 @@ module GPhoto2
     # Raises `InvalidValueError` if *path* contains a null byte,
     # which can't be passed to libgphoto2.
     def initialize(@camera, path : Path | String = "/")
-      if path.to_s.includes?('\0')
-        raise InvalidValueError.new("Invalid folder path: #{path.to_s.inspect}")
-      end
+      GPhoto2.check_no_null_byte!(path, "folder path")
       @path = GPhoto2.absolute_path(path)
     end
 
@@ -183,9 +181,8 @@ module GPhoto2
 
     # Absolute *name* is resolved from the root folder, as in a shell.
     private def resolve(name : Path | String) : Path
-      if name.to_s.includes?('\0')
-        raise InvalidValueError.new("Invalid path: #{name.to_s.inspect}")
-      end
+      GPhoto2.check_no_null_byte!(name, "path")
+
       # Converted the same way as by `GPhoto2.absolute_path`
       path = name.is_a?(String) ? Path.posix(name) : name.to_posix
       path = @path / path unless path.absolute?

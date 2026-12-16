@@ -84,9 +84,7 @@ module GPhoto2
     end
 
     private def _lookup_model(model)
-      if model.includes?('\0')
-        raise InvalidValueError.new("Invalid model: #{model.inspect}")
-      end
+      GPhoto2.check_no_null_byte!(model, "model")
       GPhoto2.check! \
         LibGPhoto2.gp_abilities_list_lookup_model(self, model)
     end

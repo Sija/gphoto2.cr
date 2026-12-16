@@ -92,9 +92,7 @@ module GPhoto2
         # Checked upfront, since the writer is closed (writing an empty
         # archive to *io*) even when raising, with the root folder entry
         # named after the (normalized) *root* itself
-        if root.includes?('\0')
-          raise InvalidValueError.new("Invalid entry name: #{root.inspect}")
-        end
+        GPhoto2.check_no_null_byte!(root, "entry name")
         zip_entry_name(@path, root)
 
         Compress::Zip::Writer.open(io) do |zip|

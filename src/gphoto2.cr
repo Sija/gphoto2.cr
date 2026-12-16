@@ -117,6 +117,17 @@ module GPhoto2
 
   # :nodoc:
   #
+  # Raises `InvalidValueError` (naming the *subject* of the *value*)
+  # if the given *value* contains a null byte, which can't be passed
+  # to libgphoto2, as it would see only the part before it.
+  def check_no_null_byte!(value : Path | String, subject : String) : Nil
+    if value.to_s.includes?('\0')
+      raise InvalidValueError.new("Invalid #{subject}: #{value.to_s.inspect}")
+    end
+  end
+
+  # :nodoc:
+  #
   # Returns normalized, absolute posix version of the given *path*.
   def absolute_path(path : Path | String) : Path
     path = path.is_a?(String) ? Path.posix(path) : path.to_posix

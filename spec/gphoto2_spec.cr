@@ -93,6 +93,19 @@ describe GPhoto2 do
     end
   end
 
+  describe ".check_no_null_byte!" do
+    it "accepts the values without a null byte" do
+      GPhoto2.check_no_null_byte!("foo", "name")
+      GPhoto2.check_no_null_byte!(Path["/foo"], "path")
+    end
+
+    it "raises `InvalidValueError` naming the subject for values containing a null byte" do
+      expect_raises(GPhoto2::InvalidValueError, %(Invalid name: "foo\\u0000bar")) do
+        GPhoto2.check_no_null_byte!("foo\0bar", "name")
+      end
+    end
+  end
+
   describe ".check?" do
     context "the return code is GP_OK" do
       it "returns true" do

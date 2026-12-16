@@ -763,9 +763,8 @@ module GPhoto2
         raise InvalidValueError.new \
           "Mime type too long (max #{MAX_MIME_TYPE_SIZE - 1} bytes): #{mime_type.inspect}"
       end
-      if mime_type.includes?('\0')
-        raise InvalidValueError.new("Invalid mime type: #{mime_type.inspect}")
-      end
+      GPhoto2.check_no_null_byte!(mime_type, "mime type")
+
       GPhoto2.check! \
         LibGPhoto2.gp_file_set_mime_type(self, mime_type)
     end

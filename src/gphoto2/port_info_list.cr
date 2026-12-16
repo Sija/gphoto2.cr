@@ -67,9 +67,7 @@ module GPhoto2
     end
 
     private def _lookup_path(port)
-      if port.includes?('\0')
-        raise InvalidValueError.new("Invalid port: #{port.inspect}")
-      end
+      GPhoto2.check_no_null_byte!(port, "port")
       GPhoto2.check! \
         LibGPhoto2Port.gp_port_info_list_lookup_path(self, port)
     end
