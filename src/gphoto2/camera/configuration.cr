@@ -470,8 +470,6 @@ module GPhoto2
       # `#window`) but owns its memory, so it's best to close it after use
       # (or to pass a block, closing it upon return).
       private def single_config?(name : String) : CameraWidget::Base?
-        name = name.check_no_null_byte
-
         # Unknown names are reported as such by the drivers (i.e. PTP),
         # as well as by libgphoto2 itself, for the drivers reading the
         # whole configuration instead.
