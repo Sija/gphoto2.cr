@@ -46,13 +46,8 @@ module GPhoto2
       # (i.e. given *root* containing `..`), which would make the extracting
       # tools write files outside of the target directory. That includes
       # names with a `\` or a drive prefix (i.e. `C:`), which extractors
-      # treating them as Windows paths would interpret as such, as well as
-      # the ones containing a null byte.
+      # treating them as Windows paths would interpret as such.
       private def zip_entry_name(path : Path, root : String?) : String
-        if root.try &.includes?('\0')
-          raise InvalidValueError.new("Invalid entry name: #{root.inspect}")
-        end
-
         pathname = path.relative_to(@path)
         pathname = Path.posix(root, pathname) if root
 
@@ -93,6 +88,14 @@ module GPhoto2
       # or contains a null byte.
       def to_zip_file(io : IO, root : String? = nil) : Nil
         root ||= name
+
+        # Checked upfront, since the writer is closed (writing an empty
+        # archive to *io*) even when raising, with the root folder entry
+        # named after the (normalized) *root* itself
+        if root.includes?('\0')
+          raise InvalidValueError.new("Invalid entry name: #{root.inspect}")
+        end
+        zip_entry_name(@path, root)
 
         Compress::Zip::Writer.open(io) do |zip|
           zip_visitor zip, self, root
