@@ -589,7 +589,7 @@ module GPhoto2
       end
 
       it "raises on too many choices" do
-        expect_raises(TooManyChoicesError, "Too many choices") do
+        expect_raises(TooManyChoicesError, "Setting has too many choices: range") do
           build_range(0, 4294967295, 1).choices
         end
       end

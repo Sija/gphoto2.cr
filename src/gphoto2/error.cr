@@ -66,9 +66,14 @@ module GPhoto2
     end
   end
 
-  # Raised for the ranges having too many choices to be listed
-  # (see `CameraWidget::Range#choices`).
-  class TooManyChoicesError < Exception
+  # Raised for the range settings having too many choices to be listed
+  # (see `CameraWidget::Range#choices`), whose `#range` and `#step`
+  # should be used instead.
+  class TooManyChoicesError < SettingError
+    # Creates an error for the setting of the given *setting_name*.
+    def initialize(setting_name : String)
+      super(setting_name, "Setting has too many choices: #{setting_name}")
+    end
   end
 
   # Raised for the operations on the objects which have been closed already

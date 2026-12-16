@@ -58,8 +58,7 @@ module GPhoto2
         count -= 1 if overshoot > inc * ROUNDOFF_EPSILON
 
         if count >= MAX_CHOICES
-          raise TooManyChoicesError.new \
-            "Too many choices, use #range and #step instead"
+          raise TooManyChoicesError.new(name)
         end
 
         Array(Float32).new(count.to_i + 1) do |i|

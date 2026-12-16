@@ -98,6 +98,7 @@ module GPhoto2
       UnknownSettingError.new("iso").should be_a SettingError
       ReadOnlySettingError.new("serialnumber").should be_a SettingError
       ValuelessSettingError.new("autofocus").should be_a SettingError
+      TooManyChoicesError.new("shutterspeed").should be_a SettingError
     end
 
     it "rescues any of the setting errors" do
@@ -105,6 +106,7 @@ module GPhoto2
         UnknownSettingError.new("iso")           => "iso",
         ReadOnlySettingError.new("serialnumber") => "serialnumber",
         ValuelessSettingError.new("autofocus")   => "autofocus",
+        TooManyChoicesError.new("shutterspeed")  => "shutterspeed",
       }.each do |error, name|
         raise error
       rescue ex : SettingError
@@ -130,10 +132,12 @@ module GPhoto2
   end
 
   describe TooManyChoicesError do
-    it "is a `GPhoto2::Exception` (rather than a `GPhoto2::Error`)" do
-      error = TooManyChoicesError.new
-      error.should be_a GPhoto2::Exception
+    it "is a `SettingError` (rather than a `GPhoto2::Error`), carrying the setting name" do
+      error = TooManyChoicesError.new("shutterspeed")
+      error.should be_a SettingError
       error.should_not be_a Error
+      error.setting_name.should eq "shutterspeed"
+      error.message.should eq "Setting has too many choices: shutterspeed"
     end
   end
 
