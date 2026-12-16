@@ -19,7 +19,7 @@ module GPhoto2
     end
 
     it "raises on paths containing a null byte" do
-      expect_raises(ArgumentError, "String contains null byte") do
+      expect_raises(InvalidValueError, "Invalid port") do
         PortInfoList.new.lookup_path("disk:\0/tmp")
       end
     end

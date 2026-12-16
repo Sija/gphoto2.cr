@@ -26,7 +26,7 @@ module GPhoto2
 
     # Returns the index of the given *port* path in the list.
     #
-    # Raises `GPhoto2::Error` if the port isn't found, or `ArgumentError`
+    # Raises `GPhoto2::Error` if the port isn't found, or `InvalidValueError`
     # if *port* contains a null byte (which would make libgphoto2 look up
     # the port given by the part before it).
     def lookup_path(port : String) : Int32
@@ -67,8 +67,11 @@ module GPhoto2
     end
 
     private def _lookup_path(port)
+      if port.includes?('\0')
+        raise InvalidValueError.new("Invalid port: #{port.inspect}")
+      end
       GPhoto2.check! \
-        LibGPhoto2Port.gp_port_info_list_lookup_path(self, port.check_no_null_byte)
+        LibGPhoto2Port.gp_port_info_list_lookup_path(self, port)
     end
 
     private def get_info(index)
