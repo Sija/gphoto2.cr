@@ -453,7 +453,8 @@ module GPhoto2
     #
     # Sets the mime type of the file.
     #
-    # Raises `InvalidValueError` if *type* is longer than 63 bytes.
+    # Raises `InvalidValueError` if *type* is longer than 63 bytes,
+    # or contains a null byte.
     #
     # NOTE: Used internally by the `CameraFolder#put` method.
     def mime_type=(type : String?)
@@ -762,8 +763,11 @@ module GPhoto2
         raise InvalidValueError.new \
           "Mime type too long (max #{MAX_MIME_TYPE_SIZE - 1} bytes): #{mime_type.inspect}"
       end
+      if mime_type.includes?('\0')
+        raise InvalidValueError.new("Invalid mime type: #{mime_type.inspect}")
+      end
       GPhoto2.check! \
-        LibGPhoto2.gp_file_set_mime_type(self, mime_type.check_no_null_byte)
+        LibGPhoto2.gp_file_set_mime_type(self, mime_type)
     end
 
     private def get_mtime

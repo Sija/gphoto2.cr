@@ -252,6 +252,15 @@ module GPhoto2
         end
       end
 
+      it "rejects mime types containing a null byte" do
+        with_directory_camera do |camera, dir|
+          expect_raises(InvalidValueError, "Invalid mime type") do
+            (camera / "DCIM").put("c.jpg", "data".to_slice, mime_type: "image/jpeg\0x")
+          end
+          File.exists?(File.join(dir, "DCIM", "c.jpg")).should be_false
+        end
+      end
+
       it "returns a fresh file" do
         with_directory_camera do |camera|
           file = (camera / "DCIM").put("c.jpg", "data".to_slice)

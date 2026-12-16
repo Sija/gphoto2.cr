@@ -1068,6 +1068,15 @@ module GPhoto2
         end
       end
 
+      it "rejects mime types containing a null byte" do
+        with_directory_camera do |camera|
+          file = camera.blob("/DCIM/a.jpg")
+          expect_raises(InvalidValueError, "Invalid mime type") do
+            file.mime_type = "image/jpeg\0x"
+          end
+        end
+      end
+
       it "resets the mime type to the libgphoto2 default when given nil" do
         with_directory_camera do |camera|
           file = camera.blob("/DCIM/a.jpg")

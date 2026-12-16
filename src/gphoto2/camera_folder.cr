@@ -129,7 +129,7 @@ module GPhoto2
     #
     # Raises `InvalidValueError` if *name* is not a valid file name
     # (i.e. it's empty, `.`, `..`, or contains a `/` or a null byte), or if *mime_type*
-    # is longer than 63 bytes.
+    # is longer than 63 bytes, or contains a null byte.
     def put(name : String, data : Bytes, type : CameraFile::Type = :normal, *, mime_type : String? = nil, mtime : Time? = nil) : CameraFile
       validate_name!(name)
 
