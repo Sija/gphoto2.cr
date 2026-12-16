@@ -148,7 +148,8 @@ module GPhoto2
       #
       # Raises `UnknownSettingError` if the attribute doesn't exist,
       # `ValuelessSettingError` if it has no value (see `CameraWidget::Base#has_value?`),
-      # or `ReadOnlySettingError` if it's read-only (see `CameraWidget::Base#readonly?`).
+      # `ReadOnlySettingError` if it's read-only (see `CameraWidget::Base#readonly?`),
+      # or `InvalidValueError` if the *value* is invalid for it (see `CameraWidget::Base#value=`).
       def []=(key : String | Symbol, value)
         widget = self[key]
         check_writable!(widget)
@@ -169,7 +170,9 @@ module GPhoto2
       #
       # Raises `UnknownSettingError` if the attribute doesn't exist,
       # `ValuelessSettingError` if it has no value (see `CameraWidget::Base#has_value?`),
-      # or `ReadOnlySettingError` if it's read-only (see `CameraWidget::Base#readonly?`).
+      # `ReadOnlySettingError` if it's read-only (see `CameraWidget::Base#readonly?`),
+      # or `InvalidValueError` if the value of the *widget* is invalid for it
+      # (i.e. being of a different type, see `CameraWidget::Base#value=`).
       def <<(widget : CameraWidget::Base) : self
         own_widget = self[widget.name]
         check_writable!(own_widget)
@@ -248,6 +251,9 @@ module GPhoto2
       # camera[:iso]           # => 400
       # camera[:shutterspeed2] # => "1/60"
       # ```
+      #
+      # Raises the same errors as `#[]=` for any of the attributes, as well as
+      # the `GPhoto2::Error`s raised by `#save`.
       #
       # NOTE: When any of the attributes can't be set (i.e. due to an invalid
       # value), the ones set before are reverted and the error is reraised.
