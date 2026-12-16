@@ -128,7 +128,7 @@ module GPhoto2
 
     # :ditto:
     def self.from_code(code : Int32) : Error
-      from_code(Result[code])
+      from_code(Result.new(code))
     end
 
     # Creates an error with the given *message* and libgphoto2 error *result*.
@@ -138,7 +138,7 @@ module GPhoto2
 
     # Creates an error with the given *message* and libgphoto2 error *code*.
     def initialize(message : String?, code : Int32)
-      initialize(message, Result[code])
+      initialize(message, Result.new(code))
     end
 
     # Returns the message followed by the error code, i.e. `I/O problem (-7)`.

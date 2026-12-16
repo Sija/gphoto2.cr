@@ -8,7 +8,7 @@ module GPhoto2
   # ```
   #
   # NOTE: Camera drivers might return codes of their own, not represented
-  # by any of the members (i.e. `GPhoto2::Result[-1000]`), for which all
+  # by any of the members (i.e. `GPhoto2::Result.new(-1000)`), for which all
   # of the predicates return `false`, except for `#failure?`.
   enum Result
     OK = LibGPhoto2::GP_OK
