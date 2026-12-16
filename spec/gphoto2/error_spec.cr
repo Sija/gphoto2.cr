@@ -37,6 +37,11 @@ module GPhoto2
       InvalidValueError.new("Invalid name").should be_a ArgumentError
     end
 
+    it "has a generic message by default" do
+      InvalidValueError.new.message.should eq "Invalid value"
+      InvalidValueError.new(nil).message.should eq "Invalid value"
+    end
+
     it "keeps the cause" do
       cause = ArgumentError.new("Invalid Int32: bogus")
       InvalidValueError.new("Invalid value", cause).cause.should be cause

@@ -11,10 +11,10 @@ module GPhoto2
   #
   # NOTE: Inherits from `ArgumentError`, which was raised for these before.
   class InvalidValueError < ArgumentError
-    # Creates an error with the given *message*, and the *cause*
-    # (i.e. the `ArgumentError` raised by the standard library).
+    # Creates an error with the given *message* (or a generic one, if `nil`),
+    # and the *cause* (i.e. the `ArgumentError` raised by the standard library).
     def initialize(message : String? = nil, cause : ::Exception? = nil)
-      super(message)
+      super(message || "Invalid value")
       @cause = cause
     end
   end
