@@ -122,6 +122,9 @@ module GPhoto2
       end
 
       # Returns widget value.
+      #
+      # Raises `ValuelessSettingError` for the widgets without a value
+      # (see `#has_value?`), use `#value?` to get `nil` for these instead.
       def value
         value = get_value
         value unless empty_value?(value)
@@ -137,7 +140,9 @@ module GPhoto2
       # Sets widget value.
       #
       # Raises `InvalidValueError` if the *value* is invalid for the widget,
-      # either by its type, or by its content (i.e. out of range).
+      # either by its type, or by its content (i.e. out of range),
+      # or `ValuelessSettingError` for the widgets without a value
+      # (see `#has_value?`).
       def value=(value)
         set_value(value)
         value
