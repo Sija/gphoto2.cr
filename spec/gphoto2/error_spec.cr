@@ -72,10 +72,10 @@ module GPhoto2
   end
 
   describe ReadOnlySettingError do
-    it "is a `GPhoto2::Error` with the `GP_ERROR_NOT_SUPPORTED` code, carrying the setting name" do
+    it "is a `GPhoto2::Exception` (rather than a `GPhoto2::Error`), carrying the setting name" do
       error = ReadOnlySettingError.new("serialnumber")
-      error.should be_a Error
-      error.result.should eq Result::NOT_SUPPORTED
+      error.should be_a GPhoto2::Exception
+      error.should_not be_a Error
       error.name.should eq "serialnumber"
       error.message.should eq "Setting is read-only: serialnumber"
     end

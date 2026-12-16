@@ -20,9 +20,9 @@ module GPhoto2
   end
 
   # Included by the errors concerning a single setting of the camera
-  # configuration (see `Camera::Configuration`), which inherit from the
-  # different exceptions, raised for these before, so that they can be
-  # rescued together.
+  # configuration (see `Camera::Configuration`), which inherit from
+  # different exceptions (i.e. `KeyError`, raised for the unknown ones
+  # before), so that they can be rescued together.
   #
   # ```
   # begin
@@ -46,6 +46,17 @@ module GPhoto2
     # Creates an error for the setting of the given *name*.
     def initialize(@name : String)
       super("Unknown setting: #{name}")
+    end
+  end
+
+  # Raised for an attempt to update a read-only setting
+  # (see `CameraWidget::Base#readonly?`).
+  class ReadOnlySettingError < Exception
+    include SettingError
+
+    # Creates an error for the setting of the given *name*.
+    def initialize(@name : String)
+      super("Setting is read-only: #{name}")
     end
   end
 
@@ -125,21 +136,6 @@ module GPhoto2
         io << message << ' '
       end
       io << '(' << code << ')'
-    end
-  end
-
-  # Raised for an attempt to update a read-only setting
-  # (see `CameraWidget::Base#readonly?`).
-  #
-  # NOTE: Carries the `GP_ERROR_NOT_SUPPORTED` code, which was used for
-  # these before, while it's reported for the operations not supported
-  # by the camera as well.
-  class ReadOnlySettingError < Error
-    include SettingError
-
-    # Creates an error for the setting of the given *name*.
-    def initialize(@name : String)
-      super("Setting is read-only: #{name}", Result::NOT_SUPPORTED)
     end
   end
 end
