@@ -90,6 +90,26 @@ module GPhoto2
     end
   end
 
+  describe SettingError do
+    it "is included by the setting errors" do
+      UnknownSettingError.new("iso").should be_a SettingError
+      ReadOnlySettingError.new("serialnumber").should be_a SettingError
+      ValuelessSettingError.new("autofocus").should be_a SettingError
+    end
+
+    it "rescues any of the setting errors" do
+      {
+        UnknownSettingError.new("iso")           => "iso",
+        ReadOnlySettingError.new("serialnumber") => "serialnumber",
+        ValuelessSettingError.new("autofocus")   => "autofocus",
+      }.each do |error, name|
+        raise error
+      rescue ex : SettingError
+        ex.name.should eq name
+      end
+    end
+  end
+
   describe RootFolderError do
     it "is a `GPhoto2::Exception`" do
       RootFolderError.new.should be_a GPhoto2::Exception

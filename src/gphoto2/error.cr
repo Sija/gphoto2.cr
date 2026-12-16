@@ -19,13 +19,29 @@ module GPhoto2
     end
   end
 
+  # Included by the errors concerning a single setting of the camera
+  # configuration (see `Camera::Configuration`), which inherit from the
+  # different exceptions, raised for these before, so that they can be
+  # rescued together.
+  #
+  # ```
+  # begin
+  #   camera[:iso] = 800
+  # rescue ex : GPhoto2::SettingError
+  #   puts "Can't set #{ex.name}: #{ex.message}"
+  # end
+  # ```
+  module SettingError
+    # Returns the name of the setting.
+    getter name : String
+  end
+
   # Raised for the settings not found in the camera configuration
   # (see `Camera::Configuration#[]`).
   #
   # NOTE: Inherits from `KeyError`, which was raised for these before.
   class UnknownSettingError < KeyError
-    # Returns the name of the setting not found.
-    getter name : String
+    include SettingError
 
     # Creates an error for the setting of the given *name*.
     def initialize(@name : String)
@@ -50,8 +66,7 @@ module GPhoto2
   #
   # NOTE: Inherits from `NotImplementedError`, which was raised for these before.
   class ValuelessSettingError < NotImplementedError
-    # Returns the name of the setting having no value.
-    getter name : String
+    include SettingError
 
     # Creates an error for the setting of the given *name*.
     def initialize(@name : String)
@@ -119,8 +134,7 @@ module GPhoto2
   # these before, while it's reported for the operations not supported
   # by the camera as well.
   class ReadOnlySettingError < Error
-    # Returns the name of the read-only setting.
-    getter name : String
+    include SettingError
 
     # Creates an error for the setting of the given *name*.
     def initialize(@name : String)
