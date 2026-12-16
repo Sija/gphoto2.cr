@@ -452,7 +452,7 @@ module GPhoto2
         widget.value = value
         flag_changed(widget) if flag
         true
-      rescue GPhoto2::Exception
+      rescue InvalidValueError | GPhoto2::Error
         false
       end
 
