@@ -81,12 +81,18 @@ module GPhoto2
       end
 
       # Writes the compressed contents of the folder to *io*.
+      #
+      # NOTE: On failure, the archive written so far is left incomplete
+      # (lacking the central directory), so that it can't be mistaken
+      # for a complete one, i.e. by the clients it's streamed to.
       def to_zip_file(io : IO, root : String? = nil) : Nil
         root ||= name
 
-        Compress::Zip::Writer.open(io) do |zip|
-          zip_visitor zip, self, root
-        end
+        # Closed on success only (unlike with `Compress::Zip::Writer.open`),
+        # since closing writes the central directory
+        zip = Compress::Zip::Writer.new(io)
+        zip_visitor zip, self, root
+        zip.close
       end
 
       # Returns a temporary file with the compressed contents of the folder.
