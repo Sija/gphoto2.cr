@@ -34,7 +34,7 @@ module GPhoto2
       # NOTE: When the widget reports no (or negative, or NaN) increment,
       # the range is considered continuous and only its bounds are returned.
       #
-      # Raises `GPhoto2::Exception` if the range has more than `MAX_CHOICES`
+      # Raises `TooManyChoicesError` if the range has more than `MAX_CHOICES`
       # choices (i.e. generic 32-bit ranges), use `#range` and `#step` instead.
       def choices : Array(Float32)
         min, max, inc = get_range
@@ -58,7 +58,7 @@ module GPhoto2
         count -= 1 if overshoot > inc * ROUNDOFF_EPSILON
 
         if count >= MAX_CHOICES
-          raise GPhoto2::Exception.new \
+          raise TooManyChoicesError.new \
             "Too many choices, use #range and #step instead"
         end
 

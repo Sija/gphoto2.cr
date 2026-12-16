@@ -66,6 +66,11 @@ module GPhoto2
     end
   end
 
+  # Raised for the ranges having too many choices to be listed
+  # (see `CameraWidget::Range#choices`).
+  class TooManyChoicesError < Exception
+  end
+
   # Raised for the operations on the objects which have been closed already
   # (i.e. `CameraWidget::Base#close`), or have never been initialized.
   class ClosedError < Exception
