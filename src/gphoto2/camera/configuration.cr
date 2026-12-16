@@ -475,7 +475,7 @@ module GPhoto2
         # Unknown names are reported as such by the drivers (i.e. PTP),
         # as well as by libgphoto2 itself, for the drivers reading the
         # whole configuration instead.
-        read_widget("the setting: #{name}", Result::NOT_SUPPORTED, Result::BAD_PARAMETERS) do |widget|
+        read_widget("the setting: #{name}", :not_supported, :bad_parameters) do |widget|
           LibGPhoto2.gp_camera_get_single_config(self, name, widget, context)
         end
       end
@@ -527,7 +527,7 @@ module GPhoto2
           return unless context.check?(rc, &.in?(tolerated))
 
           if widget.null?
-            raise Error.new("Camera did not report #{subject}", Result::ERROR)
+            raise Error.new("Camera did not report #{subject}", :error)
           end
           CameraWidget.factory(widget)
         rescue ex

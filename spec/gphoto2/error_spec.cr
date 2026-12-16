@@ -10,7 +10,7 @@ module GPhoto2
       end
 
       it "accepts the code as `Result`" do
-        error = Error.from_code(Result::IO)
+        error = Error.from_code(:io)
         error.code.should eq LibGPhoto2::GP_ERROR_IO
         error.message.should eq "I/O problem"
       end
@@ -18,7 +18,7 @@ module GPhoto2
 
     describe ".new" do
       it "accepts the code as `Result`" do
-        error = Error.new("Boom", Result::CAMERA_BUSY)
+        error = Error.new("Boom", :camera_busy)
         error.code.should eq LibGPhoto2::GP_ERROR_CAMERA_BUSY
         error.message.should eq "Boom"
       end

@@ -291,7 +291,7 @@ module GPhoto2
 
       # NOTE: `malloc(0)` might legitimately return a null pointer
       if data.null? && !bytes.empty?
-        raise Error.from_code(Result::NO_MEMORY)
+        raise Error.from_code(:no_memory)
       end
       data.copy_from(bytes.to_unsafe, bytes.size)
 
@@ -622,7 +622,7 @@ module GPhoto2
       # than requested, which would otherwise end up past the end of *buffer*
       if size > buffer.size
         raise Error.new("Camera reported reading more data than requested",
-          Result::CORRUPTED_DATA)
+          :corrupted_data)
       end
       size
     end
@@ -652,7 +652,7 @@ module GPhoto2
               return to_slice
             end
             break if size.zero?
-            raise Error.from_code(Result::FIXED_LIMIT_EXCEEDED)
+            raise Error.from_code(:fixed_limit_exceeded)
           end
           # Grow to the expected size right away, if known (and not reached
           # yet), otherwise geometrically, to keep the number of copies low

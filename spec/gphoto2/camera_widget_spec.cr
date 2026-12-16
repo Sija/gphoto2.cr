@@ -5,7 +5,7 @@ module GPhoto2
   # Fails to read its value, as libgphoto2 might.
   private class FailingTextWidget < CameraWidget::Text
     protected def get_value
-      raise Error.from_code(Result::IO)
+      raise Error.from_code(:io)
     end
   end
 
