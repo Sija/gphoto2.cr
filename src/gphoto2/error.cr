@@ -55,6 +55,11 @@ module GPhoto2
     end
   end
 
+  # Raised for the operations on the objects which have been closed already
+  # (i.e. `CameraWidget::Base#close`), or have never been initialized.
+  class ClosedError < Exception
+  end
+
   # Raised for the operations not allowed on the root folder
   # (see `CameraFolder#delete`).
   class RootFolderError < Exception

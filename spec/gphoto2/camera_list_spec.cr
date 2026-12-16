@@ -77,7 +77,7 @@ module GPhoto2
         list = CameraList.new
         list.wrapped.used.should eq 0
         list.close
-        expect_raises(GPhoto2::Exception, "GPhoto2::CameraList is closed or not initialized") do
+        expect_raises(ClosedError, "GPhoto2::CameraList is closed or not initialized") do
           list.wrapped
         end
       end

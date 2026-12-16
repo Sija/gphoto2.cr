@@ -514,7 +514,7 @@ module GPhoto2
       if preview?
         # Previews carry data of their own, which can't be downloaded
         # again once freed, while the newly allocated file would be empty
-        raise GPhoto2::Exception.new("Preview file has been closed") unless ptr?
+        raise ClosedError.new("Preview file has been closed") unless ptr?
       else
         get
       end

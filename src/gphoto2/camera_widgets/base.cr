@@ -65,7 +65,7 @@ module GPhoto2
       # owned by their root widget) any of its ancestors, has been closed.
       def to_unsafe : LibGPhoto2::CameraWidget*
         @parent.try &.to_unsafe
-        @ptr || raise GPhoto2::Exception.new("Widget has been closed")
+        @ptr || raise ClosedError.new("Widget has been closed")
       end
 
       # Returns `true` if the widget has readonly flag set.
@@ -182,11 +182,19 @@ module GPhoto2
             # Checked upfront, since the name might be cached already, while
             # widgets without value (i.e. `Window`) don't read it at all
             to_unsafe
-            "name=#{name.inspect} value=#{value?.inspect}"
-          rescue GPhoto2::Exception
+            "name=#{name.inspect} #{inspect_value}"
+          rescue ClosedError
             "(closed)"
           end
         io << "#<" << self.class.name << ' ' << details << '>'
+      end
+
+      # Reading the value might fail on its own (i.e. with a libgphoto2 error),
+      # which must neither be mistaken for the widget being closed, nor raised.
+      private def inspect_value : String
+        "value=#{value?.inspect}"
+      rescue ex : GPhoto2::Error
+        "error=#{ex.message.inspect}"
       end
 
       # :ditto:

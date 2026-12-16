@@ -417,7 +417,7 @@ module GPhoto2
         with_fake_camera do |camera|
           file = camera.preview
           file.close
-          expect_raises(GPhoto2::Exception, "Preview file has been closed") do
+          expect_raises(ClosedError, "Preview file has been closed") do
             file.read(0, 1)
           end
         end
@@ -1165,10 +1165,10 @@ module GPhoto2
         with_fake_camera do |camera|
           file = camera.preview
           file.close
-          expect_raises(GPhoto2::Exception, "Preview file has been closed") do
+          expect_raises(ClosedError, "Preview file has been closed") do
             file.to_slice
           end
-          expect_raises(GPhoto2::Exception, "Preview file has been closed") do
+          expect_raises(ClosedError, "Preview file has been closed") do
             file.write_to(IO::Memory.new)
           end
         end

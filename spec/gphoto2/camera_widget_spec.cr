@@ -2,6 +2,13 @@ require "big"
 require "../spec_helper"
 
 module GPhoto2
+  # Fails to read its value, as libgphoto2 might.
+  private class FailingTextWidget < CameraWidget::Text
+    protected def get_value
+      raise Error.from_code(Result::IO)
+    end
+  end
+
   describe CameraWidget do
     describe "#has_value?" do
       it "returns false for the widgets without a value" do
@@ -147,6 +154,15 @@ module GPhoto2
           child = window.children.first
           child.inspect.should eq %(#<GPhoto2::CameraWidget::Toggle name="flash" value=0>)
           child.pretty_inspect.should eq child.inspect
+        end
+
+        it "shows the error of reading the value, rather than raising it" do
+          widget = FailingTextWidget.new(build_widget_ptr(:text, "owner"))
+          begin
+            widget.inspect.should eq %(#<GPhoto2::FailingTextWidget name="owner" error="I/O problem">)
+          ensure
+            widget.close
+          end
         end
 
         it "doesn't raise for closed widgets" do
@@ -358,7 +374,7 @@ module GPhoto2
         it "makes the widget unusable" do
           widget = build_widget(:text)
           widget.close
-          expect_raises(GPhoto2::Exception, "Widget has been closed") do
+          expect_raises(ClosedError, "Widget has been closed") do
             widget.value
           end
         end
@@ -369,10 +385,10 @@ module GPhoto2
 
           child = window.children.first
           window.close
-          expect_raises(GPhoto2::Exception, "Widget has been closed") do
+          expect_raises(ClosedError, "Widget has been closed") do
             child.value = "foo"
           end
-          expect_raises(GPhoto2::Exception, "Widget has been closed") do
+          expect_raises(ClosedError, "Widget has been closed") do
             child.wrapped
           end
         end
