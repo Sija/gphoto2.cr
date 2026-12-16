@@ -332,6 +332,11 @@
       
     </li>
   
+  <li class=" " data-id="gphoto2/GPhoto2/ClosedError" data-name="gphoto2::closederror">
+      <a href="../GPhoto2/ClosedError.html">ClosedError</a>
+      
+    </li>
+  
   <li class="parent " data-id="gphoto2/GPhoto2/Context" data-name="gphoto2::context">
       <a href="../GPhoto2/Context.html">Context</a>
       
@@ -367,6 +372,11 @@
       
     </li>
   
+  <li class=" " data-id="gphoto2/GPhoto2/InvalidValueError" data-name="gphoto2::invalidvalueerror">
+      <a href="../GPhoto2/InvalidValueError.html">InvalidValueError</a>
+      
+    </li>
+  
   <li class=" " data-id="gphoto2/GPhoto2/LogLevel" data-name="gphoto2::loglevel">
       <a href="../GPhoto2/LogLevel.html">LogLevel</a>
       
@@ -379,11 +389,6 @@
   
   <li class=" " data-id="gphoto2/GPhoto2/NoDevicesError" data-name="gphoto2::nodeviceserror">
       <a href="../GPhoto2/NoDevicesError.html">NoDevicesError</a>
-      
-    </li>
-  
-  <li class=" " data-id="gphoto2/GPhoto2/NotImplementedError" data-name="gphoto2::notimplementederror">
-      <a href="../GPhoto2/NotImplementedError.html">NotImplementedError</a>
       
     </li>
   
@@ -412,8 +417,48 @@
       
     </li>
   
+  <li class=" " data-id="gphoto2/GPhoto2/PreviewFileError" data-name="gphoto2::previewfileerror">
+      <a href="../GPhoto2/PreviewFileError.html">PreviewFileError</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/ReadOnlySettingError" data-name="gphoto2::readonlysettingerror">
+      <a href="../GPhoto2/ReadOnlySettingError.html">ReadOnlySettingError</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/Result" data-name="gphoto2::result">
+      <a href="../GPhoto2/Result.html">Result</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/RootFolderError" data-name="gphoto2::rootfoldererror">
+      <a href="../GPhoto2/RootFolderError.html">RootFolderError</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/SettingError" data-name="gphoto2::settingerror">
+      <a href="../GPhoto2/SettingError.html">SettingError</a>
+      
+    </li>
+  
   <li class=" " data-id="gphoto2/GPhoto2/Struct" data-name="gphoto2::struct(t)">
       <a href="../GPhoto2/Struct.html">Struct</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/TooManyChoicesError" data-name="gphoto2::toomanychoiceserror">
+      <a href="../GPhoto2/TooManyChoicesError.html">TooManyChoicesError</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/UnknownSettingError" data-name="gphoto2::unknownsettingerror">
+      <a href="../GPhoto2/UnknownSettingError.html">UnknownSettingError</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/ValuelessSettingError" data-name="gphoto2::valuelesssettingerror">
+      <a href="../GPhoto2/ValuelessSettingError.html">ValuelessSettingError</a>
       
     </li>
   
@@ -500,14 +545,14 @@ folder.folders.map(<span class="o">&amp;</span>.name) <span class="c"># =&gt; [&
   </h2>
   
     
-      <a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_folder.cr#L10" target="_blank">
+      <a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_folder.cr#L10" target="_blank">
         gphoto2/camera_folder.cr
       </a>
     
     <br/>
   
     
-      <a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_folder/compression.cr#L4" target="_blank">
+      <a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_folder/compression.cr#L4" target="_blank">
         gphoto2/camera_folder/compression.cr
       </a>
     
@@ -771,12 +816,14 @@ folder.folders.map(<span class="o">&amp;</span>.name) <span class="c"># =&gt; [&
         <div class="doc">
           
           <p>Relative <em>path</em> is resolved from the root folder.</p>
+<p>Raises <code><a href="../GPhoto2/InvalidValueError.html">InvalidValueError</a></code> if <em>path</em> contains a null byte,
+which can't be passed to libgphoto2.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_folder.cr#L21" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_folder.cr#L24" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -813,7 +860,7 @@ folder.folders.map(<span class="o">&amp;</span>.name) <span class="c"># =&gt; [&
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_folder.cr#L79" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_folder.cr#L85" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -858,12 +905,13 @@ while absolute <em>name</em> is resolved from the root folder.</p>
 folder.cd(<span class="s">&quot;..&quot;</span>).path       <span class="c"># =&gt; Path[&quot;/&quot;]</span>
 folder.cd(<span class="s">&quot;sub/../x&quot;</span>).path <span class="c"># =&gt; Path[&quot;/DCIM/x&quot;]</span>
 folder.cd(<span class="s">&quot;/x&quot;</span>).path       <span class="c"># =&gt; Path[&quot;/x&quot;]</span></code></pre>
+<p>Raises <code><a href="../GPhoto2/InvalidValueError.html">InvalidValueError</a></code> if <em>name</em> contains a null byte.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_folder.cr#L74" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_folder.cr#L80" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -884,7 +932,7 @@ folder.cd(<span class="s">&quot;/x&quot;</span>).path       <span class="c"># =&
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_folder.cr#L150" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_folder.cr#L157" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -900,12 +948,13 @@ folder.cd(<span class="s">&quot;/x&quot;</span>).path       <span class="c"># =&
         <div class="doc">
           
           <p>Deletes this folder (along with all files and subfolders) from the camera.</p>
+<p>Raises <code><a href="../GPhoto2/RootFolderError.html">RootFolderError</a></code> for the root folder (see <code><a href="../GPhoto2/CameraFolder.html#root%3F-instance-method">#root?</a></code>).</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_folder.cr#L157" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_folder.cr#L166" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -926,7 +975,7 @@ folder.cd(<span class="s">&quot;/x&quot;</span>).path       <span class="c"># =&
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_folder.cr#L59" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_folder.cr#L63" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -947,7 +996,7 @@ folder.cd(<span class="s">&quot;/x&quot;</span>).path       <span class="c"># =&
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_folder.cr#L54" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_folder.cr#L58" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -991,7 +1040,7 @@ folder.cd(<span class="s">&quot;/x&quot;</span>).path       <span class="c"># =&
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_folder.cr#L33" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_folder.cr#L37" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1007,14 +1056,14 @@ folder.cd(<span class="s">&quot;/x&quot;</span>).path       <span class="c"># =&
         <div class="doc">
           
           <p>Creates a new folder and returns it</p>
-<p>Raises <code>ArgumentError</code> if <em>name</em> is not a valid folder name
-(i.e. it's empty, <code>.</code>, <code>..</code> or contains a <code><a href="../GPhoto2/CameraFolder.html#/%28name%3APath%7CString%29%3ACameraFolder-instance-method">#/</a></code>).</p>
+<p>Raises <code><a href="../GPhoto2/InvalidValueError.html">InvalidValueError</a></code> if <em>name</em> is not a valid folder name
+(i.e. it's empty, <code>.</code>, <code>..</code>, or contains a <code><a href="../GPhoto2/CameraFolder.html#/%28name%3APath%7CString%29%3ACameraFolder-instance-method">#/</a></code> or a null byte).</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_folder.cr#L87" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_folder.cr#L93" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1035,7 +1084,7 @@ folder.cd(<span class="s">&quot;/x&quot;</span>).path       <span class="c"># =&
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_folder.cr#L49" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_folder.cr#L53" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1052,14 +1101,15 @@ folder.cd(<span class="s">&quot;/x&quot;</span>).path       <span class="c"># =&
           
           <p>Returns file by <em>name</em>, relative to current <code><a href="../GPhoto2/CameraFolder.html#path%3APath-instance-method">#path</a></code>.</p>
 <p>See <code><a href="../GPhoto2/CameraFolder.html#cd%28name%3APath%7CString%29%3ACameraFolder-instance-method">#cd</a></code> for the supported <em>name</em> formats.</p>
-<p>Raises <code>ArgumentError</code> if <em>name</em> points to a folder, rather than
-a file (i.e. it's empty, ends with <code><a href="../GPhoto2/CameraFolder.html#/%28name%3APath%7CString%29%3ACameraFolder-instance-method">#/</a></code>, <code>.</code> or <code>..</code>).</p>
+<p>Raises <code><a href="../GPhoto2/InvalidValueError.html">InvalidValueError</a></code> if <em>name</em> points to a folder, rather than
+a file (i.e. it's empty, ends with <code><a href="../GPhoto2/CameraFolder.html#/%28name%3APath%7CString%29%3ACameraFolder-instance-method">#/</a></code>, <code>.</code> or <code>..</code>), or contains
+a null byte.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_folder.cr#L99" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_folder.cr#L106" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1076,15 +1126,16 @@ a file (i.e. it's empty, ends with <code><a href="../GPhoto2/CameraFolder.html#/
           
           <p>Returns file by <em>name</em>, relative to current <code><a href="../GPhoto2/CameraFolder.html#path%3APath-instance-method">#path</a></code>.</p>
 <p>See <code><a href="../GPhoto2/CameraFolder.html#cd%28name%3APath%7CString%29%3ACameraFolder-instance-method">#cd</a></code> for the supported <em>name</em> formats.</p>
-<p>Raises <code>ArgumentError</code> if <em>name</em> points to a folder, rather than
-a file (i.e. it's empty, ends with <code><a href="../GPhoto2/CameraFolder.html#/%28name%3APath%7CString%29%3ACameraFolder-instance-method">#/</a></code>, <code>.</code> or <code>..</code>).</p>
+<p>Raises <code><a href="../GPhoto2/InvalidValueError.html">InvalidValueError</a></code> if <em>name</em> points to a folder, rather than
+a file (i.e. it's empty, ends with <code><a href="../GPhoto2/CameraFolder.html#/%28name%3APath%7CString%29%3ACameraFolder-instance-method">#/</a></code>, <code>.</code> or <code>..</code>), or contains
+a null byte.</p>
 <p>Yields the file and closes it upon return, returning the value of the block.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_folder.cr#L109" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_folder.cr#L116" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1105,7 +1156,7 @@ a file (i.e. it's empty, ends with <code><a href="../GPhoto2/CameraFolder.html#/
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_folder.cr#L145" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_folder.cr#L152" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1126,7 +1177,7 @@ a file (i.e. it's empty, ends with <code><a href="../GPhoto2/CameraFolder.html#/
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_folder.cr#L140" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_folder.cr#L147" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1147,7 +1198,7 @@ a file (i.e. it's empty, ends with <code><a href="../GPhoto2/CameraFolder.html#/
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_folder.cr#L14" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_folder.cr#L14" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1168,7 +1219,7 @@ a file (i.e. it's empty, ends with <code><a href="../GPhoto2/CameraFolder.html#/
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_folder.cr#L38" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_folder.cr#L42" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1184,15 +1235,15 @@ a file (i.e. it's empty, ends with <code><a href="../GPhoto2/CameraFolder.html#/
         <div class="doc">
           
           <p>Uploads a new file and returns it</p>
-<p>Raises <code>ArgumentError</code> if <em>name</em> is not a valid file name
-(i.e. it's empty, <code>.</code>, <code>..</code> or contains a <code><a href="../GPhoto2/CameraFolder.html#/%28name%3APath%7CString%29%3ACameraFolder-instance-method">#/</a></code>), or if <em>mime_type</em>
-is longer than 63 bytes.</p>
+<p>Raises <code><a href="../GPhoto2/InvalidValueError.html">InvalidValueError</a></code> if <em>name</em> is not a valid file name
+(i.e. it's empty, <code>.</code>, <code>..</code>, or contains a <code><a href="../GPhoto2/CameraFolder.html#/%28name%3APath%7CString%29%3ACameraFolder-instance-method">#/</a></code> or a null byte), or if <em>mime_type</em>
+is longer than 63 bytes, or contains a null byte.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_folder.cr#L124" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_folder.cr#L131" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1213,7 +1264,7 @@ is longer than 63 bytes.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_folder.cr#L43" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_folder.cr#L47" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1234,7 +1285,7 @@ is longer than 63 bytes.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_folder.cr#L28" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_folder.cr#L32" target="_blank">View source</a>]
         
       </div>
     </div>

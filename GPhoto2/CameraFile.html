@@ -332,6 +332,11 @@
       
     </li>
   
+  <li class=" " data-id="gphoto2/GPhoto2/ClosedError" data-name="gphoto2::closederror">
+      <a href="../GPhoto2/ClosedError.html">ClosedError</a>
+      
+    </li>
+  
   <li class="parent " data-id="gphoto2/GPhoto2/Context" data-name="gphoto2::context">
       <a href="../GPhoto2/Context.html">Context</a>
       
@@ -367,6 +372,11 @@
       
     </li>
   
+  <li class=" " data-id="gphoto2/GPhoto2/InvalidValueError" data-name="gphoto2::invalidvalueerror">
+      <a href="../GPhoto2/InvalidValueError.html">InvalidValueError</a>
+      
+    </li>
+  
   <li class=" " data-id="gphoto2/GPhoto2/LogLevel" data-name="gphoto2::loglevel">
       <a href="../GPhoto2/LogLevel.html">LogLevel</a>
       
@@ -379,11 +389,6 @@
   
   <li class=" " data-id="gphoto2/GPhoto2/NoDevicesError" data-name="gphoto2::nodeviceserror">
       <a href="../GPhoto2/NoDevicesError.html">NoDevicesError</a>
-      
-    </li>
-  
-  <li class=" " data-id="gphoto2/GPhoto2/NotImplementedError" data-name="gphoto2::notimplementederror">
-      <a href="../GPhoto2/NotImplementedError.html">NotImplementedError</a>
       
     </li>
   
@@ -412,8 +417,48 @@
       
     </li>
   
+  <li class=" " data-id="gphoto2/GPhoto2/PreviewFileError" data-name="gphoto2::previewfileerror">
+      <a href="../GPhoto2/PreviewFileError.html">PreviewFileError</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/ReadOnlySettingError" data-name="gphoto2::readonlysettingerror">
+      <a href="../GPhoto2/ReadOnlySettingError.html">ReadOnlySettingError</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/Result" data-name="gphoto2::result">
+      <a href="../GPhoto2/Result.html">Result</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/RootFolderError" data-name="gphoto2::rootfoldererror">
+      <a href="../GPhoto2/RootFolderError.html">RootFolderError</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/SettingError" data-name="gphoto2::settingerror">
+      <a href="../GPhoto2/SettingError.html">SettingError</a>
+      
+    </li>
+  
   <li class=" " data-id="gphoto2/GPhoto2/Struct" data-name="gphoto2::struct(t)">
       <a href="../GPhoto2/Struct.html">Struct</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/TooManyChoicesError" data-name="gphoto2::toomanychoiceserror">
+      <a href="../GPhoto2/TooManyChoicesError.html">TooManyChoicesError</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/UnknownSettingError" data-name="gphoto2::unknownsettingerror">
+      <a href="../GPhoto2/UnknownSettingError.html">UnknownSettingError</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/ValuelessSettingError" data-name="gphoto2::valuelesssettingerror">
+      <a href="../GPhoto2/ValuelessSettingError.html">ValuelessSettingError</a>
       
     </li>
   
@@ -501,7 +546,7 @@ file.save(<span class="s">&quot;photo.jpg&quot;</span>)</code></pre>
   </h2>
   
     
-      <a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L11" target="_blank">
+      <a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L11" target="_blank">
         gphoto2/camera_file.cr
       </a>
     
@@ -877,15 +922,16 @@ for the data of unknown type.</p>
         <div class="doc">
           
           <p>Relative <em>path</em> is resolved from the root folder.</p>
-<p>Raises <code>ArgumentError</code> if <em>path</em> points to a folder, rather than
-a file (i.e. it's empty, ends with <code>/</code>, <code>.</code> or <code>..</code>).</p>
+<p>Raises <code><a href="../GPhoto2/InvalidValueError.html">InvalidValueError</a></code> if <em>path</em> points to a folder, rather than
+a file (i.e. it's empty, ends with <code>/</code>, <code>.</code> or <code>..</code>), or contains
+a null byte, which can't be passed to libgphoto2.</p>
 <p><span class="flag purple">NOTE</span>  Memory is allocated lazily, on first access to <code><a href="../GPhoto2/CameraFile.html#ptr%3APointer%28LibGPhoto2%3A%3ACameraFile%29-instance-method">#ptr</a></code>.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L126" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L127" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -907,7 +953,7 @@ a file (i.e. it's empty, ends with <code>/</code>, <code>.</code> or <code>..</c
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L136" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L137" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -946,7 +992,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L145" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L146" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -967,7 +1013,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L201" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L202" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -988,7 +1034,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L311" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L312" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1004,13 +1050,13 @@ data of their own instead, so each of them is equal only to itself.</p>
         <div class="doc">
           
           <p>Deletes file from the camera.</p>
-<p>Raises <code><a href="../GPhoto2/Error.html">GPhoto2::Error</a></code> for preview files, which aren't stored on the camera.</p>
+<p>Raises <code><a href="../GPhoto2/PreviewFileError.html">PreviewFileError</a></code> for preview files, which aren't stored on the camera.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L272" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L273" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1031,7 +1077,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L196" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L197" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1052,7 +1098,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L185" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L186" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1075,7 +1121,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L153" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L154" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1091,13 +1137,13 @@ data of their own instead, so each of them is equal only to itself.</p>
         <div class="doc">
           
           <p>Returns an object containing information about the file.</p>
-<p>Raises <code><a href="../GPhoto2/Error.html">GPhoto2::Error</a></code> for preview files, which aren't stored on the camera.</p>
+<p>Raises <code><a href="../GPhoto2/PreviewFileError.html">PreviewFileError</a></code> for preview files, which aren't stored on the camera.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L483" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L485" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1119,7 +1165,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L168" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L169" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1140,7 +1186,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L180" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L181" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1161,7 +1207,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L58" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L58" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1183,7 +1229,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L175" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L176" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1204,7 +1250,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L65" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L65" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1225,7 +1271,7 @@ data of their own instead, so each of them is equal only to itself.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L190" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L191" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1259,7 +1305,7 @@ well, without reading it from the camera once again.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L413" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L414" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1283,7 +1329,7 @@ camera (see <code>Camera#capture</code>) aren't stored on the camera, so their
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L389" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L390" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1311,7 +1357,7 @@ to <em>path</em> once done, or removed if that fails.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L216" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1332,7 +1378,7 @@ to <em>path</em> once done, or removed if that fails.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L316" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L317" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1353,7 +1399,7 @@ to <em>path</em> once done, or removed if that fails.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L162" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L163" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1379,7 +1425,7 @@ which <code>Bytes</code> can't hold; use <code><a href="../GPhoto2/CameraFile.ht
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L328" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L329" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -1432,7 +1478,7 @@ multiple threads at once (i.e. guard it with a <code>Mutex</code>).</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/camera_file.cr#L373" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera_file.cr#L374" target="_blank">View source</a>]
         
       </div>
     </div>

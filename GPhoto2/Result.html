@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Crystal Docs 1.21.0">
+<meta name="crystal_docs.project_version" content="master">
+<meta name="crystal_docs.project_name" content="gphoto2">
+
+
+
+<link href="../css/style.css" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="../js/doc.js"></script>
+
+  <meta name="repository-name" content="gphoto2">
+  <title>GPhoto2::Result - gphoto2 master</title>
+  <script type="text/javascript">
+    CrystalDocs.base_path = "../";
+  </script>
+</head>
+<body>
+
+<svg class="hidden">
+  <symbol id="octicon-link" viewBox="0 0 16 16">
+    <path fill="currentColor" fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
+  </symbol>
+</svg>
+<input type="checkbox" id="sidebar-btn">
+<label for="sidebar-btn" id="sidebar-btn-label">
+  <svg class="open" xmlns="http://www.w3.org/2000/svg" height="2em" width="2em" viewBox="0 0 512 512"><title>Open Sidebar</title><path fill="currentColor" d="M80 96v64h352V96H80zm0 112v64h352v-64H80zm0 112v64h352v-64H80z"></path></svg>
+  <svg class="close" xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" viewBox="0 0 512 512"><title>Close Sidebar</title><path fill="currentColor" d="m118.6 73.4-45.2 45.2L210.7 256 73.4 393.4l45.2 45.2L256 301.3l137.4 137.3 45.2-45.2L301.3 256l137.3-137.4-45.2-45.2L256 210.7Z"></path></svg>
+</label>
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="search-box">
+      <input type="search" class="search-input" placeholder="Search..." spellcheck="false" aria-label="Search">
+    </div>
+
+    <div class="project-summary">
+      <h1 class="project-name">
+        <a href="../index.html">
+          gphoto2
+        </a>
+      </h1>
+
+      <span class="project-version">
+        master
+      </span>
+    </div>
+  </div>
+
+  <div class="search-results hidden">
+    <ul class="search-list"></ul>
+  </div>
+
+  <div class="types-list">
+    <ul>
+  
+  <li class="parent open current" data-id="gphoto2/GPhoto2" data-name="gphoto2">
+      <a href="../GPhoto2.html">GPhoto2</a>
+      
+        <ul>
+  
+  <li class="parent " data-id="gphoto2/GPhoto2/Camera" data-name="gphoto2::camera">
+      <a href="../GPhoto2/Camera.html">Camera</a>
+      
+        <ul>
+  
+  <li class="parent " data-id="gphoto2/GPhoto2/Camera/Capture" data-name="gphoto2::camera::capture">
+      <a href="../GPhoto2/Camera/Capture.html">Capture</a>
+      
+        <ul>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/Camera/Capture/Type" data-name="gphoto2::camera::capture::type">
+      <a href="../GPhoto2/Camera/Capture/Type.html">Type</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/Camera/Configuration" data-name="gphoto2::camera::configuration">
+      <a href="../GPhoto2/Camera/Configuration.html">Configuration</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/Camera/Event" data-name="gphoto2::camera::event">
+      <a href="../GPhoto2/Camera/Event.html">Event</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/Camera/Filesystem" data-name="gphoto2::camera::filesystem">
+      <a href="../GPhoto2/Camera/Filesystem.html">Filesystem</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/Camera/ID" data-name="gphoto2::camera::id">
+      <a href="../GPhoto2/Camera/ID.html">ID</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/Camera/Info" data-name="gphoto2::camera::info">
+      <a href="../GPhoto2/Camera/Info.html">Info</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/Camera/Operation" data-name="gphoto2::camera::operation">
+      <a href="../GPhoto2/Camera/Operation.html">Operation</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraAbilities" data-name="gphoto2::cameraabilities">
+      <a href="../GPhoto2/CameraAbilities.html">CameraAbilities</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraAbilitiesList" data-name="gphoto2::cameraabilitieslist">
+      <a href="../GPhoto2/CameraAbilitiesList.html">CameraAbilitiesList</a>
+      
+    </li>
+  
+  <li class="parent " data-id="gphoto2/GPhoto2/CameraEvent" data-name="gphoto2::cameraevent(t)">
+      <a href="../GPhoto2/CameraEvent.html">CameraEvent</a>
+      
+        <ul>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraEvent/Type" data-name="gphoto2::cameraevent::type">
+      <a href="../GPhoto2/CameraEvent/Type.html">Type</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="gphoto2/GPhoto2/CameraFile" data-name="gphoto2::camerafile">
+      <a href="../GPhoto2/CameraFile.html">CameraFile</a>
+      
+        <ul>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraFile/Type" data-name="gphoto2::camerafile::type">
+      <a href="../GPhoto2/CameraFile/Type.html">Type</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="gphoto2/GPhoto2/CameraFileInfo" data-name="gphoto2::camerafileinfo">
+      <a href="../GPhoto2/CameraFileInfo.html">CameraFileInfo</a>
+      
+        <ul>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraFileInfo/Audio" data-name="gphoto2::camerafileinfo::audio">
+      <a href="../GPhoto2/CameraFileInfo/Audio.html">Audio</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraFileInfo/Base" data-name="gphoto2::camerafileinfo::base">
+      <a href="../GPhoto2/CameraFileInfo/Base.html">Base</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraFileInfo/Dimensions" data-name="gphoto2::camerafileinfo::dimensions">
+      <a href="../GPhoto2/CameraFileInfo/Dimensions.html">Dimensions</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraFileInfo/Fields" data-name="gphoto2::camerafileinfo::fields">
+      <a href="../GPhoto2/CameraFileInfo/Fields.html">Fields</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraFileInfo/File" data-name="gphoto2::camerafileinfo::file">
+      <a href="../GPhoto2/CameraFileInfo/File.html">File</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraFileInfo/Preview" data-name="gphoto2::camerafileinfo::preview">
+      <a href="../GPhoto2/CameraFileInfo/Preview.html">Preview</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraFileInfo/Status" data-name="gphoto2::camerafileinfo::status">
+      <a href="../GPhoto2/CameraFileInfo/Status.html">Status</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraFilePath" data-name="gphoto2::camerafilepath">
+      <a href="../GPhoto2/CameraFilePath.html">CameraFilePath</a>
+      
+    </li>
+  
+  <li class="parent " data-id="gphoto2/GPhoto2/CameraFolder" data-name="gphoto2::camerafolder">
+      <a href="../GPhoto2/CameraFolder.html">CameraFolder</a>
+      
+        <ul>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraFolder/Compression" data-name="gphoto2::camerafolder::compression">
+      <a href="../GPhoto2/CameraFolder/Compression.html">Compression</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="gphoto2/GPhoto2/CameraList" data-name="gphoto2::cameralist">
+      <a href="../GPhoto2/CameraList.html">CameraList</a>
+      
+        <ul>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraList/Entry" data-name="gphoto2::cameralist::entry">
+      <a href="../GPhoto2/CameraList/Entry.html">Entry</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="gphoto2/GPhoto2/CameraStorageInfo" data-name="gphoto2::camerastorageinfo">
+      <a href="../GPhoto2/CameraStorageInfo.html">CameraStorageInfo</a>
+      
+        <ul>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraStorageInfo/AccessType" data-name="gphoto2::camerastorageinfo::accesstype">
+      <a href="../GPhoto2/CameraStorageInfo/AccessType.html">AccessType</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraStorageInfo/Fields" data-name="gphoto2::camerastorageinfo::fields">
+      <a href="../GPhoto2/CameraStorageInfo/Fields.html">Fields</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraStorageInfo/FilesystemType" data-name="gphoto2::camerastorageinfo::filesystemtype">
+      <a href="../GPhoto2/CameraStorageInfo/FilesystemType.html">FilesystemType</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraStorageInfo/Type" data-name="gphoto2::camerastorageinfo::type">
+      <a href="../GPhoto2/CameraStorageInfo/Type.html">Type</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class="parent " data-id="gphoto2/GPhoto2/CameraWidget" data-name="gphoto2::camerawidget">
+      <a href="../GPhoto2/CameraWidget.html">CameraWidget</a>
+      
+        <ul>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraWidget/Base" data-name="gphoto2::camerawidget::base">
+      <a href="../GPhoto2/CameraWidget/Base.html">Base</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraWidget/Button" data-name="gphoto2::camerawidget::button">
+      <a href="../GPhoto2/CameraWidget/Button.html">Button</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraWidget/Date" data-name="gphoto2::camerawidget::date">
+      <a href="../GPhoto2/CameraWidget/Date.html">Date</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraWidget/Menu" data-name="gphoto2::camerawidget::menu">
+      <a href="../GPhoto2/CameraWidget/Menu.html">Menu</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraWidget/Radio" data-name="gphoto2::camerawidget::radio">
+      <a href="../GPhoto2/CameraWidget/Radio.html">Radio</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraWidget/Range" data-name="gphoto2::camerawidget::range">
+      <a href="../GPhoto2/CameraWidget/Range.html">Range</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraWidget/Section" data-name="gphoto2::camerawidget::section">
+      <a href="../GPhoto2/CameraWidget/Section.html">Section</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraWidget/Text" data-name="gphoto2::camerawidget::text">
+      <a href="../GPhoto2/CameraWidget/Text.html">Text</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraWidget/Toggle" data-name="gphoto2::camerawidget::toggle">
+      <a href="../GPhoto2/CameraWidget/Toggle.html">Toggle</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraWidget/Type" data-name="gphoto2::camerawidget::type">
+      <a href="../GPhoto2/CameraWidget/Type.html">Type</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/CameraWidget/Window" data-name="gphoto2::camerawidget::window">
+      <a href="../GPhoto2/CameraWidget/Window.html">Window</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/ClosedError" data-name="gphoto2::closederror">
+      <a href="../GPhoto2/ClosedError.html">ClosedError</a>
+      
+    </li>
+  
+  <li class="parent " data-id="gphoto2/GPhoto2/Context" data-name="gphoto2::context">
+      <a href="../GPhoto2/Context.html">Context</a>
+      
+        <ul>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/Context/Callbacks" data-name="gphoto2::context::callbacks">
+      <a href="../GPhoto2/Context/Callbacks.html">Callbacks</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/Context/Error" data-name="gphoto2::context::error">
+      <a href="../GPhoto2/Context/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/Context/Feedback" data-name="gphoto2::context::feedback">
+      <a href="../GPhoto2/Context/Feedback.html">Feedback</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/Error" data-name="gphoto2::error">
+      <a href="../GPhoto2/Error.html">Error</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/Exception" data-name="gphoto2::exception">
+      <a href="../GPhoto2/Exception.html">Exception</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/InvalidValueError" data-name="gphoto2::invalidvalueerror">
+      <a href="../GPhoto2/InvalidValueError.html">InvalidValueError</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/LogLevel" data-name="gphoto2::loglevel">
+      <a href="../GPhoto2/LogLevel.html">LogLevel</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/ManagedStruct" data-name="gphoto2::managedstruct(t)">
+      <a href="../GPhoto2/ManagedStruct.html">ManagedStruct</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/NoDevicesError" data-name="gphoto2::nodeviceserror">
+      <a href="../GPhoto2/NoDevicesError.html">NoDevicesError</a>
+      
+    </li>
+  
+  <li class="parent " data-id="gphoto2/GPhoto2/Port" data-name="gphoto2::port">
+      <a href="../GPhoto2/Port.html">Port</a>
+      
+        <ul>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/Port/Type" data-name="gphoto2::port::type">
+      <a href="../GPhoto2/Port/Type.html">Type</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/PortInfo" data-name="gphoto2::portinfo">
+      <a href="../GPhoto2/PortInfo.html">PortInfo</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/PortInfoList" data-name="gphoto2::portinfolist">
+      <a href="../GPhoto2/PortInfoList.html">PortInfoList</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/PreviewFileError" data-name="gphoto2::previewfileerror">
+      <a href="../GPhoto2/PreviewFileError.html">PreviewFileError</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/ReadOnlySettingError" data-name="gphoto2::readonlysettingerror">
+      <a href="../GPhoto2/ReadOnlySettingError.html">ReadOnlySettingError</a>
+      
+    </li>
+  
+  <li class=" current" data-id="gphoto2/GPhoto2/Result" data-name="gphoto2::result">
+      <a href="../GPhoto2/Result.html">Result</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/RootFolderError" data-name="gphoto2::rootfoldererror">
+      <a href="../GPhoto2/RootFolderError.html">RootFolderError</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/SettingError" data-name="gphoto2::settingerror">
+      <a href="../GPhoto2/SettingError.html">SettingError</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/Struct" data-name="gphoto2::struct(t)">
+      <a href="../GPhoto2/Struct.html">Struct</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/TooManyChoicesError" data-name="gphoto2::toomanychoiceserror">
+      <a href="../GPhoto2/TooManyChoicesError.html">TooManyChoicesError</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/UnknownSettingError" data-name="gphoto2::unknownsettingerror">
+      <a href="../GPhoto2/UnknownSettingError.html">UnknownSettingError</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/ValuelessSettingError" data-name="gphoto2::valuelesssettingerror">
+      <a href="../GPhoto2/ValuelessSettingError.html">ValuelessSettingError</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/VersionVerbosity" data-name="gphoto2::versionverbosity">
+      <a href="../GPhoto2/VersionVerbosity.html">VersionVerbosity</a>
+      
+    </li>
+  
+</ul>
+
+      
+    </li>
+  
+</ul>
+
+  </div>
+</div>
+
+
+<div class="main-content">
+<h1 class="type-name">
+
+  <span class="kind">
+    enum
+  </span> GPhoto2::<wbr>Result
+
+</h1>
+
+
+
+
+
+  <h2>
+    <a id="overview" class="anchor" href="#overview">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Overview
+  </h2>
+
+  <p>Represents the libgphoto2 result codes (<code><a href="../LibGPhoto2.html#GP_OK">LibGPhoto2::GP_OK</a></code> and
+<code>LibGPhoto2::GP_ERROR_*</code>), named after them, without the <code>GP_ERROR_</code>
+prefix (see <code><a href="../GPhoto2/Error.html#result%3AResult-instance-method">Error#result</a></code>).</p>
+<pre><code class="language-crystal"><span class="t">GPhoto2</span><span class="t">::</span><span class="t">Result</span>.new(<span class="t">LibGPhoto2</span><span class="t">::</span><span class="t">GP_ERROR_CAMERA_BUSY</span>).camera_busy? <span class="c"># =&gt; true</span></code></pre>
+<p><span class="flag purple">NOTE</span>  Camera drivers might return codes of their own, not represented
+by any of the members (i.e. <code>GPhoto2::Result.new(-1000)</code>), for which all
+of the predicates return <code>false</code>, except for <code><a href="../GPhoto2/Result.html#failure%3F%3ABool-instance-method">#failure?</a></code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <h2>
+    <a id="defined-in" class="anchor" href="#defined-in">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Defined in:
+  </h2>
+  
+    
+      <a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L13" target="_blank">
+        gphoto2/result.cr
+      </a>
+    
+    <br/>
+  
+
+
+
+  
+    <h2>
+      <a id="enum-members" class="anchor" href="#enum-members">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+      Enum Members
+    </h2>
+  
+  <dl>
+    
+      <dt class="entry-const" id="OK">
+        <strong>OK</strong> = <code><span class="n">0</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="ERROR">
+        <strong>ERROR</strong> = <code><span class="n">-1</span></code>
+      </dt>
+      
+      <dd class="entry-const-doc">
+        <p>The generic error, so <code><a href="../GPhoto2/Result.html#error%3F-instance-method">#error?</a></code> returns <code>true</code> only for this one,
+rather than for any error (see <code><a href="../GPhoto2/Result.html#failure%3F%3ABool-instance-method">#failure?</a></code>).</p>
+      </dd>
+      
+    
+      <dt class="entry-const" id="BAD_PARAMETERS">
+        <strong>BAD_PARAMETERS</strong> = <code><span class="n">-2</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="NO_MEMORY">
+        <strong>NO_MEMORY</strong> = <code><span class="n">-3</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="LIBRARY">
+        <strong>LIBRARY</strong> = <code><span class="n">-4</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="UNKNOWN_PORT">
+        <strong>UNKNOWN_PORT</strong> = <code><span class="n">-5</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="NOT_SUPPORTED">
+        <strong>NOT_SUPPORTED</strong> = <code><span class="n">-6</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="IO">
+        <strong>IO</strong> = <code><span class="n">-7</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="FIXED_LIMIT_EXCEEDED">
+        <strong>FIXED_LIMIT_EXCEEDED</strong> = <code><span class="n">-8</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="TIMEOUT">
+        <strong>TIMEOUT</strong> = <code><span class="n">-10</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="IO_SUPPORTED_SERIAL">
+        <strong>IO_SUPPORTED_SERIAL</strong> = <code><span class="n">-20</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="IO_SUPPORTED_USB">
+        <strong>IO_SUPPORTED_USB</strong> = <code><span class="n">-21</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="IO_INIT">
+        <strong>IO_INIT</strong> = <code><span class="n">-31</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="IO_READ">
+        <strong>IO_READ</strong> = <code><span class="n">-34</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="IO_WRITE">
+        <strong>IO_WRITE</strong> = <code><span class="n">-35</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="IO_UPDATE">
+        <strong>IO_UPDATE</strong> = <code><span class="n">-37</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="IO_SERIAL_SPEED">
+        <strong>IO_SERIAL_SPEED</strong> = <code><span class="n">-41</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="IO_USB_CLEAR_HALT">
+        <strong>IO_USB_CLEAR_HALT</strong> = <code><span class="n">-51</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="IO_USB_FIND">
+        <strong>IO_USB_FIND</strong> = <code><span class="n">-52</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="IO_USB_CLAIM">
+        <strong>IO_USB_CLAIM</strong> = <code><span class="n">-53</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="IO_LOCK">
+        <strong>IO_LOCK</strong> = <code><span class="n">-60</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="HAL">
+        <strong>HAL</strong> = <code><span class="n">-70</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="CORRUPTED_DATA">
+        <strong>CORRUPTED_DATA</strong> = <code><span class="n">-102</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="FILE_EXISTS">
+        <strong>FILE_EXISTS</strong> = <code><span class="n">-103</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="MODEL_NOT_FOUND">
+        <strong>MODEL_NOT_FOUND</strong> = <code><span class="n">-105</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="DIRECTORY_NOT_FOUND">
+        <strong>DIRECTORY_NOT_FOUND</strong> = <code><span class="n">-107</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="FILE_NOT_FOUND">
+        <strong>FILE_NOT_FOUND</strong> = <code><span class="n">-108</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="DIRECTORY_EXISTS">
+        <strong>DIRECTORY_EXISTS</strong> = <code><span class="n">-109</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="CAMERA_BUSY">
+        <strong>CAMERA_BUSY</strong> = <code><span class="n">-110</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="PATH_NOT_ABSOLUTE">
+        <strong>PATH_NOT_ABSOLUTE</strong> = <code><span class="n">-111</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="CANCEL">
+        <strong>CANCEL</strong> = <code><span class="n">-112</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="CAMERA_ERROR">
+        <strong>CAMERA_ERROR</strong> = <code><span class="n">-113</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="OS_FAILURE">
+        <strong>OS_FAILURE</strong> = <code><span class="n">-114</span></code>
+      </dt>
+      
+    
+      <dt class="entry-const" id="NO_SPACE">
+        <strong>NO_SPACE</strong> = <code><span class="n">-115</span></code>
+      </dt>
+      
+    
+  </dl>
+
+
+
+  
+
+  
+
+  
+
+  
+  <h2>
+    <a id="instance-method-summary" class="anchor" href="#instance-method-summary">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Summary
+  </h2>
+  <ul class="list-summary">
+    
+      <li class="entry-summary">
+        <a href="#already_exists%3F%3ABool-instance-method" class="signature"><strong>#already_exists?</strong> : Bool</a>
+        
+          <div class="summary"><p>Returns <code>true</code> for a file or directory already existing (<code><a href="../GPhoto2/Result.html#FILE_EXISTS">FILE_EXISTS</a></code> or <code><a href="../GPhoto2/Result.html#DIRECTORY_EXISTS">DIRECTORY_EXISTS</a></code>).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#bad_parameters%3F-instance-method" class="signature"><strong>#bad_parameters?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#BAD_PARAMETERS">BAD_PARAMETERS</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#camera_busy%3F-instance-method" class="signature"><strong>#camera_busy?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#CAMERA_BUSY">CAMERA_BUSY</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#camera_error%3F-instance-method" class="signature"><strong>#camera_error?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#CAMERA_ERROR">CAMERA_ERROR</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#cancel%3F-instance-method" class="signature"><strong>#cancel?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#CANCEL">CANCEL</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#corrupted_data%3F-instance-method" class="signature"><strong>#corrupted_data?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#CORRUPTED_DATA">CORRUPTED_DATA</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#description%3AString-instance-method" class="signature"><strong>#description</strong> : String</a>
+        
+          <div class="summary"><p>Returns the description of the result code, as given by libgphoto2 (see <code><a href="../GPhoto2.html#result_as_string%28rc%3AInt32%29%3AString-instance-method">GPhoto2.result_as_string</a></code>).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#device_claimed%3F%3ABool-instance-method" class="signature"><strong>#device_claimed?</strong> : Bool</a>
+        
+          <div class="summary"><p>Returns <code>true</code> for a device claimed by another process (<code><a href="../GPhoto2/Result.html#IO_USB_CLAIM">IO_USB_CLAIM</a></code> or <code><a href="../GPhoto2/Result.html#IO_LOCK">IO_LOCK</a></code>), i.e.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#directory_exists%3F-instance-method" class="signature"><strong>#directory_exists?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#DIRECTORY_EXISTS">DIRECTORY_EXISTS</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#directory_not_found%3F-instance-method" class="signature"><strong>#directory_not_found?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#DIRECTORY_NOT_FOUND">DIRECTORY_NOT_FOUND</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#error%3F-instance-method" class="signature"><strong>#error?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#ERROR">ERROR</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#failure%3F%3ABool-instance-method" class="signature"><strong>#failure?</strong> : Bool</a>
+        
+          <div class="summary"><p>Returns <code>true</code> for any error (i.e.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#file_exists%3F-instance-method" class="signature"><strong>#file_exists?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#FILE_EXISTS">FILE_EXISTS</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#file_not_found%3F-instance-method" class="signature"><strong>#file_not_found?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#FILE_NOT_FOUND">FILE_NOT_FOUND</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#fixed_limit_exceeded%3F-instance-method" class="signature"><strong>#fixed_limit_exceeded?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#FIXED_LIMIT_EXCEEDED">FIXED_LIMIT_EXCEEDED</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#hal%3F-instance-method" class="signature"><strong>#hal?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#HAL">HAL</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#io%3F-instance-method" class="signature"><strong>#io?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO">IO</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#io_init%3F-instance-method" class="signature"><strong>#io_init?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO_INIT">IO_INIT</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#io_lock%3F-instance-method" class="signature"><strong>#io_lock?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO_LOCK">IO_LOCK</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#io_read%3F-instance-method" class="signature"><strong>#io_read?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO_READ">IO_READ</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#io_serial_speed%3F-instance-method" class="signature"><strong>#io_serial_speed?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO_SERIAL_SPEED">IO_SERIAL_SPEED</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#io_supported_serial%3F-instance-method" class="signature"><strong>#io_supported_serial?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO_SUPPORTED_SERIAL">IO_SUPPORTED_SERIAL</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#io_supported_usb%3F-instance-method" class="signature"><strong>#io_supported_usb?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO_SUPPORTED_USB">IO_SUPPORTED_USB</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#io_update%3F-instance-method" class="signature"><strong>#io_update?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO_UPDATE">IO_UPDATE</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#io_usb_claim%3F-instance-method" class="signature"><strong>#io_usb_claim?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO_USB_CLAIM">IO_USB_CLAIM</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#io_usb_clear_halt%3F-instance-method" class="signature"><strong>#io_usb_clear_halt?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO_USB_CLEAR_HALT">IO_USB_CLEAR_HALT</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#io_usb_find%3F-instance-method" class="signature"><strong>#io_usb_find?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO_USB_FIND">IO_USB_FIND</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#io_write%3F-instance-method" class="signature"><strong>#io_write?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO_WRITE">IO_WRITE</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#library%3F-instance-method" class="signature"><strong>#library?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#LIBRARY">LIBRARY</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#model_not_found%3F-instance-method" class="signature"><strong>#model_not_found?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#MODEL_NOT_FOUND">MODEL_NOT_FOUND</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#no_memory%3F-instance-method" class="signature"><strong>#no_memory?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#NO_MEMORY">NO_MEMORY</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#no_space%3F-instance-method" class="signature"><strong>#no_space?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#NO_SPACE">NO_SPACE</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#not_found%3F%3ABool-instance-method" class="signature"><strong>#not_found?</strong> : Bool</a>
+        
+          <div class="summary"><p>Returns <code>true</code> for a file or directory not found (<code><a href="../GPhoto2/Result.html#FILE_NOT_FOUND">FILE_NOT_FOUND</a></code> or <code><a href="../GPhoto2/Result.html#DIRECTORY_NOT_FOUND">DIRECTORY_NOT_FOUND</a></code>).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#not_supported%3F-instance-method" class="signature"><strong>#not_supported?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#NOT_SUPPORTED">NOT_SUPPORTED</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#ok%3F-instance-method" class="signature"><strong>#ok?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#OK">OK</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#os_failure%3F-instance-method" class="signature"><strong>#os_failure?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#OS_FAILURE">OS_FAILURE</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#path_not_absolute%3F-instance-method" class="signature"><strong>#path_not_absolute?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#PATH_NOT_ABSOLUTE">PATH_NOT_ABSOLUTE</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#timeout%3F-instance-method" class="signature"><strong>#timeout?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#TIMEOUT">TIMEOUT</a></code></p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#unknown_port%3F-instance-method" class="signature"><strong>#unknown_port?</strong></a>
+        
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#UNKNOWN_PORT">UNKNOWN_PORT</a></code></p></div>
+        
+      </li>
+    
+  </ul>
+
+
+
+  <div class="methods-inherited">
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+      
+
+
+      
+
+
+      
+
+
+      
+
+
+    
+  </div>
+
+  
+
+  
+
+  
+
+  
+  <h2>
+    <a id="instance-method-detail" class="anchor" href="#instance-method-detail">
+  <svg class="octicon-link" aria-hidden="true">
+    <use href="#octicon-link"/>
+  </svg>
+</a>
+    Instance Method Detail
+  </h2>
+  
+    <div class="entry-detail" id="already_exists?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>already_exists?</strong> : Bool
+
+        <a class="method-permalink" href="#already_exists%3F%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> for a file or directory already existing
+(<code><a href="../GPhoto2/Result.html#FILE_EXISTS">FILE_EXISTS</a></code> or <code><a href="../GPhoto2/Result.html#DIRECTORY_EXISTS">DIRECTORY_EXISTS</a></code>).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L74" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="bad_parameters?-instance-method">
+      <div class="signature">
+        
+        def <strong>bad_parameters?</strong>
+
+        <a class="method-permalink" href="#bad_parameters%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#BAD_PARAMETERS">BAD_PARAMETERS</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L20" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="camera_busy?-instance-method">
+      <div class="signature">
+        
+        def <strong>camera_busy?</strong>
+
+        <a class="method-permalink" href="#camera_busy%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#CAMERA_BUSY">CAMERA_BUSY</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L47" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="camera_error?-instance-method">
+      <div class="signature">
+        
+        def <strong>camera_error?</strong>
+
+        <a class="method-permalink" href="#camera_error%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#CAMERA_ERROR">CAMERA_ERROR</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L50" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="cancel?-instance-method">
+      <div class="signature">
+        
+        def <strong>cancel?</strong>
+
+        <a class="method-permalink" href="#cancel%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#CANCEL">CANCEL</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L49" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="corrupted_data?-instance-method">
+      <div class="signature">
+        
+        def <strong>corrupted_data?</strong>
+
+        <a class="method-permalink" href="#corrupted_data%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#CORRUPTED_DATA">CORRUPTED_DATA</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L41" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="description:String-instance-method">
+      <div class="signature">
+        
+        def <strong>description</strong> : String
+
+        <a class="method-permalink" href="#description%3AString-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns the description of the result code, as given by libgphoto2
+(see <code><a href="../GPhoto2.html#result_as_string%28rc%3AInt32%29%3AString-instance-method">GPhoto2.result_as_string</a></code>).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L86" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="device_claimed?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>device_claimed?</strong> : Bool
+
+        <a class="method-permalink" href="#device_claimed%3F%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> for a device claimed by another process (<code><a href="../GPhoto2/Result.html#IO_USB_CLAIM">IO_USB_CLAIM</a></code>
+or <code><a href="../GPhoto2/Result.html#IO_LOCK">IO_LOCK</a></code>), i.e. <code>PTPCamera</code> on macOS.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L80" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="directory_exists?-instance-method">
+      <div class="signature">
+        
+        def <strong>directory_exists?</strong>
+
+        <a class="method-permalink" href="#directory_exists%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#DIRECTORY_EXISTS">DIRECTORY_EXISTS</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L46" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="directory_not_found?-instance-method">
+      <div class="signature">
+        
+        def <strong>directory_not_found?</strong>
+
+        <a class="method-permalink" href="#directory_not_found%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#DIRECTORY_NOT_FOUND">DIRECTORY_NOT_FOUND</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L44" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="error?-instance-method">
+      <div class="signature">
+        
+        def <strong>error?</strong>
+
+        <a class="method-permalink" href="#error%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#ERROR">ERROR</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L18" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="failure?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>failure?</strong> : Bool
+
+        <a class="method-permalink" href="#failure%3F%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> for any error (i.e. a negative code), the same way
+as <code><a href="../GPhoto2.html#check%3F%28rc%3AInt32%29%3ABool-instance-method">GPhoto2.check?</a></code> (unlike <code><a href="../GPhoto2/Result.html#error%3F-instance-method">#error?</a></code>, returning <code>true</code> for the
+generic <code><a href="../GPhoto2/Result.html#ERROR">ERROR</a></code> only).</p>
+<p><span class="flag purple">NOTE</span>  Some of the libgphoto2 calls return a non-negative value
+(i.e. a count) on success, for which <code><a href="../GPhoto2/Result.html#ok%3F-instance-method">#ok?</a></code> returns <code>false</code>.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L60" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="file_exists?-instance-method">
+      <div class="signature">
+        
+        def <strong>file_exists?</strong>
+
+        <a class="method-permalink" href="#file_exists%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#FILE_EXISTS">FILE_EXISTS</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L42" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="file_not_found?-instance-method">
+      <div class="signature">
+        
+        def <strong>file_not_found?</strong>
+
+        <a class="method-permalink" href="#file_not_found%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#FILE_NOT_FOUND">FILE_NOT_FOUND</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L45" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="fixed_limit_exceeded?-instance-method">
+      <div class="signature">
+        
+        def <strong>fixed_limit_exceeded?</strong>
+
+        <a class="method-permalink" href="#fixed_limit_exceeded%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#FIXED_LIMIT_EXCEEDED">FIXED_LIMIT_EXCEEDED</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L26" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="hal?-instance-method">
+      <div class="signature">
+        
+        def <strong>hal?</strong>
+
+        <a class="method-permalink" href="#hal%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#HAL">HAL</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L39" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="io?-instance-method">
+      <div class="signature">
+        
+        def <strong>io?</strong>
+
+        <a class="method-permalink" href="#io%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO">IO</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L25" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="io_init?-instance-method">
+      <div class="signature">
+        
+        def <strong>io_init?</strong>
+
+        <a class="method-permalink" href="#io_init%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO_INIT">IO_INIT</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L30" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="io_lock?-instance-method">
+      <div class="signature">
+        
+        def <strong>io_lock?</strong>
+
+        <a class="method-permalink" href="#io_lock%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO_LOCK">IO_LOCK</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L38" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="io_read?-instance-method">
+      <div class="signature">
+        
+        def <strong>io_read?</strong>
+
+        <a class="method-permalink" href="#io_read%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO_READ">IO_READ</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L31" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="io_serial_speed?-instance-method">
+      <div class="signature">
+        
+        def <strong>io_serial_speed?</strong>
+
+        <a class="method-permalink" href="#io_serial_speed%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO_SERIAL_SPEED">IO_SERIAL_SPEED</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L34" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="io_supported_serial?-instance-method">
+      <div class="signature">
+        
+        def <strong>io_supported_serial?</strong>
+
+        <a class="method-permalink" href="#io_supported_serial%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO_SUPPORTED_SERIAL">IO_SUPPORTED_SERIAL</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L28" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="io_supported_usb?-instance-method">
+      <div class="signature">
+        
+        def <strong>io_supported_usb?</strong>
+
+        <a class="method-permalink" href="#io_supported_usb%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO_SUPPORTED_USB">IO_SUPPORTED_USB</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L29" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="io_update?-instance-method">
+      <div class="signature">
+        
+        def <strong>io_update?</strong>
+
+        <a class="method-permalink" href="#io_update%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO_UPDATE">IO_UPDATE</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L33" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="io_usb_claim?-instance-method">
+      <div class="signature">
+        
+        def <strong>io_usb_claim?</strong>
+
+        <a class="method-permalink" href="#io_usb_claim%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO_USB_CLAIM">IO_USB_CLAIM</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L37" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="io_usb_clear_halt?-instance-method">
+      <div class="signature">
+        
+        def <strong>io_usb_clear_halt?</strong>
+
+        <a class="method-permalink" href="#io_usb_clear_halt%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO_USB_CLEAR_HALT">IO_USB_CLEAR_HALT</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L35" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="io_usb_find?-instance-method">
+      <div class="signature">
+        
+        def <strong>io_usb_find?</strong>
+
+        <a class="method-permalink" href="#io_usb_find%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO_USB_FIND">IO_USB_FIND</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L36" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="io_write?-instance-method">
+      <div class="signature">
+        
+        def <strong>io_write?</strong>
+
+        <a class="method-permalink" href="#io_write%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#IO_WRITE">IO_WRITE</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L32" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="library?-instance-method">
+      <div class="signature">
+        
+        def <strong>library?</strong>
+
+        <a class="method-permalink" href="#library%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#LIBRARY">LIBRARY</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L22" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="model_not_found?-instance-method">
+      <div class="signature">
+        
+        def <strong>model_not_found?</strong>
+
+        <a class="method-permalink" href="#model_not_found%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#MODEL_NOT_FOUND">MODEL_NOT_FOUND</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L43" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="no_memory?-instance-method">
+      <div class="signature">
+        
+        def <strong>no_memory?</strong>
+
+        <a class="method-permalink" href="#no_memory%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#NO_MEMORY">NO_MEMORY</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L21" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="no_space?-instance-method">
+      <div class="signature">
+        
+        def <strong>no_space?</strong>
+
+        <a class="method-permalink" href="#no_space%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#NO_SPACE">NO_SPACE</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L52" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="not_found?:Bool-instance-method">
+      <div class="signature">
+        
+        def <strong>not_found?</strong> : Bool
+
+        <a class="method-permalink" href="#not_found%3F%3ABool-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> for a file or directory not found
+(<code><a href="../GPhoto2/Result.html#FILE_NOT_FOUND">FILE_NOT_FOUND</a></code> or <code><a href="../GPhoto2/Result.html#DIRECTORY_NOT_FOUND">DIRECTORY_NOT_FOUND</a></code>).</p>
+<p><span class="flag purple">NOTE</span>  <code><a href="../GPhoto2/Result.html#MODEL_NOT_FOUND">MODEL_NOT_FOUND</a></code> stands for an unknown camera model instead.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L68" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="not_supported?-instance-method">
+      <div class="signature">
+        
+        def <strong>not_supported?</strong>
+
+        <a class="method-permalink" href="#not_supported%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#NOT_SUPPORTED">NOT_SUPPORTED</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L24" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="ok?-instance-method">
+      <div class="signature">
+        
+        def <strong>ok?</strong>
+
+        <a class="method-permalink" href="#ok%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#OK">OK</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L14" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="os_failure?-instance-method">
+      <div class="signature">
+        
+        def <strong>os_failure?</strong>
+
+        <a class="method-permalink" href="#os_failure%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#OS_FAILURE">OS_FAILURE</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L51" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="path_not_absolute?-instance-method">
+      <div class="signature">
+        
+        def <strong>path_not_absolute?</strong>
+
+        <a class="method-permalink" href="#path_not_absolute%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#PATH_NOT_ABSOLUTE">PATH_NOT_ABSOLUTE</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L48" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="timeout?-instance-method">
+      <div class="signature">
+        
+        def <strong>timeout?</strong>
+
+        <a class="method-permalink" href="#timeout%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#TIMEOUT">TIMEOUT</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L27" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="unknown_port?-instance-method">
+      <div class="signature">
+        
+        def <strong>unknown_port?</strong>
+
+        <a class="method-permalink" href="#unknown_port%3F-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../GPhoto2/Result.html#UNKNOWN_PORT">UNKNOWN_PORT</a></code></p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/result.cr#L23" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+
+
+
+</div>
+
+</body>
+</html>

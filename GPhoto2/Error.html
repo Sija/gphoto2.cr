@@ -332,6 +332,11 @@
       
     </li>
   
+  <li class=" " data-id="gphoto2/GPhoto2/ClosedError" data-name="gphoto2::closederror">
+      <a href="../GPhoto2/ClosedError.html">ClosedError</a>
+      
+    </li>
+  
   <li class="parent " data-id="gphoto2/GPhoto2/Context" data-name="gphoto2::context">
       <a href="../GPhoto2/Context.html">Context</a>
       
@@ -367,6 +372,11 @@
       
     </li>
   
+  <li class=" " data-id="gphoto2/GPhoto2/InvalidValueError" data-name="gphoto2::invalidvalueerror">
+      <a href="../GPhoto2/InvalidValueError.html">InvalidValueError</a>
+      
+    </li>
+  
   <li class=" " data-id="gphoto2/GPhoto2/LogLevel" data-name="gphoto2::loglevel">
       <a href="../GPhoto2/LogLevel.html">LogLevel</a>
       
@@ -379,11 +389,6 @@
   
   <li class=" " data-id="gphoto2/GPhoto2/NoDevicesError" data-name="gphoto2::nodeviceserror">
       <a href="../GPhoto2/NoDevicesError.html">NoDevicesError</a>
-      
-    </li>
-  
-  <li class=" " data-id="gphoto2/GPhoto2/NotImplementedError" data-name="gphoto2::notimplementederror">
-      <a href="../GPhoto2/NotImplementedError.html">NotImplementedError</a>
       
     </li>
   
@@ -412,8 +417,48 @@
       
     </li>
   
+  <li class=" " data-id="gphoto2/GPhoto2/PreviewFileError" data-name="gphoto2::previewfileerror">
+      <a href="../GPhoto2/PreviewFileError.html">PreviewFileError</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/ReadOnlySettingError" data-name="gphoto2::readonlysettingerror">
+      <a href="../GPhoto2/ReadOnlySettingError.html">ReadOnlySettingError</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/Result" data-name="gphoto2::result">
+      <a href="../GPhoto2/Result.html">Result</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/RootFolderError" data-name="gphoto2::rootfoldererror">
+      <a href="../GPhoto2/RootFolderError.html">RootFolderError</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/SettingError" data-name="gphoto2::settingerror">
+      <a href="../GPhoto2/SettingError.html">SettingError</a>
+      
+    </li>
+  
   <li class=" " data-id="gphoto2/GPhoto2/Struct" data-name="gphoto2::struct(t)">
       <a href="../GPhoto2/Struct.html">Struct</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/TooManyChoicesError" data-name="gphoto2::toomanychoiceserror">
+      <a href="../GPhoto2/TooManyChoicesError.html">TooManyChoicesError</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/UnknownSettingError" data-name="gphoto2::unknownsettingerror">
+      <a href="../GPhoto2/UnknownSettingError.html">UnknownSettingError</a>
+      
+    </li>
+  
+  <li class=" " data-id="gphoto2/GPhoto2/ValuelessSettingError" data-name="gphoto2::valuelesssettingerror">
+      <a href="../GPhoto2/ValuelessSettingError.html">ValuelessSettingError</a>
       
     </li>
   
@@ -457,7 +502,10 @@
     Overview
   </h2>
 
-  <p>Raised when a libgphoto2 call fails, carrying its error <code><a href="../GPhoto2/Error.html#code%3AInt32-instance-method">#code</a></code>.</p>
+  <p>Raised when a libgphoto2 call fails, carrying its error <code><a href="../GPhoto2/Error.html#result%3AResult-instance-method">#result</a></code>.</p>
+<p><span class="flag purple">NOTE</span>  The errors detected by the shard itself, before calling libgphoto2,
+are raised as the other <code><a href="../GPhoto2/Exception.html">GPhoto2::Exception</a></code>s, i.e. <code><a href="../GPhoto2/InvalidValueError.html">InvalidValueError</a></code>
+or <code><a href="../GPhoto2/SettingError.html">SettingError</a></code>.</p>
 
 
 
@@ -498,7 +546,7 @@
   </h2>
   
     
-      <a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/error.cr#L23" target="_blank">
+      <a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/error.cr#L108" target="_blank">
         gphoto2/error.cr
       </a>
     
@@ -523,7 +571,14 @@
       <li class="entry-summary">
         <a href="#from_code%28code%3AInt32%29%3AError-class-method" class="signature"><strong>.from_code</strong>(code : Int32) : Error</a>
         
-          <div class="summary"><p>Builds a new error from a GPhoto2 error code.</p></div>
+          <div class="summary"><p>Builds a new error from a GPhoto2 error code, with the message describing it (see <code><a href="../GPhoto2/Result.html#description%3AString-instance-method">Result#description</a></code>).</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#from_code%28result%3AResult%29%3AError-class-method" class="signature"><strong>.from_code</strong>(result : Result) : Error</a>
+        
+          <div class="summary"><p>Builds a new error from a GPhoto2 error code, with the message describing it (see <code><a href="../GPhoto2/Result.html#description%3AString-instance-method">Result#description</a></code>).</p></div>
         
       </li>
     
@@ -531,6 +586,13 @@
         <a href="#new%28message%3AString%7CNil%2Ccode%3AInt32%29-class-method" class="signature"><strong>.new</strong>(message : String | Nil, code : Int32)</a>
         
           <div class="summary"><p>Creates an error with the given <em>message</em> and libgphoto2 error <em>code</em>.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#new%28message%3AString%7CNil%2Cresult%3AResult%29-class-method" class="signature"><strong>.new</strong>(message : String | Nil, result : Result)</a>
+        
+          <div class="summary"><p>Creates an error with the given <em>message</em> and libgphoto2 error <em>result</em>.</p></div>
         
       </li>
     
@@ -556,6 +618,13 @@
         <a href="#code%3AInt32-instance-method" class="signature"><strong>#code</strong> : Int32</a>
         
           <div class="summary"><p>Returns the libgphoto2 error code (i.e.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#result%3AResult-instance-method" class="signature"><strong>#result</strong> : Result</a>
+        
+          <div class="summary"><p>Returns the libgphoto2 error code as <code><a href="../GPhoto2/Result.html">Result</a></code> (i.e.</p></div>
         
       </li>
     
@@ -646,13 +715,36 @@
       
         <div class="doc">
           
-          <p>Builds a new error from a GPhoto2 error code.</p>
+          <p>Builds a new error from a GPhoto2 error code, with the message
+describing it (see <code><a href="../GPhoto2/Result.html#description%3AString-instance-method">Result#description</a></code>).</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/error.cr#L28" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/error.cr#L130" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="from_code(result:Result):Error-class-method">
+      <div class="signature">
+        
+        def self.<strong>from_code</strong>(result : <a href="../GPhoto2/Result.html">Result</a>) : <a href="../GPhoto2/Error.html">Error</a>
+
+        <a class="method-permalink" href="#from_code%28result%3AResult%29%3AError-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Builds a new error from a GPhoto2 error code, with the message
+describing it (see <code><a href="../GPhoto2/Result.html#description%3AString-instance-method">Result#description</a></code>).</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/error.cr#L125" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -673,7 +765,28 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/error.cr#L34" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/error.cr#L140" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="new(message:String|Nil,result:Result)-class-method">
+      <div class="signature">
+        
+        def self.<strong>new</strong>(message : String | Nil, result : <a href="../GPhoto2/Result.html">Result</a>)
+
+        <a class="method-permalink" href="#new%28message%3AString%7CNil%2Cresult%3AResult%29-class-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Creates an error with the given <em>message</em> and libgphoto2 error <em>result</em>.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/error.cr#L135" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -704,13 +817,37 @@
       
         <div class="doc">
           
-          <p>Returns the libgphoto2 error code (i.e. <code><a href="../LibGPhoto2.html#GP_ERROR_IO">LibGPhoto2::GP_ERROR_IO</a></code>).</p>
+          <p>Returns the libgphoto2 error code (i.e. <code><a href="../LibGPhoto2.html#GP_ERROR_IO">LibGPhoto2::GP_ERROR_IO</a></code>),
+see <code><a href="../GPhoto2/Error.html#result%3AResult-instance-method">#result</a></code> for checking it.</p>
         </div>
       
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/error.cr#L25" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/error.cr#L119" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="result:Result-instance-method">
+      <div class="signature">
+        
+        def <strong>result</strong> : <a href="../GPhoto2/Result.html">Result</a>
+
+        <a class="method-permalink" href="#result%3AResult-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Returns the libgphoto2 error code as <code><a href="../GPhoto2/Result.html">Result</a></code> (i.e. <code><a href="../GPhoto2/Result.html#IO">Result::IO</a></code>).</p>
+<pre><code class="language-crystal"><span class="k">rescue</span> ex : <span class="t">GPhoto2</span><span class="t">::</span><span class="t">Error</span>
+  retry <span class="k">if</span> ex.result.camera_busy?</code></pre>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/error.cr#L115" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -731,7 +868,7 @@
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/2e1caf6/src/gphoto2/error.cr#L39" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/error.cr#L145" target="_blank">View source</a>]
         
       </div>
     </div>
