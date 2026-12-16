@@ -171,7 +171,7 @@ module GPhoto2
 
         original_error = GPhoto2::Error.from_code(rc)
         if error_message
-          raise Error.new(error_message, rc, original_error)
+          raise Error.new(error_message, original_error.result, original_error)
         else
           raise original_error
         end

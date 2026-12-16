@@ -101,39 +101,39 @@ module GPhoto2
 
   # Raised when a libgphoto2 call fails, carrying its error `#code`.
   class Error < Exception
-    # Returns the libgphoto2 error code (i.e. `LibGPhoto2::GP_ERROR_IO`),
-    # see `#result` for checking it.
-    getter code : Int32
-
-    # Builds a new error from a GPhoto2 error code.
-    def self.from_code(code : Int32) : Error
-      message = GPhoto2.result_as_string(code)
-      new(message, code)
-    end
-
-    # :ditto:
-    def self.from_code(result : Result) : Error
-      from_code(result.value)
-    end
-
     # Returns the libgphoto2 error code as `Result` (i.e. `Result::IO`).
     #
     # ```
     # rescue ex : GPhoto2::Error
     #   retry if ex.result.camera_busy?
     # ```
-    def result : Result
-      Result.new(code)
+    getter result : Result
+
+    # Returns the libgphoto2 error code (i.e. `LibGPhoto2::GP_ERROR_IO`),
+    # see `#result` for checking it.
+    def code : Int32
+      result.value
     end
 
-    # Creates an error with the given *message* and libgphoto2 error *code*.
-    def initialize(message : String?, @code : Int32)
-      super(message)
+    # Builds a new error from a GPhoto2 error code, with the message
+    # describing it (see `Result#description`).
+    def self.from_code(result : Result) : Error
+      new(result.description, result)
     end
 
     # :ditto:
-    def initialize(message : String?, result : Result)
-      initialize(message, result.value)
+    def self.from_code(code : Int32) : Error
+      from_code(Result[code])
+    end
+
+    # Creates an error with the given *message* and libgphoto2 error *result*.
+    def initialize(message : String?, @result : Result)
+      super(message)
+    end
+
+    # Creates an error with the given *message* and libgphoto2 error *code*.
+    def initialize(message : String?, code : Int32)
+      initialize(message, Result[code])
     end
 
     # Returns the message followed by the error code, i.e. `I/O problem (-7)`.
