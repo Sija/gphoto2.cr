@@ -445,8 +445,8 @@ module GPhoto2
 
       it "refuses entry names pointing outside of the archive" do
         with_directory_camera do |camera|
-          ["../evil", "..\\evil", "C:/evil", "c:evil"].each do |root|
-            expect_raises(ArgumentError, "Invalid entry name") do
+          ["../evil", "..\\evil", "C:/evil", "c:evil", "evil\0x"].each do |root|
+            expect_raises(InvalidValueError, "Invalid entry name") do
               (camera / "DCIM").to_zip_file(root) { }
             end
           end
