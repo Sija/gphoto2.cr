@@ -3,6 +3,13 @@ module GPhoto2
     # Provides access to camera configuration.
     module Configuration
       # Returns camera root configuration widget.
+      #
+      # NOTE: The configuration is read from the camera once, and kept until
+      # reloaded (see `#reload`), or the connection to the camera is closed
+      # (see `Camera#exit` and `Camera#close`). It's not updated with the changes
+      # made by the camera itself, i.e. using its dials, due to the other
+      # setting being saved, or the values changing on their own (like the
+      # battery level), in which case it needs to be reloaded explicitly.
       getter window : CameraWidget::Window { get_config.as(CameraWidget::Window) }
 
       # Returns flattened `Hash` of camera attributes.
@@ -11,6 +18,9 @@ module GPhoto2
       # # List camera configuration keys.
       # camera.config.keys # => ["autofocusdrive", "manualfocusdrive", "controlmode", ...]
       # ```
+      #
+      # NOTE: The values reflect the state of the camera at the time of reading
+      # these, use `#reload` to get the current ones (see `#window`).
       #
       # See also: `#[]` and `#[]=`
       getter config : Hash(String, CameraWidget::Base) { window.flatten }
@@ -126,6 +136,9 @@ module GPhoto2
       # ```
       #
       # Raises `UnknownSettingError` if the attribute doesn't exist.
+      #
+      # NOTE: The value might be stale, use `#reload` to get the current one
+      # (see `#window`).
       def [](key : String | Symbol) : CameraWidget::Base
         self[key]? || raise UnknownSettingError.new(key.to_s)
       end
