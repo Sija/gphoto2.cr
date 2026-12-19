@@ -337,6 +337,28 @@ module GPhoto2
           iso.value.should eq "100"
         end
       end
+
+      it "updates the previously returned widgets in place" do
+        with_configured_camera do |camera|
+          iso = camera[:iso]
+          FakeDriver.settings["iso"] = FakeDriver::Setting.new(:radio, "400", %w[100 200 400])
+          camera.reload
+          camera[:iso].should be iso
+          iso.value.should eq "400"
+        end
+      end
+
+      it "keeps the unsaved changes when reading fails" do
+        with_configured_camera do |camera|
+          camera[:owner] = "Jane"
+          FakeDriver.config_untouched = true
+          expect_raises(GPhoto2::Error) { camera.reload }
+
+          FakeDriver.config_untouched = false
+          camera.dirty?.should be_true
+          camera[:owner].value.should eq "Jane"
+        end
+      end
     end
 
     describe "#reload(key)" do

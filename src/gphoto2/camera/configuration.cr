@@ -125,11 +125,13 @@ module GPhoto2
       # camera.reload
       # camera[:iso] # => 800
       # ```
+      #
+      # NOTE: The widgets returned previously are updated as well, unless
+      # something else than the values has changed (i.e. the choices), in which
+      # case these are no longer a part of the configuration. When reading the
+      # configuration fails, it's left as-is, along with the unsaved changes.
       def reload : Nil
-        # NOTE: The previous widget tree is not freed explicitly, since its
-        # widgets might still be in use; it gets freed by the GC instead.
-        reset
-        config
+        refresh_config(discard: true) { }
       end
 
       # Reloads the attribute identified by *key* and returns it.
@@ -399,7 +401,7 @@ module GPhoto2
 
         # Unsaved changes of the other settings must not be saved along with
         # the restored ones (see `#save`), so these are set aside meanwhile
-        window = @window
+        reloaded = false
 
         unrelated = config.select { |key, widget| !diff.has_key?(key) && widget.changed? }
         unrelated_values = unrelated.transform_values(&.raw_value)
@@ -413,11 +415,12 @@ module GPhoto2
             raise ex if ex.result.cancel?
 
             reload
+            reloaded = true
             # Reloaded settings might be gone (or read-only) as well
             save_values diff, unrelated, unrelated_values
           end
         ensure
-          keep_unsaved(unrelated, unrelated_values, window)
+          keep_unsaved(unrelated, unrelated_values, reloaded)
         end
       end
 
@@ -466,17 +469,17 @@ module GPhoto2
 
       # Marks the *widgets* as changed again, or (when the configuration has
       # been reloaded since, see `#reload`) sets their *values* once again.
-      private def keep_unsaved(widgets, values, window) : Nil
+      private def keep_unsaved(widgets, values, reloaded) : Nil
         return if widgets.empty?
 
-        if @window.same?(window)
-          widgets.each_value(&.changed = true)
-        else
+        if reloaded
           values.each do |key, value|
             # Flagged as changed by libgphoto2 if it differs from the
             # reloaded one, otherwise there's nothing left to save
             reapply_value(key, value, flag: false) unless value.nil?
           end
+        else
+          widgets.each_value(&.changed = true)
         end
       end
 
@@ -506,41 +509,53 @@ module GPhoto2
       end
 
       # Reads the configuration from the camera, updating the one held locally,
-      # while keeping the unsaved changes, except for the one of the setting
-      # named *discard*. Yields the configuration read, before it's updated.
+      # which is left as-is when that fails. Yields the configuration read,
+      # before it's updated.
+      #
+      # Unsaved changes are kept, except for the one of the setting named
+      # *discard*, or all of them, when it's `true`.
+      private def refresh_config(discard : String | Bool = false, & : Hash(String, CameraWidget::Base) ->) : Nil
+        saved_window = get_config.as(CameraWidget::Window)
+        begin
+          saved = saved_window.flatten
+          yield saved
+          update_config(saved_window, saved, discard)
+        ensure
+          # Allocated outside of the GC heap, see `#saved_config`
+          saved_window.close unless saved_window.same?(@window)
+        end
+      end
+
+      # Updates the configuration held locally with the *saved* one.
       #
       # NOTE: The widgets are updated in place, so that the ones returned
       # previously remain a part of the configuration (and are thus saved by
       # `#save`), unless there's more to update than the values (i.e. the
       # choices, which can't be replaced), which takes replacing all of them.
-      private def refresh_config(discard : String? = nil, & : Hash(String, CameraWidget::Base) ->) : Nil
-        saved_window = get_config
-        adopted = false
-        begin
-          saved = saved_window.flatten
-          yield saved
+      private def update_config(saved_window, saved, discard) : Nil
+        unless @window
+          @window, @config = saved_window, saved
+          return
+        end
 
-          current = @window ? config : {} of String => CameraWidget::Base
-          kept = current.select { |key, widget| key != discard && widget.changed? }
+        kept = config.select do |key, widget|
+          discard != true && discard != key && widget.changed?
+        end
 
-          if @window && same_definitions?(current, saved)
-            current.each do |key, widget|
-              widget.load_value_from(saved[key]) unless kept.has_key?(key)
-            end
-          else
-            kept_values = kept.transform_values(&.raw_value)
-
-            @window = saved_window.as(CameraWidget::Window)
-            @config = saved
-            adopted = true
-
-            kept_values.each do |key, value|
-              reapply_value(key, value, flag: true) unless value.nil?
-            end
+        if same_definitions?(config, saved)
+          config.each do |key, widget|
+            widget.load_value_from(saved[key]) unless kept.has_key?(key)
           end
-        ensure
-          # Allocated outside of the GC heap, see `#saved_config`
-          saved_window.close unless adopted
+          return
+        end
+
+        kept_values = kept.transform_values(&.raw_value)
+        # NOTE: The previous widget tree is not freed explicitly, since its
+        # widgets might still be in use; it gets freed by the GC instead.
+        @window, @config = saved_window, saved
+
+        kept_values.each do |key, value|
+          reapply_value(key, value, flag: true) unless value.nil?
         end
       end
 
