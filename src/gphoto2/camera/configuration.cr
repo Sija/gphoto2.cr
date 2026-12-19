@@ -172,7 +172,7 @@ module GPhoto2
       # so for 2 seconds by default (see the `cachetime` setting of `ptp2` in
       # `~/.gphoto/settings`), so the recent changes might not be noticed yet.
       def reload : Nil
-        refresh_config(discard: true) { }
+        refresh_config(discard: true)
       end
 
       # Reloads the attribute identified by *key* and returns it.
@@ -212,7 +212,7 @@ module GPhoto2
           return widget if reloaded
         end
 
-        refresh_config(discard: key) { }
+        refresh_config(discard: key)
         self[key]
       end
 
@@ -465,7 +465,7 @@ module GPhoto2
           outdated = true unless value && reapply_value(key, value, flag: false)
           widget.changed = false
         end
-        refresh_config { } if outdated
+        refresh_config if outdated
       end
 
       # Restores the values of the *snapshot* which differ from the ones on the
@@ -478,7 +478,7 @@ module GPhoto2
       private def restore_config(snapshot : Hash(String, String), *, retry : Bool = true) : Nil
         return if snapshot.empty?
 
-        refresh_config { }
+        refresh_config
 
         # Missing settings are never unchanged, even when their value was empty
         changed = snapshot.reject { |key, value| self[key]?.try(&.raw_value.to_s) == value }
@@ -618,6 +618,11 @@ module GPhoto2
           # Allocated outside of the GC heap, see `#saved_config`
           saved_window.close unless saved_window.same?(@window)
         end
+      end
+
+      # :ditto:
+      private def refresh_config(discard : String | Bool = false) : Nil
+        refresh_config(discard) { }
       end
 
       # Updates the configuration held locally with the *saved* one.
