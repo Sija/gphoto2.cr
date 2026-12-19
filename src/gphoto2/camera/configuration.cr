@@ -2,6 +2,19 @@ module GPhoto2
   class Camera
     # Provides access to camera configuration.
     module Configuration
+      # Number of times to check for the settings to become writable,
+      # enough to outlast the cache of the PTP driver (2 seconds by default).
+      private AWAIT_ATTEMPTS = 6
+
+      # :nodoc:
+      #
+      # Time between the checks for the settings to become writable.
+      class_property await_interval : Time::Span = 500.milliseconds
+
+      # Names of the settings saved within each of the running
+      # `#preserving_config` blocks (which might be nested).
+      @saved_keys = [] of Set(String)
+
       # Returns camera root configuration widget.
       #
       # NOTE: The configuration is read from the camera once, and kept until
@@ -54,6 +67,24 @@ module GPhoto2
       #
       # Raises `UnknownSettingError` if any of the given *keys* doesn't exist.
       #
+      # NOTE: Without the *keys*, only the settings saved within the block are
+      # restored, so the ones changed by the camera itself (i.e. using its dials,
+      # or due to the other setting being saved) are left alone. The given *keys*
+      # are restored regardless of what has changed them. Changes left unsaved
+      # within the block are discarded.
+      #
+      # NOTE: Settings which can't be restored at first, i.e. being read-only
+      # in the current camera mode, are awaited for a moment once the others are
+      # restored, and skipped if still not writable.
+      #
+      # NOTE: When saving the restored values fails, these are kept as unsaved
+      # changes (see `#dirty?`), so that the next `#save` (i.e. the one done by
+      # `#capture`) completes the restore.
+      #
+      # NOTE: Actions (i.e. `bulb` or `movie`) are not stopped when leaving the
+      # block, since drivers don't report whether these are running, so use
+      # `ensure` within the block to do so.
+      #
       # NOTE: The configuration is read from the camera first, so that the
       # values preserved are the current ones, rather than the ones held locally
       # (see `#window`). Unsaved changes are kept. If more than the values have
@@ -80,33 +111,39 @@ module GPhoto2
 
         # Values changed before the block, but not saved yet, are restored as
         # such, rather than saved, with the camera getting its own values back
-        unsaved_snapshot = config_snapshot.compact_map do |key, _|
-          widget = self[key]
-          {key, widget.raw_value.to_s} if widget.changed?
+        unsaved_snapshot = config.compact_map do |key, widget|
+          next unless widget.changed?
+          # Settings not given explicitly are left alone
+          next if keys && !config_snapshot.has_key?(key)
+          next if (value = widget.raw_value).nil?
+          {key, value.to_s}
         end.to_h
+
+        saved_keys = Set(String).new
+        restore = -> {
+          begin
+            discard_unsaved(config_snapshot, all: keys.nil?)
+            # Keys given explicitly are restored regardless of being saved
+            restore_config keys ? config_snapshot : config_snapshot.select(saved_keys)
+          ensure
+            restore_unsaved(unsaved_snapshot)
+          end
+        }
 
         raised = false
         begin
-          yield self
+          track_saved_keys(saved_keys) { yield self }
         rescue ex
           raised = true
           # Don't let a failed restore mask the original exception
           begin
-            restore_config(config_snapshot)
+            restore.call
           rescue
-          ensure
-            restore_unsaved(unsaved_snapshot)
           end
           raise ex
         ensure
           # NOTE: `ensure` also covers leaving the block with `break`
-          unless raised
-            begin
-              restore_config(config_snapshot)
-            ensure
-              restore_unsaved(unsaved_snapshot)
-            end
-          end
+          restore.call unless raised
         end
       end
 
@@ -279,6 +316,9 @@ module GPhoto2
         pending = config.select { |_, widget| widget.changed? }
         return false if pending.empty?
 
+        # Recorded upfront, since some might get saved even when it fails
+        @saved_keys.each(&.concat(pending.keys))
+
         begin
           set_config
         rescue ex
@@ -388,28 +428,102 @@ module GPhoto2
         end
       end
 
-      private def restore_config(snapshot : Hash(String, String)) : Nil
-        # Unsaved values don't reflect the camera state, in which case
-        # the values need to be compared with the ones on the camera too
-        diff =
-          if dirty?
-            saved_config { |saved| config_diff(snapshot, saved) }
-          else
-            config_diff(snapshot, config)
-          end
-        return if diff.empty?
+      # Adds the names of the settings saved within the block to *keys*.
+      private def track_saved_keys(keys : Set(String), &)
+        @saved_keys << keys
+        begin
+          yield
+        ensure
+          # Compared by identity, since the sets of the nested calls might be equal
+          @saved_keys.reject!(&.same?(keys))
+        end
+      end
 
+      # Reverts the unsaved changes of the settings to the values of the *snapshot*,
+      # without saving them, since the camera doesn't know about the changes.
+      # With *all*, the changes of the settings missing from the *snapshot* are
+      # reverted as well.
+      private def discard_unsaved(snapshot : Hash(String, String), *, all : Bool) : Nil
+        return unless @window
+
+        outdated = false
+        config.each do |key, widget|
+          next unless widget.changed?
+
+          value = snapshot[key]?
+          next unless value || all
+
+          # The settings missing from the *snapshot* (i.e. appeared within the
+          # block, or without a value before), and the values not valid anymore
+          # (i.e. when the widget changed its type), are read from the camera
+          outdated = true unless value && reapply_value(key, value, flag: false)
+          widget.changed = false
+        end
+        refresh_config { } if outdated
+      end
+
+      # Restores the values of the *snapshot* which differ from the ones on the
+      # camera, expecting no unsaved changes of these (see `#discard_unsaved`).
+      #
+      # NOTE: Settings might come and go, or become read-only, depending on the
+      # others (i.e. the camera mode), or fail to be read while the camera is busy,
+      # so when there are any which can't be restored, it's tried once again
+      # (see *retry*) after restoring the others.
+      private def restore_config(snapshot : Hash(String, String), *, retry : Bool = true) : Nil
+        return if snapshot.empty?
+
+        refresh_config { }
+
+        # Missing settings are never unchanged, even when their value was empty
+        changed = snapshot.reject { |key, value| self[key]?.try(&.raw_value.to_s) == value }
+        diff = changed.select { |key, _| self[key]?.try(&.writable?) }
+        save_restored(diff) unless diff.empty?
+
+        skipped = changed.keys - diff.keys
+        if retry && !skipped.empty? && await_writable(skipped)
+          restore_config(snapshot, retry: false)
+        end
+      end
+
+      # Waits for the settings to become writable on the camera, returning `true`
+      # if any of them did.
+      #
+      # NOTE: Drivers might cache the settings (see `#reload`), and thus report
+      # them as read-only for a while after changing the camera mode.
+      private def await_writable(keys : Array(String)) : Bool
+        writable = 0
+        AWAIT_ATTEMPTS.times do |attempt|
+          sleep Configuration.await_interval unless attempt.zero?
+
+          writable = keys.count { |key| writable_on_camera?(key) }
+          break if writable == keys.size
+        end
+        writable > 0
+      end
+
+      # Returns `true` if the setting *key* is writable on the camera, `false`
+      # when it's not (or is missing), or can't be read at the moment.
+      private def writable_on_camera?(key : String) : Bool
+        !!single_config?(key, optional: true, &.writable?)
+      rescue ex : GPhoto2::Error
+        # Cancelled operations (see `Context#cancel_callback`) must not be retried
+        raise ex if ex.result.cancel?
+        # The camera might be busy, i.e. while switching the mode
+        false
+      end
+
+      # Saves the *diff* only, without the unsaved changes of the other settings.
+      private def save_restored(diff : Hash(String, String)) : Nil
         # Unsaved changes of the other settings must not be saved along with
         # the restored ones (see `#save`), so these are set aside meanwhile
-        reloaded = false
-
-        unrelated = config.select { |key, widget| !diff.has_key?(key) && widget.changed? }
+        unrelated = config.select { |_, widget| widget.changed? }
         unrelated_values = unrelated.transform_values(&.raw_value)
         unrelated.each_value(&.changed = false)
 
+        reloaded = false
         begin
           begin
-            save_values diff, unrelated, unrelated_values
+            save_values diff
           rescue ex : GPhoto2::Error
             # Cancelled operations (see `Context#cancel_callback`) must not be retried
             raise ex if ex.result.cancel?
@@ -417,7 +531,7 @@ module GPhoto2
             reload
             reloaded = true
             # Reloaded settings might be gone (or read-only) as well
-            save_values diff, unrelated, unrelated_values
+            save_values diff
           end
         ensure
           keep_unsaved(unrelated, unrelated_values, reloaded)
@@ -427,37 +541,11 @@ module GPhoto2
       # Sets the *values* once again and saves them, skipping the ones
       # which can't be set anymore (see `#reapply_value`), so that these
       # don't keep the others from being restored.
-      #
-      # The unsaved changes of the skipped ones (i.e. made within the block
-      # of `#preserving_config`, after the setting changed its type) must not
-      # be saved along with the restored ones either, so these are set aside
-      # into *aside* (and *aside_values*), the same way as the unrelated ones
-      # (see `#restore_config`).
-      private def save_values(values : Hash(String, String), aside, aside_values) : Nil
+      private def save_values(values : Hash(String, String)) : Nil
         values.each do |key, value|
-          next if reapply_value(key, value, flag: true)
-          next unless (widget = self[key]?) && widget.changed?
-
-          aside[key] = widget
-          aside_values[key] = widget.raw_value
-          widget.changed = false
+          reapply_value(key, value, flag: true)
         end
         save
-      end
-
-      # Returns the values of the *snapshot* which differ from the ones held
-      # locally, or from the ones in the *saved* configuration.
-      private def config_diff(snapshot : Hash(String, String), saved : Hash(String, CameraWidget::Base)) : Hash(String, String)
-        snapshot.select do |key, value|
-          # Settings might come and go (i.e. depending on the camera mode),
-          # those which are gone (or became read-only, possibly on the camera
-          # only, without being reloaded) can't be restored anymore
-          next false if !(widget = self[key]?) || widget.readonly? ||
-                        !(saved_widget = saved[key]?) || saved_widget.readonly?
-
-          widget.raw_value.to_s != value ||
-            saved_widget.raw_value.to_s != value
-        end
       end
 
       # Sets the *values* as unsaved changes (once again), see `#preserving_config`.
