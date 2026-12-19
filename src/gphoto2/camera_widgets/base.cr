@@ -316,6 +316,36 @@ module GPhoto2
         self.value = other.get_value
       end
 
+      # :nodoc:
+      #
+      # Returns `true` if the *other* widget differs by its value at most,
+      # which is then enough to update this one (see `#load_value_from`).
+      protected def same_definition?(other : Base) : Bool
+        type == other.type && readonly? == other.readonly?
+      end
+
+      # :nodoc:
+      #
+      # Sets the value to the one of the *other* widget (of the same type),
+      # as read from the camera, leaving this one without unsaved changes.
+      #
+      # NOTE: Copied as-is, since the values reported by the camera might
+      # not be accepted by `#value=` (i.e. being infinite).
+      protected def load_value_from(other : Base) : Nil
+        return unless has_value?
+
+        # Large enough for any of the values (`char *`, `float` or `int`)
+        value = Pointer(Void).null
+        other.get_value_ptr pointerof(value)
+        load_value_ptr pointerof(value)
+        self.changed = false
+      end
+
+      # Takes a pointer to the value, as filled in by `#get_value_ptr`.
+      private def load_value_ptr(ptr : Void**) : Nil
+        set_value_ptr ptr
+      end
+
       # Returns `true` if the given *string* is named by the *symbol*,
       # case-insensitively, with underscores standing for spaces as well
       # (i.e. `:auto_iso` for `"Auto ISO"`), since symbols can't hold

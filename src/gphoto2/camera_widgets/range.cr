@@ -115,6 +115,10 @@ module GPhoto2
         (number = other.to_f32?) ? self == number : super
       end
 
+      protected def same_definition?(other : Base) : Bool
+        super && other.is_a?(Range) && get_range == other.get_range
+      end
+
       protected def get_value
         value = uninitialized LibC::Float
         get_value_ptr pointerof(value)
@@ -155,7 +159,7 @@ module GPhoto2
         int.negative? ? int.class.zero - (int + 1) < FLOAT32_MAX_INTEGER : int <= FLOAT32_MAX_INTEGER
       end
 
-      private def get_range
+      protected def get_range
         GPhoto2.check! \
           LibGPhoto2.gp_widget_get_range(self, out min, out max, out inc)
         {min.to_f32, max.to_f32, inc.to_f32}

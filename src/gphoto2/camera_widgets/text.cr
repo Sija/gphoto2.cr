@@ -21,6 +21,11 @@ module GPhoto2
         ptr ? String.new(ptr) : ""
       end
 
+      # Strings are set by the pointer itself, which is null when never set
+      private def load_value_ptr(ptr : Void**) : Nil
+        set_value_ptr(ptr.value || "".to_unsafe.as(Void*))
+      end
+
       protected def set_value(value)
         case value
         when String
