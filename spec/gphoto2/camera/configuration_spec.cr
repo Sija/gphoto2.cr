@@ -396,6 +396,47 @@ module GPhoto2
     end
 
     describe "#preserving_config" do
+      it "restores the values changed on the camera before the block" do
+        with_configured_camera do |camera|
+          camera.config
+          FakeDriver.settings["iso"] = FakeDriver::Setting.new(:radio, "200", %w[100 200 400])
+          camera.preserving_config { camera.update(iso: 400) }
+          FakeDriver.settings["iso"].value.should eq "200"
+        end
+      end
+
+      it "leaves the values changed on the camera before the block alone" do
+        with_configured_camera do |camera|
+          camera.config
+          FakeDriver.settings["owner"] = FakeDriver::Setting.new(:text, "Bob")
+          camera.preserving_config { camera[:iso] = 400 }
+          FakeDriver.settings["owner"].value.should eq "Bob"
+          FakeDriver.settings["iso"].value.should eq "100"
+        end
+      end
+
+      it "restores the values changed on the camera along with their choices" do
+        with_configured_camera do |camera|
+          camera[:owner] = "Jane"
+          FakeDriver.settings["iso"] = FakeDriver::Setting.new(:radio, "800", %w[800 1600])
+          camera.preserving_config(:iso) { camera.update(iso: 1600) }
+          FakeDriver.settings["iso"].value.should eq "800"
+        end
+      end
+
+      it "keeps the widgets returned previously in use" do
+        with_configured_camera do |camera|
+          iso = camera[:iso].as_radio
+          camera.preserving_config do
+            iso.value = "400"
+            camera.save.should be_true
+            FakeDriver.settings["iso"].value.should eq "400"
+          end
+          FakeDriver.settings["iso"].value.should eq "100"
+          iso.value.should eq "100"
+        end
+      end
+
       it "restores the values changed before the block as unsaved ones" do
         with_configured_camera do |camera|
           camera[:owner] = "Jane"

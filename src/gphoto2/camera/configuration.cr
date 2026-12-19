@@ -53,31 +53,37 @@ module GPhoto2
       # Returns the value of the block.
       #
       # Raises `UnknownSettingError` if any of the given *keys* doesn't exist.
+      #
+      # NOTE: The configuration is read from the camera first, so that the
+      # values preserved are the current ones, rather than the ones held locally
+      # (see `#window`). Unsaved changes are kept. If more than the values have
+      # changed on the camera meanwhile (i.e. the choices), the widgets returned
+      # previously are no longer a part of the configuration, see `#[]`.
       def preserving_config(keys : Enumerable(String | Symbol)? = nil, &)
-        config_snapshot =
-          if keys
-            # Unknown keys (i.e. typos) would otherwise go silently unpreserved
-            keys.to_h { |key| {key.to_s, self[key]} }
-          else
-            config
-          end
-
-        config_snapshot =
-          config_snapshot.reduce({} of String => String) do |memo, (key, widget)|
+        # Taken from the camera, since the values held locally might be stale
+        # (i.e. changed on the camera itself, since read)
+        config_snapshot = {} of String => String
+        refresh_config do |saved|
+          # Unknown keys (i.e. typos) would otherwise go silently unpreserved
+          saved = keys.to_h { |key| {key.to_s, fetch_widget(saved, key)} } if keys
+          saved.each do |key, widget|
             # Read-only values (i.e. battery level, or the number of
             # available shots) can't be restored and change on their own.
-            next memo if widget.readonly?
+            next if widget.readonly?
 
             # Use raw values, so that the empty ones (i.e. `None`) are restored too
             unless (value = widget.raw_value).nil?
-              memo[key] = value.to_s
+              config_snapshot[key] = value.to_s
             end
-            memo
           end
+        end
 
         # Values changed before the block, but not saved yet, are restored as
         # such, rather than saved, with the camera getting its own values back
-        unsaved_snapshot = take_unsaved(config_snapshot)
+        unsaved_snapshot = config_snapshot.compact_map do |key, _|
+          widget = self[key]
+          {key, widget.raw_value.to_s} if widget.changed?
+        end.to_h
 
         raised = false
         begin
@@ -140,7 +146,7 @@ module GPhoto2
       # NOTE: The value might be stale, use `#reload` to get the current one
       # (see `#window`).
       def [](key : String | Symbol) : CameraWidget::Base
-        self[key]? || raise UnknownSettingError.new(key.to_s)
+        fetch_widget(config, key)
       end
 
       # :ditto:
@@ -412,26 +418,7 @@ module GPhoto2
         end
       end
 
-      # Replaces the unsaved values in the *snapshot* (see `#preserving_config`)
-      # with the ones on the camera, returning the unsaved values.
-      private def take_unsaved(snapshot : Hash(String, String)) : Hash(String, String)
-        unsaved = snapshot.select { |key, _| self[key].changed? }
-        return unsaved if unsaved.empty?
-
-        saved_config do |saved|
-          unsaved.each_key do |key|
-            if value = saved[key]?.try(&.raw_value)
-              snapshot[key] = value.to_s
-            else
-              # Gone from the camera, so there's nothing to restore it to
-              snapshot.delete(key)
-            end
-          end
-        end
-        unsaved
-      end
-
-      # Sets the *values* as unsaved changes (once again), see `#take_unsaved`.
+      # Sets the *values* as unsaved changes (once again), see `#preserving_config`.
       private def restore_unsaved(values : Hash(String, String)) : Nil
         values.each do |key, value|
           reapply_value(key, value, flag: true)
@@ -473,6 +460,55 @@ module GPhoto2
         true
       rescue InvalidValueError | GPhoto2::Error
         false
+      end
+
+      private def fetch_widget(widgets : Hash(String, CameraWidget::Base), key : String | Symbol) : CameraWidget::Base
+        widgets[key.to_s]? || raise UnknownSettingError.new(key.to_s)
+      end
+
+      # Reads the configuration from the camera, updating the one held locally,
+      # while keeping the unsaved changes. Yields the configuration read,
+      # before it's updated.
+      #
+      # NOTE: The widgets are updated in place, so that the ones returned
+      # previously remain a part of the configuration (and are thus saved by
+      # `#save`), unless there's more to update than the values (i.e. the
+      # choices, which can't be replaced), which takes replacing all of them.
+      private def refresh_config(& : Hash(String, CameraWidget::Base) ->) : Nil
+        saved_window = get_config
+        adopted = false
+        begin
+          saved = saved_window.flatten
+          yield saved
+
+          current = @window ? config : {} of String => CameraWidget::Base
+          kept = current.select { |_, widget| widget.changed? }
+
+          if @window && same_definitions?(current, saved)
+            current.each do |key, widget|
+              widget.load_value_from(saved[key]) unless kept.has_key?(key)
+            end
+          else
+            kept_values = kept.transform_values(&.raw_value)
+
+            @window = saved_window.as(CameraWidget::Window)
+            @config = saved
+            adopted = true
+
+            kept_values.each do |key, value|
+              reapply_value(key, value, flag: true) unless value.nil?
+            end
+          end
+        ensure
+          # Allocated outside of the GC heap, see `#saved_config`
+          saved_window.close unless adopted
+        end
+      end
+
+      private def same_definitions?(widgets, others) : Bool
+        widgets.size == others.size && widgets.all? do |key, widget|
+          (other = others[key]?) && widget.same_definition?(other)
+        end
       end
 
       private def reset : Nil
