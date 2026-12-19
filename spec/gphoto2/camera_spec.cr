@@ -128,6 +128,21 @@ module GPhoto2
           (camera / "DCIM").files.size.should eq 1
         end
       end
+
+      it "drops the configuration" do
+        with_fake_camera do |camera|
+          FakeDriver.settings["iso"] = FakeDriver::Setting.new(:text, "100")
+          camera[:iso] = 400
+          camera.dirty?.should be_true
+
+          camera.exit
+          camera.dirty?.should be_false
+
+          FakeDriver.settings["iso"] = FakeDriver::Setting.new(:text, "800")
+          FakeDriver.install(camera)
+          camera[:iso].value.should eq "800"
+        end
+      end
     end
 
     describe ".open" do

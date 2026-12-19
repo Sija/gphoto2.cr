@@ -216,7 +216,10 @@ module GPhoto2
     # don't need the camera.
     #
     # NOTE: The camera will get reinitialized if you try to access the camera again.
+    # Its configuration will be read again too, so all unsaved changes will be lost.
     def exit : Nil
+      # The camera might change before it's accessed again
+      reset
       _exit if ptr?
     end
 
@@ -227,6 +230,7 @@ module GPhoto2
     # NOTE: The connection to the camera is closed first (see `#exit`), since
     # it holds its port open once initialized (i.e. with its USB device
     # claimed), which would make opening the port once again fail.
+    # All unsaved configuration changes will be lost.
     #
     # To reset given camera's port you can do:
     #
