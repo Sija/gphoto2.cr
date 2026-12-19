@@ -167,6 +167,10 @@ module GPhoto2
       # something else than the values has changed (i.e. the choices), in which
       # case these are no longer a part of the configuration. When reading the
       # configuration fails, it's left as-is, along with the unsaved changes.
+      #
+      # NOTE: Drivers might cache the values on their own, i.e. the PTP one does
+      # so for 2 seconds by default (see the `cachetime` setting of `ptp2` in
+      # `~/.gphoto/settings`), so the recent changes might not be noticed yet.
       def reload : Nil
         refresh_config(discard: true) { }
       end
@@ -191,6 +195,8 @@ module GPhoto2
       # choices, or being read-only), which takes reading the whole configuration.
       # The widgets returned previously are then no longer a part of it, so it's
       # best to use the returned one.
+      #
+      # NOTE: The recent changes might not be noticed yet, see `#reload`.
       def reload(key : String | Symbol) : CameraWidget::Base
         key = key.to_s
 
