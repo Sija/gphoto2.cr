@@ -339,6 +339,116 @@ module GPhoto2
       end
     end
 
+    describe "#reload(key)" do
+      it "reads just the given setting, updating its widget in place" do
+        with_configured_camera do |camera|
+          iso = camera[:iso]
+          FakeDriver.settings["iso"] = FakeDriver::Setting.new(:radio, "400", %w[100 200 400])
+          camera[:iso].value.should eq "100"
+
+          camera.reload(:iso).should be iso
+          iso.value.should eq "400"
+          camera.dirty?.should be_false
+          FakeDriver.calls[:get_config].should eq 1
+          FakeDriver.calls[:get_single_config].should eq 1
+        end
+      end
+
+      it "discards the unsaved change of the given setting only" do
+        with_configured_camera do |camera|
+          camera[:iso] = 400
+          camera[:owner] = "Jane"
+          camera.reload("iso").value.should eq "100"
+
+          camera.save.should be_true
+          FakeDriver.settings["iso"].value.should eq "100"
+          FakeDriver.settings["owner"].value.should eq "Jane"
+        end
+      end
+
+      it "updates the values of all types" do
+        with_configured_camera do |camera|
+          FakeDriver.settings["zoom"] = FakeDriver::Setting.new(:range, "1.5")
+          FakeDriver.settings["datetime"] = FakeDriver::Setting.new(:date, "2020-01-02T03:04:05Z")
+          camera.config
+          FakeDriver.settings["zoom"] = FakeDriver::Setting.new(:range, "2.5")
+          FakeDriver.settings["datetime"] = FakeDriver::Setting.new(:date, "2021-01-02T03:04:05Z")
+          FakeDriver.settings["flash"] = FakeDriver::Setting.new(:toggle, "2")
+          FakeDriver.settings["owner"] = FakeDriver::Setting.new(:text, "")
+
+          camera.reload(:zoom).value.should eq 2.5
+          camera.reload(:datetime).value.should eq Time.utc(2021, 1, 2, 3, 4, 5)
+          camera.reload(:flash).value.should eq 2
+          camera.reload(:owner).raw_value.should eq ""
+          camera.dirty?.should be_false
+          FakeDriver.calls[:get_config].should eq 1
+        end
+      end
+
+      it "updates the choices, keeping the other unsaved changes" do
+        with_configured_camera do |camera|
+          camera[:iso] = 400
+          camera[:owner] = "Jane"
+          FakeDriver.settings["iso"] = FakeDriver::Setting.new(:radio, "800", %w[800 1600])
+
+          camera.reload(:iso).as_radio.choices.should eq %w[800 1600]
+          camera[:iso].value.should eq "800"
+          camera[:owner].value.should eq "Jane"
+          camera.save
+          FakeDriver.settings["iso"].value.should eq "800"
+          FakeDriver.settings["owner"].value.should eq "Jane"
+        end
+      end
+
+      it "updates the read-only flag" do
+        with_configured_camera do |camera|
+          camera.config
+          FakeDriver.settings["owner"] = FakeDriver::Setting.new(:text, "John", readonly: true)
+          camera.reload(:owner).readonly?.should be_true
+        end
+      end
+
+      it "picks up the settings which appeared since" do
+        with_configured_camera do |camera|
+          camera.config
+          FakeDriver.settings["mode"] = FakeDriver::Setting.new(:text, "Auto")
+          camera.reload(:mode).value.should eq "Auto"
+        end
+      end
+
+      it "raises for unknown settings, and the ones gone since" do
+        with_configured_camera do |camera|
+          camera.config
+          FakeDriver.settings.delete("owner")
+          expect_raises(UnknownSettingError, "Unknown setting: owner") { camera.reload(:owner) }
+          camera[:owner]?.should be_nil
+          expect_raises(UnknownSettingError, "Unknown setting: nope") { camera.reload(:nope) }
+        end
+      end
+
+      it "reads the configuration once when not read yet" do
+        with_configured_camera do |camera|
+          camera.reload(:iso).value.should eq "100"
+          FakeDriver.calls[:get_config].should eq 1
+          FakeDriver.calls[:get_single_config].should eq 0
+        end
+      end
+
+      it "reads the whole configuration when the driver fails to report the setting" do
+        with_configured_camera do |camera|
+          camera.config
+          FakeDriver.single_config_untouched = true
+          FakeDriver.settings["owner"] = FakeDriver::Setting.new(:text, "Jane")
+          camera.reload(:owner).value.should eq "Jane"
+
+          FakeDriver.settings.delete("owner")
+          expect_raises(UnknownSettingError, "Unknown setting: owner") do
+            camera.reload(:owner)
+          end
+        end
+      end
+    end
+
     describe "#<<" do
       it "marks configuration as dirty" do
         with_configured_camera do |camera|

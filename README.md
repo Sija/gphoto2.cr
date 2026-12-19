@@ -142,6 +142,9 @@ camera.update({ iso: 200, shutterspeed2: "1/60", "f-number": "f/1.8" })
 # itself (i.e. using its dials), discarding the unsaved ones
 camera.reload
 
+# ...or reload just a single setting
+camera.reload(:iso)
+
 # ...do all of above while preserving camera original configuration
 camera.preserving_config do
   # ...

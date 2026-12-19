@@ -32,6 +32,9 @@ module GPhoto2::FakeDriver
   class_property? fail_set_config = false
   # Whether `get_config` (and `get_single_config`) leaves the widget untouched (and so unset).
   class_property? config_untouched = false
+  # Whether just `get_single_config` leaves the widget untouched, reporting
+  # success regardless (like the PTP driver, when failed to read the value).
+  class_property? single_config_untouched = false
   # Number of the upcoming `set_config` calls to fail.
   class_property set_config_failures = 0
   # Error code returned by the failing `set_config` calls.
@@ -54,6 +57,7 @@ module GPhoto2::FakeDriver
     self.text = "fake text"
     self.fail_set_config = false
     self.config_untouched = false
+    self.single_config_untouched = false
     self.set_config_failures = 0
     self.set_config_error = LibGPhoto2::GP_ERROR_IO
     self.failing_setting = nil
@@ -80,7 +84,9 @@ module GPhoto2::FakeDriver
       FakeDriver.calls[:get_single_config] += 1
       # Gives the callbacks (see `Context#idle_callback`) a chance to run
       LibGPhoto2.gp_context_idle(context)
-      if setting = FakeDriver.settings[String.new(name)]?
+      if FakeDriver.single_config_untouched?
+        LibGPhoto2::GP_OK
+      elsif setting = FakeDriver.settings[String.new(name)]?
         widget.value = FakeDriver.build_widget(String.new(name), setting) unless FakeDriver.config_untouched?
         LibGPhoto2::GP_OK
       else

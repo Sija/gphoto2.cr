@@ -132,6 +132,45 @@ module GPhoto2
         config
       end
 
+      # Reloads the attribute identified by *key* and returns it.
+      #
+      # Unsaved change of the attribute will be lost, while the ones
+      # of the other attributes are kept.
+      #
+      # ```
+      # camera[:iso] # => 800
+      # # ...changed on the camera itself
+      # camera[:iso]        # => 800
+      # camera.reload(:iso) # => 200
+      # camera[:iso]        # => 200
+      # ```
+      #
+      # Raises `UnknownSettingError` if the attribute doesn't exist (anymore).
+      #
+      # NOTE: Only the given attribute is read, if the camera driver supports
+      # that, unless something else than its value has changed (i.e. its
+      # choices, or being read-only), which takes reading the whole configuration.
+      # The widgets returned previously are then no longer a part of it, so it's
+      # best to use the returned one.
+      def reload(key : String | Symbol) : CameraWidget::Base
+        key = key.to_s
+
+        # Without the configuration being read yet, there's nothing to update
+        return self[key] unless @window
+
+        if widget = self[key]?
+          reloaded = single_config?(key, optional: true) do |saved|
+            next false unless widget.same_definition?(saved)
+            widget.load_value_from(saved)
+            true
+          end
+          return widget if reloaded
+        end
+
+        refresh_config(discard: key) { }
+        self[key]
+      end
+
       # Returns the attribute identified by *key*.
       #
       # See: `#config`
@@ -467,14 +506,14 @@ module GPhoto2
       end
 
       # Reads the configuration from the camera, updating the one held locally,
-      # while keeping the unsaved changes. Yields the configuration read,
-      # before it's updated.
+      # while keeping the unsaved changes, except for the one of the setting
+      # named *discard*. Yields the configuration read, before it's updated.
       #
       # NOTE: The widgets are updated in place, so that the ones returned
       # previously remain a part of the configuration (and are thus saved by
       # `#save`), unless there's more to update than the values (i.e. the
       # choices, which can't be replaced), which takes replacing all of them.
-      private def refresh_config(& : Hash(String, CameraWidget::Base) ->) : Nil
+      private def refresh_config(discard : String? = nil, & : Hash(String, CameraWidget::Base) ->) : Nil
         saved_window = get_config
         adopted = false
         begin
@@ -482,7 +521,7 @@ module GPhoto2
           yield saved
 
           current = @window ? config : {} of String => CameraWidget::Base
-          kept = current.select { |_, widget| widget.changed? }
+          kept = current.select { |key, widget| key != discard && widget.changed? }
 
           if @window && same_definitions?(current, saved)
             current.each do |key, widget|
@@ -524,11 +563,13 @@ module GPhoto2
       # NOTE: The widget doesn't belong to the configuration tree (see
       # `#window`) but owns its memory, so it's best to close it after use
       # (or to pass a block, closing it upon return).
-      private def single_config?(name : String) : CameraWidget::Base?
+      #
+      # See `#read_widget` for the *optional* ones.
+      private def single_config?(name : String, *, optional : Bool = false) : CameraWidget::Base?
         # Unknown names are reported as such by the drivers (i.e. PTP),
         # as well as by libgphoto2 itself, for the drivers reading the
         # whole configuration instead.
-        read_widget("the setting: #{name}", :not_supported, :bad_parameters) do |widget|
+        read_widget("the setting: #{name}", :not_supported, :bad_parameters, optional: optional) do |widget|
           LibGPhoto2.gp_camera_get_single_config(self, name, widget, context)
         end
       end
@@ -539,8 +580,8 @@ module GPhoto2
       #
       # NOTE: The widget is closed right away, since it's allocated outside
       # of the GC heap, and therefore doesn't trigger garbage collection.
-      private def single_config?(name : String, &)
-        return unless widget = single_config?(name)
+      private def single_config?(name : String, *, optional : Bool = false, &)
+        return unless widget = single_config?(name, optional: optional)
         begin
           yield widget
         ensure
@@ -570,8 +611,11 @@ module GPhoto2
 
       # Returns the widget filled in by the call made in the block, or `nil`
       # for the *tolerated* errors (see `Context#check?`), raising
-      # when it's not filled in, naming the *subject* read.
-      private def read_widget(subject : String, tolerated : Enumerable(Result) = Slice(Result).empty, & : LibGPhoto2::CameraWidget** -> Int32) : CameraWidget::Base?
+      # when it's not filled in, naming the *subject* read, unless *optional*.
+      #
+      # NOTE: Drivers (i.e. PTP) might report success without filling it in,
+      # when failed to read the value of a single setting.
+      private def read_widget(subject : String, tolerated : Enumerable(Result) = Slice(Result).empty, *, optional : Bool = false, & : LibGPhoto2::CameraWidget** -> Int32) : CameraWidget::Base?
         # Null-initialized (unlike `out` variables), since drivers aren't
         # guaranteed to set it, which would leave it pointing to garbage
         widget = Pointer(LibGPhoto2::CameraWidget).null
@@ -580,6 +624,7 @@ module GPhoto2
           return unless context.check?(rc, &.in?(tolerated))
 
           if widget.null?
+            return if optional
             raise Error.new("Camera did not report #{subject}", :error)
           end
           CameraWidget.factory(widget)
@@ -594,8 +639,8 @@ module GPhoto2
       end
 
       # :ditto:
-      private def read_widget(subject : String, *tolerated : Result, & : LibGPhoto2::CameraWidget** -> Int32) : CameraWidget::Base?
-        read_widget(subject, tolerated) { |widget| yield widget }
+      private def read_widget(subject : String, *tolerated : Result, optional : Bool = false, & : LibGPhoto2::CameraWidget** -> Int32) : CameraWidget::Base?
+        read_widget(subject, tolerated, optional: optional) { |widget| yield widget }
       end
 
       private def set_config
