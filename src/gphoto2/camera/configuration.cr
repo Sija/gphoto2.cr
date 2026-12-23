@@ -123,11 +123,14 @@ module GPhoto2
         restore = -> {
           unrelated_snapshot = {} of String => String
           begin
-            discard_unsaved(config_snapshot, all: keys.nil?)
             # Unsaved changes of the settings not given explicitly are left
-            # alone, but these might get dropped by the restore when read-only
-            # meanwhile (i.e. due to the camera mode), see `#update_config`
-            unrelated_snapshot = unsaved_values if keys
+            # alone, but these might get dropped when reading the configuration
+            # (by the discard, or the restore) while being read-only meanwhile
+            # (i.e. due to the camera mode), see `#update_config`
+            if keys
+              unrelated_snapshot = unsaved_values.reject { |key, _| config_snapshot.has_key?(key) }
+            end
+            discard_unsaved(config_snapshot, all: keys.nil?)
             # Keys given explicitly are restored regardless of being saved
             restore_config keys ? config_snapshot : config_snapshot.select(saved_keys)
           ensure
