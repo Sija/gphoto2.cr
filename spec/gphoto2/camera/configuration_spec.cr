@@ -1326,6 +1326,31 @@ module GPhoto2
         end
       end
 
+      it "keeps the unrelated unsaved changes of the settings writable again after restoring the given keys" do
+        with_configured_camera do |camera|
+          FakeDriver.settings["mode"] = FakeDriver::Setting.new(:radio, "M", %w[M P])
+          FakeDriver.settings["aperture"] = FakeDriver::Setting.new(:radio, "4", %w[4 8])
+          FakeDriver.after_set_config = -> : Nil {
+            # Writable only in the manual mode
+            readonly = FakeDriver.settings["mode"].value != "M"
+            FakeDriver.settings["aperture"] = FakeDriver.settings["aperture"].copy_with(readonly: readonly)
+          }
+          camera[:aperture] = "8"
+          camera.preserving_config(:mode) do
+            # Changed on the camera itself (i.e. using its dial)
+            FakeDriver.settings["mode"] = FakeDriver.settings["mode"].copy_with(value: "P")
+            FakeDriver.settings["aperture"] = FakeDriver.settings["aperture"].copy_with(readonly: true)
+            camera[:owner] = "Jane"
+          end
+          FakeDriver.settings["mode"].value.should eq "M"
+          FakeDriver.settings["aperture"].value.should eq "4"
+          camera[:aperture].value.should eq "8"
+          camera[:aperture].changed?.should be_true
+          camera[:owner].value.should eq "Jane"
+          camera[:owner].changed?.should be_true
+        end
+      end
+
       it "keeps the values failed to be restored as unsaved changes" do
         with_configured_camera do |camera|
           expect_raises(GPhoto2::Error) do

@@ -121,12 +121,17 @@ module GPhoto2
 
         saved_keys = Set(String).new
         restore = -> {
+          unrelated_snapshot = {} of String => String
           begin
             discard_unsaved(config_snapshot, all: keys.nil?)
+            # Unsaved changes of the settings not given explicitly are left
+            # alone, but these might get dropped by the restore when read-only
+            # meanwhile (i.e. due to the camera mode), see `#update_config`
+            unrelated_snapshot = unsaved_values if keys
             # Keys given explicitly are restored regardless of being saved
             restore_config keys ? config_snapshot : config_snapshot.select(saved_keys)
           ensure
-            restore_unsaved(unsaved_snapshot, await: true)
+            restore_unsaved(unsaved_snapshot.merge(unrelated_snapshot), await: true)
           end
         }
 
@@ -434,6 +439,17 @@ module GPhoto2
           end
           widget.changed = true
         end
+      end
+
+      # Returns the raw values of the settings with unsaved changes.
+      private def unsaved_values : Hash(String, String)
+        return {} of String => String unless @window
+
+        config.compact_map do |key, widget|
+          next unless widget.changed?
+          next if (value = widget.raw_value).nil?
+          {key, value.to_s}
+        end.to_h
       end
 
       # Adds the names of the settings saved within the block to *keys*.
