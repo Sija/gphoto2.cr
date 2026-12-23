@@ -383,6 +383,15 @@ module GPhoto2
         end
       end
 
+      it "replaces the widgets when the read-only flag of their section has changed" do
+        with_configured_camera do |camera|
+          camera.window.children.first.readonly?.should be_false
+          FakeDriver.section_readonly = true
+          camera.reload
+          camera.window.children.first.readonly?.should be_true
+        end
+      end
+
       it "replaces the widgets when their labels have changed" do
         with_configured_camera do |camera|
           camera[:owner].label.should eq "owner"

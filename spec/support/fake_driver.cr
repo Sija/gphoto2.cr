@@ -39,6 +39,8 @@ module GPhoto2::FakeDriver
   # Whether just `get_single_config` leaves the widget untouched, reporting
   # success regardless (like the PTP driver, when failed to read the value).
   class_property? single_config_untouched = false
+  # Whether the section holding the settings is read-only.
+  class_property? section_readonly = false
   # Number of the upcoming `get_single_config` calls to fail, reporting
   # the camera as busy.
   class_property single_config_failures = 0
@@ -71,6 +73,7 @@ module GPhoto2::FakeDriver
     self.fail_set_config = false
     self.config_untouched = false
     self.single_config_untouched = false
+    self.section_readonly = false
     self.single_config_failures = 0
     self.set_config_failures = 0
     self.set_config_error = LibGPhoto2::GP_ERROR_IO
@@ -190,6 +193,7 @@ module GPhoto2::FakeDriver
     LibGPhoto2.gp_widget_set_name(window, "main")
     LibGPhoto2.gp_widget_new(CameraWidget::Type::Section, "Settings", out section)
     LibGPhoto2.gp_widget_set_name(section, "settings")
+    LibGPhoto2.gp_widget_set_readonly(section, section_readonly? ? 1 : 0)
     LibGPhoto2.gp_widget_append(window, section)
 
     settings.each do |name, setting|

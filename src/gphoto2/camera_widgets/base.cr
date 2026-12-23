@@ -332,8 +332,13 @@ module GPhoto2
       #
       # Same as `#same_definition?`, but for the whole tree of the widgets,
       # including their order, and the sections these belong to.
+      #
+      # NOTE: The read-only flags of the widgets grouping the others (`Window`
+      # and `Section`) are compared too, since only the grouped ones are
+      # updated in place (see `Camera#config`).
       protected def same_tree?(other : Base) : Bool
         return false unless name == other.name && info == other.info && same_definition?(other)
+        return false if (type.window? || type.section?) && readonly? != other.readonly?
 
         children, other_children = self.children, other.children
         children.size == other_children.size &&
