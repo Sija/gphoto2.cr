@@ -78,9 +78,10 @@ module GPhoto2
       # in the current camera mode, are awaited for a moment once the others are
       # restored, and skipped if still not writable.
       #
-      # NOTE: When saving the restored values fails, these are kept as unsaved
-      # changes (see `#dirty?`), so that the next `#save` (i.e. the one done by
-      # `#capture`) completes the restore.
+      # NOTE: When restoring fails (reading the configuration, or saving the
+      # restored values), these are kept as unsaved changes (see `#dirty?`),
+      # so that the next `#save` (i.e. the one done by `#capture`) completes
+      # the restore.
       #
       # NOTE: Actions (i.e. `bulb` or `movie`) are not stopped when leaving the
       # block, since drivers don't report whether these are running, so use
@@ -527,7 +528,15 @@ module GPhoto2
       private def restore_config(snapshot : Hash(String, String), *, retry : Bool = true) : Nil
         return if snapshot.empty?
 
-        refresh_config
+        begin
+          refresh_config
+        rescue ex
+          # Which of the values differ from the ones on the camera can't be
+          # told, so all of them are kept as unsaved changes, completing the
+          # restore with the next `#save` (see `#preserving_config`)
+          restore_unsaved(snapshot)
+          raise ex
+        end
 
         # Missing settings are never unchanged, even when their value was empty
         changed = snapshot.reject { |key, value| self[key]?.try(&.raw_value.to_s) == value }

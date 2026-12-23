@@ -945,6 +945,25 @@ module GPhoto2
         end
       end
 
+      it "keeps the original values as unsaved changes when reading the configuration fails before restoring" do
+        with_configured_camera do |camera|
+          expect_raises(GPhoto2::Error) do
+            camera.preserving_config do
+              camera.update(owner: "Jane")
+              camera[:owner] = "Unsaved"
+              # i.e. the camera being busy
+              FakeDriver.config_untouched = true
+            end
+          end
+          FakeDriver.config_untouched = false
+          FakeDriver.settings["owner"].value.should eq "Jane"
+          camera.dirty?.should be_true
+          camera[:owner].value.should eq "John"
+          camera.save.should be_true
+          FakeDriver.settings["owner"].value.should eq "John"
+        end
+      end
+
       it "does not retry restoring the original values when cancelled" do
         with_configured_camera do |camera|
           error = expect_raises(GPhoto2::Error) do
