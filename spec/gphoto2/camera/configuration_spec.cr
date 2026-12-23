@@ -1360,6 +1360,18 @@ module GPhoto2
         end
       end
 
+      it "drops the unsaved changes of the settings not given when the connection is closed within the block" do
+        with_configured_camera do |camera|
+          camera[:owner] = "Jane"
+          camera.preserving_config(:iso) do
+            camera.exit
+            FakeDriver.install(camera)
+          end
+          camera[:owner].value.should eq "John"
+          camera.dirty?.should be_false
+        end
+      end
+
       it "keeps the values failed to be restored as unsaved changes" do
         with_configured_camera do |camera|
           expect_raises(GPhoto2::Error) do
