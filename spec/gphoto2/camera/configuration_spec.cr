@@ -964,6 +964,24 @@ module GPhoto2
         end
       end
 
+      it "keeps the unsaved changes made before the block over the original values when restoring fails" do
+        with_configured_camera do |camera|
+          camera[:iso] = "200"
+          expect_raises(GPhoto2::Error) do
+            camera.preserving_config do
+              camera.update(iso: "400")
+              # Both the restore attempts fail
+              FakeDriver.set_config_failures = 2
+            end
+          end
+          FakeDriver.settings["iso"].value.should eq "400"
+          camera[:iso].value.should eq "200"
+          camera[:iso].changed?.should be_true
+          camera.save.should be_true
+          FakeDriver.settings["iso"].value.should eq "200"
+        end
+      end
+
       it "does not retry restoring the original values when cancelled" do
         with_configured_camera do |camera|
           error = expect_raises(GPhoto2::Error) do
