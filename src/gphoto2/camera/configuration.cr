@@ -172,9 +172,9 @@ module GPhoto2
       # ```
       #
       # NOTE: The widgets returned previously are updated as well, unless
-      # something else than the values and read-only flags has changed (i.e.
-      # the choices), in which case these are no longer a part of the
-      # configuration. When reading the
+      # something else than the values and read-only flags of the settings has
+      # changed (i.e. the choices, or the read-only flags of the sections), in
+      # which case these are no longer a part of the configuration. When reading the
       # configuration fails, it's left as-is, along with the unsaved changes.
       #
       # NOTE: Drivers might cache the values on their own, i.e. the PTP one does
