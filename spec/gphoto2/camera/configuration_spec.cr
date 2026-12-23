@@ -1358,6 +1358,21 @@ module GPhoto2
         end
       end
 
+      it "discards the changes left unsaved of the given settings, read-only before the block" do
+        with_configured_camera do |camera|
+          FakeDriver.settings["owner"] = FakeDriver.settings["owner"].copy_with(readonly: true)
+          camera.preserving_config(:owner) do
+            # i.e. a setting writable only in some of the camera modes
+            FakeDriver.settings["owner"] = FakeDriver.settings["owner"].copy_with(readonly: false)
+            camera.reload
+            camera[:owner] = "Jane"
+          end
+          camera.dirty?.should be_false
+          camera[:owner].value.should eq "John"
+          FakeDriver.calls[:set_config].should eq 0
+        end
+      end
+
       it "discards the changes left unsaved of the settings appeared within the block" do
         with_configured_camera do |camera|
           camera.preserving_config do
