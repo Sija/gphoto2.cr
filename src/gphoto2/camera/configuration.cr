@@ -130,9 +130,15 @@ module GPhoto2
             if keys
               unrelated_snapshot = unsaved_values.reject { |key, _| config_snapshot.has_key?(key) }
             end
-            discard_unsaved(config_snapshot, all: keys.nil?)
+            outdated = discard_unsaved(config_snapshot, all: keys.nil?)
             # Keys given explicitly are restored regardless of being saved
-            restore_config keys ? config_snapshot : config_snapshot.select(saved_keys)
+            restored = keys ? config_snapshot : config_snapshot.select(saved_keys)
+            if restored.empty?
+              refresh_config if outdated
+            else
+              # Reads the configuration first anyway
+              restore_config restored
+            end
           ensure
             restore_unsaved(unsaved_snapshot.merge(unrelated_snapshot), await: true)
           end
@@ -470,8 +476,11 @@ module GPhoto2
       # without saving them, since the camera doesn't know about the changes.
       # With *all*, the changes of the settings missing from the *snapshot* are
       # reverted as well.
-      private def discard_unsaved(snapshot : Hash(String, String), *, all : Bool) : Nil
-        return unless @window
+      #
+      # Returns `true` if any of the settings couldn't be reverted locally, and
+      # thus need to be read from the camera (see `#refresh_config`).
+      private def discard_unsaved(snapshot : Hash(String, String), *, all : Bool) : Bool
+        return false unless @window
 
         outdated = false
         config.each do |key, widget|
@@ -486,7 +495,7 @@ module GPhoto2
           outdated = true unless value && reapply_value(key, value, flag: false)
           widget.changed = false
         end
-        refresh_config if outdated
+        outdated
       end
 
       # Restores the values of the *snapshot* which differ from the ones on the

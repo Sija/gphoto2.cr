@@ -1332,6 +1332,23 @@ module GPhoto2
         end
       end
 
+      it "reads the configuration once, discarding the changes left unsaved of the settings appeared within the block before restoring the others" do
+        with_configured_camera do |camera|
+          reads = 0
+          camera.preserving_config do
+            camera.update(iso: "400")
+            FakeDriver.settings["mode"] = FakeDriver::Setting.new(:radio, "M", %w[M P])
+            camera.reload
+            camera[:mode] = "P"
+            reads = FakeDriver.calls[:get_config]
+          end
+          (FakeDriver.calls[:get_config] - reads).should eq 1
+          FakeDriver.settings["iso"].value.should eq "100"
+          camera.dirty?.should be_false
+          camera[:mode].value.should eq "M"
+        end
+      end
+
       it "restores the unsaved changes made before the block to the settings writable again after restoring the others" do
         with_configured_camera do |camera|
           FakeDriver.settings["mode"] = FakeDriver::Setting.new(:radio, "M", %w[M P])
