@@ -474,9 +474,12 @@ module GPhoto2
             restore_config restored, given_up: given_up
           end
         rescue ex
+          # Cancelled operations (see `Context#cancel_callback`) must not be
+          # followed by awaiting the settings once again
+          cancelled = ex.is_a?(GPhoto2::Error) && ex.result.cancel?
           # Don't let a cancelled await mask the failed restore
           begin
-            restore_unsaved(unsaved.merge(unrelated), await: true, awaited: given_up)
+            restore_unsaved(unsaved.merge(unrelated), await: !cancelled, awaited: given_up)
           rescue
           end
           raise ex

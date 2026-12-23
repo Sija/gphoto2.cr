@@ -1018,6 +1018,25 @@ module GPhoto2
         end
       end
 
+      it "doesn't await the settings of the unsaved changes made before the block when cancelled while restoring" do
+        with_configured_camera do |camera|
+          camera[:iso] = "200"
+          single_reads = 0
+          error = expect_raises(GPhoto2::Error) do
+            camera.preserving_config do
+              camera.update(iso: "400")
+              # i.e. a setting writable only in some of the camera modes
+              FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: true)
+              FakeDriver.single_config_failures = 1
+              FakeDriver.single_config_error = LibGPhoto2::GP_ERROR_CANCEL
+              single_reads = FakeDriver.calls[:get_single_config]
+            end
+          end
+          error.result.should eq Result::CANCEL
+          (FakeDriver.calls[:get_single_config] - single_reads).should eq 1
+        end
+      end
+
       it "doesn't let the cancellation while awaiting the settings of the unsaved changes made before the block mask the failed restore" do
         with_configured_camera do |camera|
           camera[:owner] = "Jane"
