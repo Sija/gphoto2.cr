@@ -41,9 +41,10 @@ module GPhoto2::FakeDriver
   class_property? single_config_untouched = false
   # Whether the section holding the settings is read-only.
   class_property? section_readonly = false
-  # Number of the upcoming `get_single_config` calls to fail, reporting
-  # the camera as busy.
+  # Number of the upcoming `get_single_config` calls to fail.
   class_property single_config_failures = 0
+  # Error code returned by the failing `get_single_config` calls.
+  class_property single_config_error = LibGPhoto2::GP_ERROR_CAMERA_BUSY
   # Number of the upcoming `set_config` calls to fail.
   class_property set_config_failures = 0
   # Error code returned by the failing `set_config` calls.
@@ -75,6 +76,7 @@ module GPhoto2::FakeDriver
     self.single_config_untouched = false
     self.section_readonly = false
     self.single_config_failures = 0
+    self.single_config_error = LibGPhoto2::GP_ERROR_CAMERA_BUSY
     self.set_config_failures = 0
     self.set_config_error = LibGPhoto2::GP_ERROR_IO
     self.failing_setting = nil
@@ -109,7 +111,7 @@ module GPhoto2::FakeDriver
       LibGPhoto2.gp_context_idle(context)
       if FakeDriver.single_config_failures > 0
         FakeDriver.single_config_failures -= 1
-        LibGPhoto2::GP_ERROR_CAMERA_BUSY
+        FakeDriver.single_config_error
       elsif FakeDriver.single_config_untouched?
         LibGPhoto2::GP_OK
       elsif setting = FakeDriver.settings[String.new(name)]?
