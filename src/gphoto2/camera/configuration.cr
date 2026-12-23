@@ -518,14 +518,17 @@ module GPhoto2
       # NOTE: Drivers might cache the settings (see `#reload`), and thus report
       # them as read-only for a while after changing the camera mode.
       private def await_writable(keys : Array(String)) : Bool
-        writable = 0
+        pending = keys.dup
         AWAIT_ATTEMPTS.times do |attempt|
           sleep Configuration.await_interval unless attempt.zero?
 
-          writable = keys.count { |key| writable_on_camera?(key) }
-          break if writable == keys.size
+          # Settings found writable aren't checked again, since each check
+          # takes reading the whole configuration with some of the drivers
+          # (the ones not supporting reading a single setting)
+          pending.reject! { |key| writable_on_camera?(key) }
+          break if pending.empty?
         end
-        writable > 0
+        pending.size < keys.size
       end
 
       # Returns `true` if the setting *key* is writable on the camera, `false`

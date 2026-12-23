@@ -1188,6 +1188,38 @@ module GPhoto2
         end
       end
 
+      it "doesn't check the settings found writable again, while awaiting the others" do
+        with_configured_camera do |camera|
+          FakeDriver.settings["mode"] = FakeDriver::Setting.new(:radio, "M", %w[M P])
+          single_reads = 0
+          camera.preserving_config do
+            camera.update(iso: "400", owner: "Jane", mode: "P")
+            # i.e. the settings writable only in the manual mode
+            FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: true)
+            FakeDriver.settings["owner"] = FakeDriver.settings["owner"].copy_with(readonly: true)
+
+            reads = 0
+            FakeDriver.after_set_config = -> : Nil {
+              if FakeDriver.settings["mode"].value == "M"
+                FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: false)
+                reads = 0
+              end
+            }
+            FakeDriver.before_get_config = -> : Nil {
+              # Writable again, but noticed only after a couple of reads
+              if FakeDriver.settings["mode"].value == "M" && (reads += 1) == 3
+                FakeDriver.settings["owner"] = FakeDriver.settings["owner"].copy_with(readonly: false)
+              end
+            }
+            single_reads = FakeDriver.calls[:get_single_config]
+          end
+          FakeDriver.settings["iso"].value.should eq "100"
+          FakeDriver.settings["owner"].value.should eq "John"
+          # Both checked at first, then just the owner
+          (FakeDriver.calls[:get_single_config] - single_reads).should eq 3
+        end
+      end
+
       it "doesn't await the read-only settings with the original values" do
         with_configured_camera do |camera|
           camera.preserving_config(:iso, :owner) do
