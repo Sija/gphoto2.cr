@@ -1365,7 +1365,7 @@ module GPhoto2
 
       it "retries the restore a bounded number of times, when the settings keep being reported differently" do
         with_configured_camera do |camera|
-          reads = 0
+          reads = single_reads = 0
           camera.preserving_config do
             camera.update(iso: "400")
             # Read-only when reading the whole configuration, but writable
@@ -1376,10 +1376,13 @@ module GPhoto2
               FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: readonly)
             }
             reads = FakeDriver.calls[:get_config]
+            single_reads = FakeDriver.calls[:get_single_config]
           end
           FakeDriver.settings["iso"].value.should eq "400"
           # Once per each of the settings to restore (just the ISO), and once more
           (FakeDriver.calls[:get_config] - reads).should eq 2
+          # Awaited before retrying only, not once out of the retries
+          (FakeDriver.calls[:get_single_config] - single_reads).should eq 1
         end
       end
 

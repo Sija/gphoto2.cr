@@ -561,7 +561,8 @@ module GPhoto2
         return if snapshot.empty?
 
         # Bounded, in case the settings keep changing each other back
-        (snapshot.size + 1).times do
+        attempts = snapshot.size + 1
+        attempts.times do |attempt|
           begin
             refresh_config
           rescue ex
@@ -581,7 +582,8 @@ module GPhoto2
           end
 
           skipped = changed.keys - diff.keys
-          return if skipped.empty?
+          # Not awaited once out of the attempts, with no restore to follow
+          return if skipped.empty? || attempt == attempts - 1
           return unless await_writable(skipped, budget)
         end
       end
