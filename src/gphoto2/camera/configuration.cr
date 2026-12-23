@@ -588,23 +588,24 @@ module GPhoto2
         end
       end
 
-      # Waits for the settings to become writable on the camera, returning `true`
-      # as soon as any of them did (since restoring these might make the others
-      # writable as well), or `false` once the *budget* is used up.
+      # Waits for the settings to become writable on the camera, returning the
+      # name of the first one found writable, as soon as any of them did (since
+      # restoring it might make the others writable as well), or `nil` once the
+      # *budget* is used up.
       #
       # NOTE: Drivers might cache the settings (see `#reload`), and thus report
       # them as read-only for a while after changing the camera mode.
-      private def await_writable(keys : Array(String), budget : AwaitBudget) : Bool
+      private def await_writable(keys : Array(String), budget : AwaitBudget) : String?
         loop do
           # Settings found not writable aren't checked again until awaited,
           # since each check takes reading the whole configuration with some
           # of the drivers (the ones not supporting reading a single setting)
           keys.each do |key|
             next if budget.unwritable.includes?(key)
-            return true if writable_on_camera?(key)
+            return key if writable_on_camera?(key)
             budget.unwritable << key
           end
-          return false unless budget.take
+          return unless budget.take
           sleep Configuration.await_interval
         end
       end
@@ -668,11 +669,19 @@ module GPhoto2
         begin
           # Awaited for as long as any of them become writable, since these
           # might do so at different times, bounded in case the settings keep
-          # being reported writable on their own, but not along with the others
+          # being reported writable, but not anymore once reloaded
           skipped.size.times do
-            return unless await_writable(skipped.keys, await)
-            refresh_config
-            skipped.reject! { |key, value| reapply_value(key, value, flag: true) }
+            return unless key = await_writable(skipped.keys, await)
+            begin
+              # Just the setting found writable is read, rather than the
+              # whole configuration, unless more than its value and read-only
+              # flag have changed (see `#reload`), the others being awaited
+              reload(key)
+            rescue UnknownSettingError
+              # Gone meanwhile, and so not found writable anymore
+              next
+            end
+            skipped.reject! { |name, value| reapply_value(name, value, flag: true) }
             return if skipped.empty?
           end
         rescue ex : GPhoto2::Error
