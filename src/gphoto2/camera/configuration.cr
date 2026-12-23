@@ -111,12 +111,9 @@ module GPhoto2
 
         # Values changed before the block, but not saved yet, are restored as
         # such, rather than saved, with the camera getting its own values back
-        unsaved_snapshot = config.compact_map do |key, widget|
-          next unless widget.changed?
-          # Settings not given explicitly are left alone
-          next if keys && !config_snapshot.has_key?(key)
-          next if (value = widget.raw_value).nil?
-          {key, value.to_s}
+        unsaved_snapshot = config_snapshot.compact_map do |key, _|
+          widget = self[key]
+          {key, widget.raw_value.to_s} if widget.changed?
         end.to_h
 
         saved_keys = Set(String).new
@@ -164,8 +161,9 @@ module GPhoto2
       # ```
       #
       # NOTE: The widgets returned previously are updated as well, unless
-      # something else than the values has changed (i.e. the choices), in which
-      # case these are no longer a part of the configuration. When reading the
+      # something else than the values and read-only flags has changed (i.e.
+      # the choices), in which case these are no longer a part of the
+      # configuration. When reading the
       # configuration fails, it's left as-is, along with the unsaved changes.
       #
       # NOTE: Drivers might cache the values on their own, i.e. the PTP one does
@@ -191,8 +189,8 @@ module GPhoto2
       # Raises `UnknownSettingError` if the attribute doesn't exist (anymore).
       #
       # NOTE: Only the given attribute is read, if the camera driver supports
-      # that, unless something else than its value has changed (i.e. its
-      # choices, or being read-only), which takes reading the whole configuration.
+      # that, unless something else than its value and read-only flag has
+      # changed (i.e. its choices), which takes reading the whole configuration.
       # The widgets returned previously are then no longer a part of it, so it's
       # best to use the returned one.
       #
@@ -206,6 +204,7 @@ module GPhoto2
         if widget = self[key]?
           reloaded = single_config?(key, optional: true) do |saved|
             next false unless widget.same_definition?(saved)
+            widget.load_readonly_from(saved)
             widget.load_value_from(saved)
             true
           end
@@ -629,8 +628,9 @@ module GPhoto2
       #
       # NOTE: The widgets are updated in place, so that the ones returned
       # previously remain a part of the configuration (and are thus saved by
-      # `#save`), unless there's more to update than the values (i.e. the
-      # choices, which can't be replaced), which takes replacing all of them.
+      # `#save`), unless there's more to update than the values and read-only
+      # flags (i.e. the choices, which can't be replaced), which takes
+      # replacing all of them.
       private def update_config(saved_window, saved, discard) : Nil
         unless @window
           @window, @config = saved_window, saved
@@ -643,7 +643,12 @@ module GPhoto2
 
         if same_definitions?(config, saved)
           config.each do |key, widget|
-            widget.load_value_from(saved[key]) unless kept.has_key?(key)
+            other = saved[key]
+            widget.load_readonly_from(other)
+            # Unsaved changes of the read-only settings (i.e. in the current
+            # camera mode) can't be saved, see `#reapply_value`
+            next if kept.has_key?(key) && widget.writable?
+            widget.load_value_from(other)
           end
           return
         end

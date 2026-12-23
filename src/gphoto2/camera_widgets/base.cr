@@ -318,10 +318,24 @@ module GPhoto2
 
       # :nodoc:
       #
-      # Returns `true` if the *other* widget differs by its value at most,
-      # which is then enough to update this one (see `#load_value_from`).
+      # Returns `true` if the *other* widget differs by its value and read-only
+      # flag at most, which is then enough to update this one (see
+      # `#load_value_from` and `#load_readonly_from`).
       protected def same_definition?(other : Base) : Bool
-        type == other.type && readonly? == other.readonly?
+        type == other.type
+      end
+
+      # :nodoc:
+      #
+      # Sets the read-only flag to the one of the *other* widget,
+      # as read from the camera.
+      protected def load_readonly_from(other : Base) : Nil
+        readonly = other.readonly?
+        return if readonly == readonly?
+
+        GPhoto2.check! \
+          LibGPhoto2.gp_widget_set_readonly(self, readonly ? 1 : 0)
+        @readonly = readonly
       end
 
       # :nodoc:

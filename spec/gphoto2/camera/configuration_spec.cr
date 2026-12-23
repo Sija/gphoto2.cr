@@ -422,11 +422,17 @@ module GPhoto2
         end
       end
 
-      it "updates the read-only flag" do
+      it "updates the read-only flag in place" do
         with_configured_camera do |camera|
-          camera.config
+          owner = camera[:owner]
           FakeDriver.settings["owner"] = FakeDriver::Setting.new(:text, "John", readonly: true)
-          camera.reload(:owner).readonly?.should be_true
+          camera.reload(:owner).should be owner
+          owner.readonly?.should be_true
+
+          FakeDriver.settings["owner"] = FakeDriver::Setting.new(:text, "John")
+          camera.reload(:owner).should be owner
+          owner.readonly?.should be_false
+          FakeDriver.calls[:get_config].should eq 1
         end
       end
 
@@ -566,6 +572,33 @@ module GPhoto2
           end
           FakeDriver.settings["iso"].value.should eq "100"
           iso.value.should eq "100"
+        end
+      end
+
+      it "keeps the widgets returned previously in use when they became read-only" do
+        with_configured_camera do |camera|
+          owner, iso = camera[:owner], camera[:iso]
+          camera[:owner] = "Jane"
+          camera[:iso] = "200"
+          # i.e. a setting writable only in some of the camera modes
+          FakeDriver.settings["owner"] = FakeDriver::Setting.new(:text, "Joe", readonly: true)
+          camera.preserving_config { }
+          camera[:owner].should be owner
+          owner.readonly?.should be_true
+          owner.value.should eq "Joe"
+          owner.changed?.should be_false
+          camera[:iso].should be iso
+          iso.value.should eq "200"
+          iso.changed?.should be_true
+
+          FakeDriver.settings["owner"] = FakeDriver::Setting.new(:text, "Joe")
+          camera.reload
+          camera[:owner].should be owner
+          owner.readonly?.should be_false
+          camera[:owner] = "Jane"
+          camera.save.should be_true
+          FakeDriver.settings["owner"].value.should eq "Jane"
+          FakeDriver.settings["iso"].value.should eq "100"
         end
       end
 
@@ -1201,25 +1234,6 @@ module GPhoto2
           camera.dirty?.should be_false
           camera[:mode].value.should eq "M"
           FakeDriver.calls[:set_config].should eq 0
-        end
-      end
-
-      it "restores the unsaved changes made before the block to the settings appeared within it" do
-        with_configured_camera do |camera|
-          FakeDriver.settings["mode"] = FakeDriver::Setting.new(:radio, "M", %w[M P])
-          FakeDriver.settings["owner"] = FakeDriver::Setting.new(:text, "John", readonly: true)
-          camera.reload
-          # Changed on the widget directly, being read-only (thus not preserved)
-          camera[:owner].value = "Jane"
-
-          camera.preserving_config do
-            FakeDriver.settings["owner"] = FakeDriver::Setting.new(:text, "John")
-            camera.reload(:owner)
-            camera[:owner] = "Joe"
-          end
-          camera[:owner].value.should eq "Jane"
-          camera[:owner].changed?.should be_true
-          FakeDriver.settings["owner"].value.should eq "John"
         end
       end
 
