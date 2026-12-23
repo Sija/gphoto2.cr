@@ -81,7 +81,8 @@ module GPhoto2
       # NOTE: When restoring fails (reading the configuration, or saving the
       # restored values), these are kept as unsaved changes (see `#dirty?`),
       # so that the next `#save` (i.e. the one done by `#capture`) completes
-      # the restore.
+      # the restore. The unsaved changes made before the block take precedence
+      # though (see below), being the ones meant to be saved eventually.
       #
       # NOTE: Actions (i.e. `bulb` or `movie`) are not stopped when leaving the
       # block, since drivers don't report whether these are running, so use
