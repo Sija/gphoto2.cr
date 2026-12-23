@@ -217,8 +217,9 @@ module GPhoto2
     #
     # NOTE: The camera will get reinitialized if you try to access the camera again.
     # Its configuration will be read again too, so all unsaved changes will be lost,
-    # except for the ones made before the running `#preserving_config` block,
-    # which are set again when leaving it.
+    # except for the ones of the settings preserved by the running
+    # `#preserving_config` block (all of them, unless the keys are given),
+    # made before it, which are set again when leaving it.
     def exit : Nil
       # The camera might change before it's accessed again
       reset
