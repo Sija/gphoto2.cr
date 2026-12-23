@@ -348,6 +348,26 @@ module GPhoto2
         end
       end
 
+      it "replaces the widgets when their order has changed" do
+        with_configured_camera do |camera|
+          camera.config.keys.first.should eq "iso"
+          iso = FakeDriver.settings.delete("iso").not_nil!
+          FakeDriver.settings["iso"] = iso
+          camera.reload
+          camera.config.keys.last.should eq "iso"
+          camera.window.children.first.children.last.name.should eq "iso"
+        end
+      end
+
+      it "replaces the widgets when their labels have changed" do
+        with_configured_camera do |camera|
+          camera[:owner].label.should eq "owner"
+          FakeDriver.settings["owner"] = FakeDriver.settings["owner"].copy_with(label: "Owner Name")
+          camera.reload
+          camera[:owner].label.should eq "Owner Name"
+        end
+      end
+
       it "keeps the unsaved changes when reading fails" do
         with_configured_camera do |camera|
           camera[:owner] = "Jane"

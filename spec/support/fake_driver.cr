@@ -9,7 +9,9 @@ module GPhoto2::FakeDriver
     type : CameraWidget::Type,
     value : String = "",
     choices : Array(String) = [] of String,
-    readonly : Bool = false
+    readonly : Bool = false,
+    # Label of the widget, its name when `nil`.
+    label : String? = nil
 
   # Event definition, *path* is used for file/folder events.
   record FakeEvent,
@@ -196,7 +198,7 @@ module GPhoto2::FakeDriver
 
   # :nodoc:
   def build_widget(name : String, setting : Setting) : LibGPhoto2::CameraWidget*
-    LibGPhoto2.gp_widget_new(setting.type, name, out widget)
+    LibGPhoto2.gp_widget_new(setting.type, setting.label || name, out widget)
     LibGPhoto2.gp_widget_set_name(widget, name)
     LibGPhoto2.gp_widget_set_readonly(widget, setting.readonly ? 1 : 0)
     setting.choices.each do |choice|
