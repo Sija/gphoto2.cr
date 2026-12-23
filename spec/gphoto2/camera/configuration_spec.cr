@@ -1611,6 +1611,59 @@ module GPhoto2
         end
       end
 
+      it "restores the unsaved changes made before the block to the settings writable again at different times" do
+        with_configured_camera do |camera|
+          camera[:iso] = "200"
+          camera[:owner] = "Jane"
+          camera.preserving_config do
+            # i.e. settings writable only in some of the camera modes
+            FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: true)
+            FakeDriver.settings["owner"] = FakeDriver.settings["owner"].copy_with(readonly: true)
+            camera.reload
+
+            reads = 0
+            FakeDriver.before_get_config = -> : Nil {
+              case reads += 1
+              when 1
+                FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: false)
+              when 4
+                FakeDriver.settings["owner"] = FakeDriver.settings["owner"].copy_with(readonly: false)
+              end
+            }
+          end
+          camera[:iso].changed?.should be_true
+          camera[:owner].changed?.should be_true
+          camera.save.should be_true
+          FakeDriver.settings["iso"].value.should eq "200"
+          FakeDriver.settings["owner"].value.should eq "Jane"
+        end
+      end
+
+      it "awaits the settings of the unsaved changes made before the block a bounded number of times, when these keep being reported differently" do
+        with_configured_camera do |camera|
+          camera[:owner] = "Jane"
+          reads = single_reads = 0
+          camera.preserving_config do
+            # i.e. a setting writable only in some of the camera modes
+            FakeDriver.settings["owner"] = FakeDriver.settings["owner"].copy_with(readonly: true)
+            camera.reload
+
+            # Writable when reading the single setting, but read-only
+            # when reading the whole configuration, every time
+            readonly = true
+            FakeDriver.before_get_config = -> : Nil {
+              readonly = !readonly
+              FakeDriver.settings["owner"] = FakeDriver.settings["owner"].copy_with(readonly: readonly)
+            }
+            reads = FakeDriver.calls[:get_config]
+            single_reads = FakeDriver.calls[:get_single_config]
+          end
+          # Once per each of the settings awaited (just the owner)
+          (FakeDriver.calls[:get_single_config] - single_reads).should eq 1
+          (FakeDriver.calls[:get_config] - reads).should eq 1
+        end
+      end
+
       it "keeps the unsaved changes made before the block when the connection is closed within it" do
         with_configured_camera do |camera|
           camera[:owner] = "Jane"

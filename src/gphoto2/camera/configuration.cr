@@ -666,13 +666,18 @@ module GPhoto2
         # Best effort, since it's called on the way out of `#preserving_config`,
         # unless cancelled (see `Context#cancel_callback`), which is reported
         begin
-          return unless await_writable(skipped.keys, await)
-          refresh_config
+          # Awaited for as long as any of them become writable, since these
+          # might do so at different times, bounded in case the settings keep
+          # being reported writable on their own, but not along with the others
+          skipped.size.times do
+            return unless await_writable(skipped.keys, await)
+            refresh_config
+            skipped.reject! { |key, value| reapply_value(key, value, flag: true) }
+            return if skipped.empty?
+          end
         rescue ex : GPhoto2::Error
           raise ex if ex.result.cancel?
-          return
         end
-        restore_unsaved(skipped)
       end
 
       # Marks the *widgets* as changed again, or (when the configuration has
