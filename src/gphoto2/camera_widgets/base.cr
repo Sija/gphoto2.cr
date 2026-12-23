@@ -325,7 +325,19 @@ module GPhoto2
       # flag at most, which is then enough to update this one (see
       # `#load_value_from` and `#load_readonly_from`).
       protected def same_definition?(other : Base) : Bool
-        type == other.type
+        type == other.type && label == other.label
+      end
+
+      # :nodoc:
+      #
+      # Same as `#same_definition?`, but for the whole tree of the widgets,
+      # including their order, and the sections these belong to.
+      protected def same_tree?(other : Base) : Bool
+        return false unless name == other.name && info == other.info && same_definition?(other)
+
+        children, other_children = self.children, other.children
+        children.size == other_children.size &&
+          children.zip(other_children).all? { |child, other_child| child.same_tree?(other_child) }
       end
 
       # :nodoc:

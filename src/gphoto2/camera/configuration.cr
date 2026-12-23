@@ -686,7 +686,7 @@ module GPhoto2
           discard != true && discard != key && widget.changed?
         end
 
-        if same_definitions?(config, saved)
+        if window.same_tree?(saved_window)
           config.each do |key, widget|
             other = saved[key]
             widget.load_readonly_from(other)
@@ -705,12 +705,6 @@ module GPhoto2
 
         kept_values.each do |key, value|
           reapply_value(key, value, flag: true) unless value.nil?
-        end
-      end
-
-      private def same_definitions?(widgets, others) : Bool
-        widgets.size == others.size && widgets.all? do |key, widget|
-          (other = others[key]?) && widget.same_definition?(other)
         end
       end
 
