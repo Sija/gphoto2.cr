@@ -1737,6 +1737,7 @@ module GPhoto2
         with_configured_camera do |camera|
           camera[:iso] = "200"
           camera[:owner] = "Jane"
+          full_reads = 0
           camera.preserving_config do
             # i.e. settings writable only in some of the camera modes
             FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: true)
@@ -1752,7 +1753,10 @@ module GPhoto2
                 FakeDriver.settings["owner"] = FakeDriver.settings["owner"].copy_with(readonly: false)
               end
             }
+            full_reads = FakeDriver.calls[:get_config]
           end
+          # Just the settings found writable are reloaded
+          (FakeDriver.calls[:get_config] - full_reads).should eq 0
           camera[:iso].changed?.should be_true
           camera[:owner].changed?.should be_true
           camera.save.should be_true
@@ -1761,7 +1765,35 @@ module GPhoto2
         end
       end
 
-      it "awaits the settings of the unsaved changes made before the block a bounded number of times, when these keep being reported differently" do
+      it "skips the settings of the unsaved changes made before the block gone once found writable" do
+        with_configured_camera do |camera|
+          camera[:iso] = "200"
+          camera[:owner] = "Jane"
+          camera.preserving_config do
+            # i.e. settings writable only in some of the camera modes
+            FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: true)
+            FakeDriver.settings["owner"] = FakeDriver.settings["owner"].copy_with(readonly: true)
+            camera.reload
+
+            reads = 0
+            FakeDriver.before_get_config = -> : Nil {
+              case reads += 1
+              when 1
+                FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: false)
+                FakeDriver.settings["owner"] = FakeDriver.settings["owner"].copy_with(readonly: false)
+              when 2
+                # Gone right before being reloaded
+                FakeDriver.settings.delete("iso")
+              end
+            }
+          end
+          camera[:iso]?.should be_nil
+          camera[:owner].value.should eq "Jane"
+          camera[:owner].changed?.should be_true
+        end
+      end
+
+      it "awaits the settings of the unsaved changes made before the block a bounded number of times, when these keep being reported writable, but not once reloaded" do
         with_configured_camera do |camera|
           camera[:owner] = "Jane"
           reads = single_reads = 0
@@ -1770,8 +1802,7 @@ module GPhoto2
             FakeDriver.settings["owner"] = FakeDriver.settings["owner"].copy_with(readonly: true)
             camera.reload
 
-            # Writable when reading the single setting, but read-only
-            # when reading the whole configuration, every time
+            # Writable when awaited, but read-only once reloaded, every time
             readonly = true
             FakeDriver.before_get_config = -> : Nil {
               readonly = !readonly
@@ -1780,9 +1811,11 @@ module GPhoto2
             reads = FakeDriver.calls[:get_config]
             single_reads = FakeDriver.calls[:get_single_config]
           end
-          # Once per each of the settings awaited (just the owner)
-          (FakeDriver.calls[:get_single_config] - single_reads).should eq 1
-          (FakeDriver.calls[:get_config] - reads).should eq 1
+          # Awaited, and reloaded once per each of the settings awaited
+          # (just the owner), without reading the whole configuration
+          (FakeDriver.calls[:get_single_config] - single_reads).should eq 2
+          (FakeDriver.calls[:get_config] - reads).should eq 0
+          camera[:owner].changed?.should be_false
         end
       end
 
