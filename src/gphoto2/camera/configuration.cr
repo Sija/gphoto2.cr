@@ -527,7 +527,7 @@ module GPhoto2
       # others (i.e. the camera mode), or fail to be read while the camera is busy,
       # so when there are any which can't be restored, it's tried once again
       # (see *retry*) after restoring the others. The ones still not writable
-      # by then are added to *given_up*.
+      # by then, with nothing saved since awaiting them, are added to *given_up*.
       private def restore_config(snapshot : Hash(String, String), *, given_up : Set(String), retry : Bool = true) : Nil
         return if snapshot.empty?
 
@@ -551,7 +551,9 @@ module GPhoto2
 
         if retry && await_writable(skipped)
           restore_config(snapshot, given_up: given_up, retry: false)
-        else
+        elsif retry || diff.empty?
+          # Awaited since the last save, which could have made these writable
+          # (i.e. the camera mode), unlike the one just done (if any)
           given_up.concat(skipped)
         end
       end

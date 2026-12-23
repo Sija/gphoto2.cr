@@ -1280,6 +1280,37 @@ module GPhoto2
         end
       end
 
+      it "awaits the settings of the unsaved changes made before the block, writable again after retrying the restore" do
+        with_configured_camera do |camera|
+          FakeDriver.settings["mode"] = FakeDriver::Setting.new(:radio, "M", %w[M P])
+          camera[:iso] = "200"
+          camera.preserving_config do
+            camera.update(iso: "400", mode: "P")
+            # Reported as read-only by the driver cache for a while
+            FakeDriver.settings["mode"] = FakeDriver.settings["mode"].copy_with(readonly: true)
+            # i.e. a setting writable only in the manual mode
+            FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: true)
+
+            reads = 0
+            FakeDriver.before_get_config = -> : Nil {
+              if (reads += 1) == 3
+                FakeDriver.settings["mode"] = FakeDriver.settings["mode"].copy_with(readonly: false)
+              end
+            }
+            FakeDriver.after_set_config = -> : Nil {
+              if FakeDriver.settings["mode"].value == "M"
+                FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: false)
+              end
+            }
+          end
+          FakeDriver.settings["mode"].value.should eq "M"
+          camera[:iso].value.should eq "200"
+          camera[:iso].changed?.should be_true
+          camera.save.should be_true
+          FakeDriver.settings["iso"].value.should eq "200"
+        end
+      end
+
       it "doesn't check the settings found writable again, while awaiting the others" do
         with_configured_camera do |camera|
           FakeDriver.settings["mode"] = FakeDriver::Setting.new(:radio, "M", %w[M P])
