@@ -1267,6 +1267,26 @@ module GPhoto2
         end
       end
 
+      it "restores the unsaved changes made before the block to the settings writable again after restoring the others" do
+        with_configured_camera do |camera|
+          FakeDriver.settings["mode"] = FakeDriver::Setting.new(:radio, "M", %w[M P])
+          FakeDriver.settings["aperture"] = FakeDriver::Setting.new(:radio, "4", %w[4 8])
+          FakeDriver.after_set_config = -> : Nil {
+            # Writable only in the manual mode
+            readonly = FakeDriver.settings["mode"].value != "M"
+            FakeDriver.settings["aperture"] = FakeDriver.settings["aperture"].copy_with(readonly: readonly)
+          }
+          camera[:aperture] = "8"
+          camera.preserving_config do
+            camera.update(aperture: "4", mode: "P")
+          end
+          FakeDriver.settings["mode"].value.should eq "M"
+          FakeDriver.settings["aperture"].value.should eq "4"
+          camera[:aperture].value.should eq "8"
+          camera[:aperture].changed?.should be_true
+        end
+      end
+
       it "keeps the values failed to be restored as unsaved changes" do
         with_configured_camera do |camera|
           expect_raises(GPhoto2::Error) do

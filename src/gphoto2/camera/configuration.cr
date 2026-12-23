@@ -124,7 +124,7 @@ module GPhoto2
             # Keys given explicitly are restored regardless of being saved
             restore_config keys ? config_snapshot : config_snapshot.select(saved_keys)
           ensure
-            restore_unsaved(unsaved_snapshot)
+            restore_unsaved(unsaved_snapshot, await: true)
           end
         }
 
@@ -553,10 +553,23 @@ module GPhoto2
       end
 
       # Sets the *values* as unsaved changes (once again), see `#preserving_config`.
-      private def restore_unsaved(values : Hash(String, String)) : Nil
-        values.each do |key, value|
-          reapply_value(key, value, flag: true)
+      #
+      # With *await*, the settings which can't be set are awaited for (see
+      # `#await_writable`), since these might become writable again along with
+      # the ones just restored (i.e. the camera mode), unnoticed locally yet.
+      private def restore_unsaved(values : Hash(String, String), *, await : Bool = false) : Nil
+        skipped = values.reject { |key, value| reapply_value(key, value, flag: true) }
+        return if !await || skipped.empty?
+
+        # Best effort, since it's called on the way out of `#preserving_config`,
+        # possibly failed, whose exception must not be masked
+        begin
+          return unless await_writable(skipped.keys)
+          refresh_config
+        rescue GPhoto2::Error
+          return
         end
+        restore_unsaved(skipped)
       end
 
       # Marks the *widgets* as changed again, or (when the configuration has
