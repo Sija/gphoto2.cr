@@ -1323,10 +1323,92 @@ module GPhoto2
             }
           end
           FakeDriver.settings["mode"].value.should eq "M"
+          FakeDriver.settings["iso"].value.should eq "100"
           camera[:iso].value.should eq "200"
           camera[:iso].changed?.should be_true
           camera.save.should be_true
           FakeDriver.settings["iso"].value.should eq "200"
+        end
+      end
+
+      [nil, %w[iso mode]].each do |keys|
+        it "restores the settings writable again after retrying the restore#{" of the given keys" if keys}" do
+          with_configured_camera do |camera|
+            FakeDriver.settings["mode"] = FakeDriver::Setting.new(:radio, "M", %w[M P])
+            camera.preserving_config(keys) do
+              camera.update(iso: "400", mode: "P")
+              # Reported as read-only by the driver cache for a while
+              FakeDriver.settings["mode"] = FakeDriver.settings["mode"].copy_with(readonly: true)
+              # i.e. a setting writable only in the manual mode
+              FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: true)
+
+              reads = 0
+              FakeDriver.before_get_config = -> : Nil {
+                if (reads += 1) == 3
+                  FakeDriver.settings["mode"] = FakeDriver.settings["mode"].copy_with(readonly: false)
+                end
+              }
+              FakeDriver.after_set_config = -> : Nil {
+                if FakeDriver.settings["mode"].value == "M"
+                  FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: false)
+                end
+              }
+            end
+            FakeDriver.settings["mode"].value.should eq "M"
+            FakeDriver.settings["iso"].value.should eq "100"
+            camera[:iso].value.should eq "100"
+            camera[:iso].writable?.should be_true
+            camera.dirty?.should be_false
+          end
+        end
+      end
+
+      it "retries the restore a bounded number of times, when the settings keep being reported differently" do
+        with_configured_camera do |camera|
+          reads = 0
+          camera.preserving_config do
+            camera.update(iso: "400")
+            # Read-only when reading the whole configuration, but writable
+            # when reading the single setting, every time
+            readonly = false
+            FakeDriver.before_get_config = -> : Nil {
+              readonly = !readonly
+              FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: readonly)
+            }
+            reads = FakeDriver.calls[:get_config]
+          end
+          FakeDriver.settings["iso"].value.should eq "400"
+          # Once per each of the settings to restore (just the ISO), and once more
+          (FakeDriver.calls[:get_config] - reads).should eq 2
+        end
+      end
+
+      it "awaits the settings for the same time at most since the last one restored, through all of the restore" do
+        with_configured_camera do |camera|
+          FakeDriver.settings["mode"] = FakeDriver::Setting.new(:radio, "M", %w[M P])
+          camera[:iso] = "200"
+          single_reads = 0
+          camera.preserving_config do
+            camera.update(iso: "400", mode: "P")
+            # Reported as read-only by the driver cache for a while
+            FakeDriver.settings["mode"] = FakeDriver.settings["mode"].copy_with(readonly: true)
+            # i.e. a setting writable only in some other mode
+            FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: true)
+
+            reads = 0
+            FakeDriver.before_get_config = -> : Nil {
+              if (reads += 1) == 3
+                FakeDriver.settings["mode"] = FakeDriver.settings["mode"].copy_with(readonly: false)
+              end
+            }
+            single_reads = FakeDriver.calls[:get_single_config]
+          end
+          FakeDriver.settings["mode"].value.should eq "M"
+          FakeDriver.settings["iso"].value.should eq "400"
+          # Both checked until the mode is found writable, then the ISO once
+          # per each of the attempts (see `AWAIT_ATTEMPTS`) after restoring it,
+          # and not anymore when setting the unsaved changes once again
+          (FakeDriver.calls[:get_single_config] - single_reads).should eq 2 + 6
         end
       end
 
@@ -1357,8 +1439,8 @@ module GPhoto2
           end
           FakeDriver.settings["iso"].value.should eq "100"
           FakeDriver.settings["owner"].value.should eq "John"
-          # Both checked at first, then just the owner
-          (FakeDriver.calls[:get_single_config] - single_reads).should eq 3
+          # The ISO once (restored right away), then just the owner
+          (FakeDriver.calls[:get_single_config] - single_reads).should eq 4
         end
       end
 

@@ -11,6 +11,31 @@ module GPhoto2
       # Time between the checks for the settings to become writable.
       class_property await_interval : Time::Span = 500.milliseconds
 
+      # Intervals left to await the settings to become writable (see
+      # `#await_writable`), shared by all of the phases of the restore (see
+      # `#restore_preserved`), so that these don't add up, and renewed by saving
+      # the restored values, which might make the others writable (i.e. the
+      # camera mode).
+      private class AwaitBudget
+        @intervals : Int32 = AWAIT_ATTEMPTS - 1
+        # Settings found not writable, with nothing saved nor awaited since,
+        # which are thus not checked again until then
+        getter unwritable = Set(String).new
+
+        def renew : Nil
+          @intervals = AWAIT_ATTEMPTS - 1
+          unwritable.clear
+        end
+
+        # Takes one of the intervals, if any are left, returning `true` if so.
+        def take : Bool
+          return false unless @intervals.positive?
+          @intervals -= 1
+          unwritable.clear
+          true
+        end
+      end
+
       # Names of the settings saved within each of the running
       # `#preserving_config` blocks (which might be nested).
       @saved_keys = [] of Set(String)
@@ -75,8 +100,9 @@ module GPhoto2
       # these are given (the other settings are left alone).
       #
       # NOTE: Settings which can't be restored at first, i.e. being read-only
-      # in the current camera mode, are awaited for a moment once the others are
-      # restored, and skipped if still not writable.
+      # in the current camera mode, are awaited once the others are restored,
+      # for up to 2.5 seconds since the last one restored, and skipped if still
+      # not writable.
       #
       # NOTE: When restoring fails (reading the configuration, or saving the
       # restored values), these are kept as unsaved changes (see `#dirty?`),
@@ -455,7 +481,7 @@ module GPhoto2
       # before the block once again.
       private def restore_preserved(snapshot : Hash(String, String), unsaved : Hash(String, String), saved_keys : Set(String), given_keys : Set(String)?) : Nil
         unrelated = {} of String => String
-        given_up = Set(String).new
+        budget = AwaitBudget.new
         begin
           # Unsaved changes of the settings not given explicitly are left
           # alone, but these might get dropped when reading the configuration
@@ -471,7 +497,7 @@ module GPhoto2
             refresh_config if outdated
           else
             # Reads the configuration first anyway
-            restore_config restored, given_up: given_up
+            restore_config restored, budget: budget
           end
         rescue ex
           # Cancelled operations (see `Context#cancel_callback`) must not be
@@ -479,12 +505,12 @@ module GPhoto2
           cancelled = ex.is_a?(GPhoto2::Error) && ex.result.cancel?
           # Don't let a cancelled await mask the failed restore
           begin
-            restore_unsaved(unsaved.merge(unrelated), await: !cancelled, awaited: given_up)
+            restore_unsaved(unsaved.merge(unrelated), await: (budget unless cancelled))
           rescue
           end
           raise ex
         end
-        restore_unsaved(unsaved.merge(unrelated), await: true, awaited: given_up)
+        restore_unsaved(unsaved.merge(unrelated), await: budget)
       end
 
       # Adds the names of the settings saved within the block to *keys*.
@@ -528,56 +554,57 @@ module GPhoto2
       #
       # NOTE: Settings might come and go, or become read-only, depending on the
       # others (i.e. the camera mode), or fail to be read while the camera is busy,
-      # so when there are any which can't be restored, it's tried once again
-      # (see *retry*) after restoring the others. The ones still not writable
-      # by then, with nothing saved since awaiting them, are added to *given_up*.
-      private def restore_config(snapshot : Hash(String, String), *, given_up : Set(String), retry : Bool = true) : Nil
+      # so when there are any which can't be restored, these are awaited (see
+      # *budget*), and the restore is tried again for as long as any of them
+      # become writable (i.e. once the camera mode is restored).
+      private def restore_config(snapshot : Hash(String, String), *, budget : AwaitBudget) : Nil
         return if snapshot.empty?
 
-        begin
-          refresh_config
-        rescue ex
-          # Which of the values differ from the ones on the camera can't be
-          # told, so all of them are kept as unsaved changes, completing the
-          # restore with the next `#save` (see `#preserving_config`)
-          restore_unsaved(snapshot)
-          raise ex
-        end
+        # Bounded, in case the settings keep changing each other back
+        (snapshot.size + 1).times do
+          begin
+            refresh_config
+          rescue ex
+            # Which of the values differ from the ones on the camera can't be
+            # told, so all of them are kept as unsaved changes, completing the
+            # restore with the next `#save` (see `#preserving_config`)
+            restore_unsaved(snapshot)
+            raise ex
+          end
 
-        # Missing settings are never unchanged, even when their value was empty
-        changed = snapshot.reject { |key, value| self[key]?.try(&.raw_value.to_s) == value }
-        diff = changed.select { |key, _| self[key]?.try(&.writable?) }
-        save_restored(diff) unless diff.empty?
+          # Missing settings are never unchanged, even when their value was empty
+          changed = snapshot.reject { |key, value| self[key]?.try(&.raw_value.to_s) == value }
+          diff = changed.select { |key, _| self[key]?.try(&.writable?) }
+          unless diff.empty?
+            save_restored(diff)
+            budget.renew
+          end
 
-        skipped = changed.keys - diff.keys
-        return if skipped.empty?
-
-        if retry && await_writable(skipped)
-          restore_config(snapshot, given_up: given_up, retry: false)
-        elsif retry || diff.empty?
-          # Awaited since the last save, which could have made these writable
-          # (i.e. the camera mode), unlike the one just done (if any)
-          given_up.concat(skipped)
+          skipped = changed.keys - diff.keys
+          return if skipped.empty?
+          return unless await_writable(skipped, budget)
         end
       end
 
       # Waits for the settings to become writable on the camera, returning `true`
-      # if any of them did.
+      # as soon as any of them did (since restoring these might make the others
+      # writable as well), or `false` once the *budget* is used up.
       #
       # NOTE: Drivers might cache the settings (see `#reload`), and thus report
       # them as read-only for a while after changing the camera mode.
-      private def await_writable(keys : Array(String)) : Bool
-        pending = keys.dup
-        AWAIT_ATTEMPTS.times do |attempt|
-          sleep Configuration.await_interval unless attempt.zero?
-
-          # Settings found writable aren't checked again, since each check
-          # takes reading the whole configuration with some of the drivers
-          # (the ones not supporting reading a single setting)
-          pending.reject! { |key| writable_on_camera?(key) }
-          break if pending.empty?
+      private def await_writable(keys : Array(String), budget : AwaitBudget) : Bool
+        loop do
+          # Settings found not writable aren't checked again until awaited,
+          # since each check takes reading the whole configuration with some
+          # of the drivers (the ones not supporting reading a single setting)
+          keys.each do |key|
+            next if budget.unwritable.includes?(key)
+            return true if writable_on_camera?(key)
+            budget.unwritable << key
+          end
+          return false unless budget.take
+          sleep Configuration.await_interval
         end
-        pending.size < keys.size
       end
 
       # Returns `true` if the setting *key* is writable on the camera, `false`
@@ -629,20 +656,15 @@ module GPhoto2
       #
       # With *await*, the settings which can't be set are awaited for (see
       # `#await_writable`), since these might become writable again along with
-      # the ones just restored (i.e. the camera mode), unnoticed locally yet,
-      # except for the ones *awaited* already (see `#restore_config`), since
-      # nothing has been saved since then, which could make them writable.
-      private def restore_unsaved(values : Hash(String, String), *, await : Bool = false, awaited : Set(String)? = nil) : Nil
+      # the ones just restored (i.e. the camera mode), unnoticed locally yet.
+      private def restore_unsaved(values : Hash(String, String), *, await : AwaitBudget? = nil) : Nil
         skipped = values.reject { |key, value| reapply_value(key, value, flag: true) }
         return if !await || skipped.empty?
-
-        pending = awaited ? skipped.keys.reject { |key| awaited.includes?(key) } : skipped.keys
-        return if pending.empty?
 
         # Best effort, since it's called on the way out of `#preserving_config`,
         # unless cancelled (see `Context#cancel_callback`), which is reported
         begin
-          return unless await_writable(pending)
+          return unless await_writable(skipped.keys, await)
           refresh_config
         rescue ex : GPhoto2::Error
           raise ex if ex.result.cancel?
