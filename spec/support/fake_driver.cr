@@ -11,7 +11,9 @@ module GPhoto2::FakeDriver
     choices : Array(String) = [] of String,
     readonly : Bool = false,
     # Label of the widget, its name when `nil`.
-    label : String? = nil
+    label : String? = nil,
+    # Minimum, maximum and increment of the range widgets.
+    range : {Float32, Float32, Float32}? = nil
 
   # Event definition, *path* is used for file/folder events.
   record FakeEvent,
@@ -203,6 +205,9 @@ module GPhoto2::FakeDriver
     LibGPhoto2.gp_widget_set_readonly(widget, setting.readonly ? 1 : 0)
     setting.choices.each do |choice|
       LibGPhoto2.gp_widget_add_choice(widget, choice)
+    end
+    if range = setting.range
+      LibGPhoto2.gp_widget_set_range(widget, *range)
     end
     CameraWidget.factory(widget, owned: false).value = setting.value unless setting.value.empty?
     LibGPhoto2.gp_widget_set_changed(widget, 0)
