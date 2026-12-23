@@ -69,7 +69,10 @@ module GPhoto2
       end
 
       # Returns `true` if the widget has readonly flag set.
-      getter? readonly : Bool do
+      #
+      # NOTE: Not memoized, since it's updated when reloading the configuration
+      # (see `Camera#reload`), possibly through another wrapper of the widget.
+      def readonly? : Bool
         # Any non-zero value is truthy in C
         get_readonly != 0
       end
@@ -335,7 +338,6 @@ module GPhoto2
 
         GPhoto2.check! \
           LibGPhoto2.gp_widget_set_readonly(self, readonly ? 1 : 0)
-        @readonly = readonly
       end
 
       # :nodoc:

@@ -422,6 +422,16 @@ module GPhoto2
         end
       end
 
+      it "updates the read-only flag of all of the wrappers of the widget" do
+        with_configured_camera do |camera|
+          owner = camera.window.flatten["owner"]
+          owner.readonly?.should be_false
+          FakeDriver.settings["owner"] = FakeDriver::Setting.new(:text, "John", readonly: true)
+          camera.reload(:owner).readonly?.should be_true
+          owner.readonly?.should be_true
+        end
+      end
+
       it "updates the read-only flag in place" do
         with_configured_camera do |camera|
           owner = camera[:owner]
