@@ -1311,6 +1311,21 @@ module GPhoto2
         end
       end
 
+      it "keeps the unsaved changes made before the block when the connection is closed within it" do
+        with_configured_camera do |camera|
+          camera[:owner] = "Jane"
+          camera.preserving_config do
+            camera.exit
+            camera.dirty?.should be_false
+            # The stubs are gone along with the driver
+            FakeDriver.install(camera)
+          end
+          camera[:owner].value.should eq "Jane"
+          camera.save.should be_true
+          FakeDriver.settings["owner"].value.should eq "Jane"
+        end
+      end
+
       it "keeps the values failed to be restored as unsaved changes" do
         with_configured_camera do |camera|
           expect_raises(GPhoto2::Error) do
