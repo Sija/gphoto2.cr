@@ -464,9 +464,15 @@ module GPhoto2
             # Reads the configuration first anyway
             restore_config restored
           end
-        ensure
-          restore_unsaved(unsaved.merge(unrelated), await: true)
+        rescue ex
+          # Don't let a cancelled await mask the failed restore
+          begin
+            restore_unsaved(unsaved.merge(unrelated), await: true)
+          rescue
+          end
+          raise ex
         end
+        restore_unsaved(unsaved.merge(unrelated), await: true)
       end
 
       # Adds the names of the settings saved within the block to *keys*.
@@ -603,11 +609,12 @@ module GPhoto2
         return if !await || skipped.empty?
 
         # Best effort, since it's called on the way out of `#preserving_config`,
-        # possibly failed, whose exception must not be masked
+        # unless cancelled (see `Context#cancel_callback`), which is reported
         begin
           return unless await_writable(skipped.keys)
           refresh_config
-        rescue GPhoto2::Error
+        rescue ex : GPhoto2::Error
+          raise ex if ex.result.cancel?
           return
         end
         restore_unsaved(skipped)
