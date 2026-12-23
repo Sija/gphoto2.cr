@@ -116,7 +116,9 @@ module GPhoto2
       end
 
       protected def same_definition?(other : Base) : Bool
-        super && other.is_a?(Range) && get_range == other.get_range
+        # NaN bounds or increments (see `#choices`) never equal themselves
+        super && other.is_a?(Range) &&
+          get_range.zip(other.get_range).all? { |a, b| a == b || (a.nan? && b.nan?) }
       end
 
       protected def get_value

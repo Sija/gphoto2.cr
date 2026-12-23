@@ -348,6 +348,30 @@ module GPhoto2
         end
       end
 
+      it "updates the range widgets with NaN increment in place" do
+        with_configured_camera do |camera|
+          FakeDriver.settings["zoom"] = FakeDriver::Setting.new(:range, "1", range: {1f32, 3f32, Float32::NAN})
+          camera.reload
+          zoom = camera[:zoom]
+          FakeDriver.settings["zoom"] = FakeDriver.settings["zoom"].copy_with(value: "3")
+          camera.reload
+          camera[:zoom].should be zoom
+          zoom.value.should eq 3
+        end
+      end
+
+      it "replaces the range widgets when their range has changed" do
+        with_configured_camera do |camera|
+          FakeDriver.settings["zoom"] = FakeDriver::Setting.new(:range, "1", range: {1f32, 3f32, 1f32})
+          camera.reload
+          zoom = camera[:zoom]
+          FakeDriver.settings["zoom"] = FakeDriver.settings["zoom"].copy_with(range: {1f32, 5f32, 1f32})
+          camera.reload
+          camera[:zoom].should_not be zoom
+          camera[:zoom].as_range.range.should eq 1f32..5f32
+        end
+      end
+
       it "replaces the widgets when their order has changed" do
         with_configured_camera do |camera|
           camera.config.keys.first.should eq "iso"
