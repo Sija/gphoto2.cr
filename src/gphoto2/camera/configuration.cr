@@ -71,7 +71,8 @@ module GPhoto2
       # restored, so the ones changed by the camera itself (i.e. using its dials,
       # or due to the other setting being saved) are left alone. The given *keys*
       # are restored regardless of what has changed them. Changes left unsaved
-      # within the block are discarded.
+      # within the block are discarded, only the ones of the given *keys* when
+      # these are given (the other settings are left alone).
       #
       # NOTE: Settings which can't be restored at first, i.e. being read-only
       # in the current camera mode, are awaited for a moment once the others are
@@ -547,9 +548,7 @@ module GPhoto2
       # which can't be set anymore (see `#reapply_value`), so that these
       # don't keep the others from being restored.
       private def save_values(values : Hash(String, String)) : Nil
-        values.each do |key, value|
-          reapply_value(key, value, flag: true)
-        end
+        restore_unsaved(values)
         save
       end
 
