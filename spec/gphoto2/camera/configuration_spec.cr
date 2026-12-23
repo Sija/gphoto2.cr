@@ -1264,6 +1264,22 @@ module GPhoto2
         end
       end
 
+      it "doesn't await the settings of the unsaved changes made before the block, given up when restoring" do
+        with_configured_camera do |camera|
+          camera[:iso] = "200"
+          single_reads = 0
+          camera.preserving_config do
+            camera.update(iso: "400")
+            # i.e. a setting writable only in some of the camera modes
+            FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: true)
+            single_reads = FakeDriver.calls[:get_single_config]
+          end
+          FakeDriver.settings["iso"].value.should eq "400"
+          # Awaited once, for all of the attempts (see `AWAIT_ATTEMPTS`)
+          (FakeDriver.calls[:get_single_config] - single_reads).should eq 6
+        end
+      end
+
       it "doesn't check the settings found writable again, while awaiting the others" do
         with_configured_camera do |camera|
           FakeDriver.settings["mode"] = FakeDriver::Setting.new(:radio, "M", %w[M P])
