@@ -121,27 +121,7 @@ module GPhoto2
 
         saved_keys = Set(String).new
         restore = -> {
-          unrelated_snapshot = {} of String => String
-          begin
-            # Unsaved changes of the settings not given explicitly are left
-            # alone, but these might get dropped when reading the configuration
-            # (by the discard, or the restore) while being read-only meanwhile
-            # (i.e. due to the camera mode), see `#update_config`
-            if keys
-              unrelated_snapshot = unsaved_values.reject { |key, _| config_snapshot.has_key?(key) }
-            end
-            outdated = discard_unsaved(config_snapshot, all: keys.nil?)
-            # Keys given explicitly are restored regardless of being saved
-            restored = keys ? config_snapshot : config_snapshot.select(saved_keys)
-            if restored.empty?
-              refresh_config if outdated
-            else
-              # Reads the configuration first anyway
-              restore_config restored
-            end
-          ensure
-            restore_unsaved(unsaved_snapshot.merge(unrelated_snapshot), await: true)
-          end
+          restore_preserved(config_snapshot, unsaved_snapshot, saved_keys, explicit: !keys.nil?)
         }
 
         raised = false
@@ -459,6 +439,34 @@ module GPhoto2
           next if (value = widget.raw_value).nil?
           {key, value.to_s}
         end.to_h
+      end
+
+      # Restores the *snapshot* taken by `#preserving_config`, all of it when
+      # the keys are given (*explicit*), otherwise just the settings saved
+      # within the block (*saved_keys*), and sets the *unsaved* changes made
+      # before the block once again.
+      private def restore_preserved(snapshot : Hash(String, String), unsaved : Hash(String, String), saved_keys : Set(String), *, explicit : Bool) : Nil
+        unrelated = {} of String => String
+        begin
+          # Unsaved changes of the settings not given explicitly are left
+          # alone, but these might get dropped when reading the configuration
+          # (by the discard, or the restore) while being read-only meanwhile
+          # (i.e. due to the camera mode), see `#update_config`
+          if explicit
+            unrelated = unsaved_values.reject { |key, _| snapshot.has_key?(key) }
+          end
+          outdated = discard_unsaved(snapshot, all: !explicit)
+          # Keys given explicitly are restored regardless of being saved
+          restored = explicit ? snapshot : snapshot.select(saved_keys)
+          if restored.empty?
+            refresh_config if outdated
+          else
+            # Reads the configuration first anyway
+            restore_config restored
+          end
+        ensure
+          restore_unsaved(unsaved.merge(unrelated), await: true)
+        end
       end
 
       # Adds the names of the settings saved within the block to *keys*.
