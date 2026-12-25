@@ -456,8 +456,8 @@ module GPhoto2
       # Flags the *widgets* whose values didn't make it to the camera
       # as changed again, so that they're saved by the next `#save`.
       #
-      # Returns the names of the ones which might have been saved, being
-      # all of them, unless their values on the camera can be told.
+      # Returns the names of the ones which might have been saved, including
+      # the ones whose values on the camera can't be told (i.e. missing).
       #
       # NOTE: Drivers (i.e. PTP, for Canon EOS cameras) clear the flags of
       # the widgets they failed to save too, without telling which ones
@@ -477,10 +477,13 @@ module GPhoto2
 
         saved = [] of String
         widgets.each do |key, widget|
-          # Missing ones (i.e. gone meanwhile) haven't been saved either
-          if !saved_values || saved_values[key] == widget.raw_value.to_s
+          # Missing ones (i.e. left out by the driver for a while) might have
+          # been saved as well, and so are flagged again, along with the ones
+          # which haven't been saved
+          saved_value = saved_values.try(&.[key])
+          if saved_value.nil? || saved_value == widget.raw_value.to_s
             saved << key
-            next if saved_values
+            next if saved_value
           end
           widget.changed = true unless widget.changed?
         end

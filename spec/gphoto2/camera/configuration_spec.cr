@@ -1089,6 +1089,34 @@ module GPhoto2
         end
       end
 
+      it "restores the settings attempted to be saved within the block when saving fails, and these are missing from the values on the camera" do
+        with_configured_camera do |camera|
+          camera.preserving_config do
+            # Stops saving the rest, with the ISO saved before
+            FakeDriver.failing_setting = "owner"
+            # Left out by the driver for a while, when telling which got saved
+            iso = nil
+            FakeDriver.before_get_config = -> : Nil {
+              if left_out = iso
+                FakeDriver.settings["iso"] = left_out
+                FakeDriver.before_get_config = nil
+              else
+                iso = FakeDriver.settings.delete("iso")
+              end
+            }
+            expect_raises(GPhoto2::Error) do
+              camera.update(iso: "400", owner: "Jane")
+            end
+            FakeDriver.failing_setting = nil
+            # The write outcome can't be told, so it's kept to be retried
+            camera[:iso].changed?.should be_true
+          end
+          FakeDriver.settings["iso"].value.should eq "100"
+          camera[:iso].value.should eq "100"
+          camera.dirty?.should be_false
+        end
+      end
+
       it "restores all of the settings attempted to be saved within the block when saving fails, and the values on the camera can't be told" do
         with_configured_camera do |camera|
           camera.preserving_config do
