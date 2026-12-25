@@ -978,6 +978,35 @@ module GPhoto2
         end
       end
 
+      it "discards the unsaved changes made within the block when reading the values reverted fails" do
+        with_configured_camera do |camera|
+          camera.preserving_config do
+            camera[:iso] = "200"
+            # i.e. while the camera is busy
+            FakeDriver.single_config_failures = 1
+          end
+          FakeDriver.settings["iso"].value.should eq "100"
+          camera[:iso].value.should eq "100"
+          camera.dirty?.should be_false
+        end
+      end
+
+      it "raises when reading the values which couldn't be reverted fails, while discarding the unsaved changes made within the block" do
+        with_configured_camera do |camera|
+          expect_raises(GPhoto2::Error) do
+            camera.preserving_config do
+              # Appeared within the block, and so missing from the preserved values
+              FakeDriver.settings["artist"] = FakeDriver::Setting.new(:text, "John")
+              camera.reload
+              camera[:artist] = "Jane"
+              FakeDriver.single_config_failures = 1
+            end
+          end
+          FakeDriver.settings["artist"].value.should eq "John"
+          camera.dirty?.should be_false
+        end
+      end
+
       it "restores just the settings saved within the block when saving fails" do
         with_configured_camera do |camera|
           camera.preserving_config do

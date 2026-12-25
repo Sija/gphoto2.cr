@@ -506,13 +506,7 @@ module GPhoto2
           # Keys given explicitly are restored regardless of being saved
           restored = given_keys ? snapshot : snapshot.select(saved_keys)
           if restored.empty?
-            # Values of the *snapshot* might be stale (i.e. when reloaded
-            # within the block), so these are read from the camera instead
-            discarded.each do |key|
-              reload(key)
-            rescue UnknownSettingError
-              # Gone meanwhile
-            end
+            reload_discarded(discarded)
           else
             # Reads the configuration first anyway
             restore_config restored, budget: budget
@@ -546,25 +540,39 @@ module GPhoto2
       # without saving them, since the camera doesn't know about the changes.
       # With *only*, just the changes of the settings named are reverted.
       #
-      # Returns the names of the settings discarded, which need to be read
-      # from the camera, unless the configuration is read anyway (see
-      # `#restore_config`), since their values held locally might be stale.
-      private def discard_unsaved(snapshot : Hash(String, String), *, only : Set(String)?) : Array(String)
-        return [] of String unless @window
+      # Returns the names of the settings discarded, along with whether these
+      # have been reverted, which need to be read from the camera, unless the
+      # configuration is read anyway (see `#restore_config`), since their values
+      # held locally might be stale (see `#reload_discarded`).
+      private def discard_unsaved(snapshot : Hash(String, String), *, only : Set(String)?) : Hash(String, Bool)
+        return {} of String => Bool unless @window
 
         config.compact_map do |key, widget|
           next unless widget.changed?
           next if only && !only.includes?(key)
 
-          # Reverted to the *snapshot* meanwhile, unless the setting is missing
-          # from it (i.e. appeared within the block, or read-only or without
-          # a value before), or the value is not valid anymore (i.e. when the
-          # widget changed its type)
-          if value = snapshot[key]?
-            reapply_value(key, value, flag: false)
-          end
+          # Not reverted when the setting is missing from the *snapshot* (i.e.
+          # appeared within the block, or read-only or without a value before),
+          # or the value is not valid anymore (i.e. when the widget changed type)
+          value = snapshot[key]?
+          reverted = !!value && reapply_value(key, value, flag: false)
           widget.changed = false
-          key
+          {key, reverted}
+        end.to_h
+      end
+
+      # Reads the *discarded* settings from the camera (see `#discard_unsaved`),
+      # since the values reverted to might be stale (i.e. when reloaded within
+      # the block), which is the best effort, unlike for the ones not reverted,
+      # holding the values discarded meanwhile.
+      private def reload_discarded(discarded : Hash(String, Bool)) : Nil
+        discarded.each do |key, reverted|
+          reload(key)
+        rescue UnknownSettingError
+          # Gone meanwhile
+        rescue ex : GPhoto2::Error
+          # Cancelled operations (see `Context#cancel_callback`) are reported
+          raise ex if !reverted || ex.result.cancel?
         end
       end
 
