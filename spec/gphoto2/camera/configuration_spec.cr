@@ -964,6 +964,44 @@ module GPhoto2
         end
       end
 
+      it "restores just the settings saved within the block when saving fails" do
+        with_configured_camera do |camera|
+          camera.preserving_config do
+            # Stops saving the rest, with the ISO saved before
+            FakeDriver.failing_setting = "owner"
+            expect_raises(GPhoto2::Error) do
+              camera.update(iso: "400", owner: "Jane")
+            end
+            FakeDriver.failing_setting = nil
+            camera[:owner] = "John"
+            # Changed on the camera itself, after the failed save
+            FakeDriver.settings["owner"] = FakeDriver.settings["owner"].copy_with(value: "Bob")
+          end
+          FakeDriver.settings["iso"].value.should eq "100"
+          FakeDriver.settings["owner"].value.should eq "Bob"
+          camera[:owner].value.should eq "Bob"
+        end
+      end
+
+      it "restores all of the settings attempted to be saved within the block when saving fails, and the values on the camera can't be told" do
+        with_configured_camera do |camera|
+          camera.preserving_config do
+            FakeDriver.failing_setting = "owner"
+            # Reading the values on the camera fails as well
+            FakeDriver.config_untouched = true
+            expect_raises(GPhoto2::Error) do
+              camera.update(iso: "400", owner: "Jane")
+            end
+            FakeDriver.failing_setting = nil
+            FakeDriver.config_untouched = false
+            camera[:owner] = "Jane"
+            FakeDriver.settings["owner"] = FakeDriver.settings["owner"].copy_with(value: "Bob")
+          end
+          FakeDriver.settings["iso"].value.should eq "100"
+          FakeDriver.settings["owner"].value.should eq "John"
+        end
+      end
+
       it "keeps the unsaved changes made before the block over the original values when restoring fails" do
         with_configured_camera do |camera|
           camera[:iso] = "200"

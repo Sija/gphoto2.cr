@@ -354,15 +354,15 @@ module GPhoto2
         pending = config.select { |_, widget| widget.changed? }
         return false if pending.empty?
 
-        # Recorded upfront, since some might get saved even when it fails
-        @saved_keys.each(&.concat(pending.keys))
-
         begin
           set_config
         rescue ex
-          keep_pending(pending)
+          # Some might get saved even when it fails
+          saved = keep_pending(pending)
+          @saved_keys.each(&.concat(saved))
           raise ex
         end
+        @saved_keys.each(&.concat(pending.keys))
 
         # Drivers (i.e. PTP) clear the flags of the saved widgets themselves,
         # make sure none are left behind, so the config isn't dirty anymore.
@@ -441,10 +441,13 @@ module GPhoto2
       # Flags the *widgets* whose values didn't make it to the camera
       # as changed again, so that they're saved by the next `#save`.
       #
+      # Returns the names of the ones which might have been saved, being
+      # all of them, unless their values on the camera can be told.
+      #
       # NOTE: Drivers (i.e. PTP, for Canon EOS cameras) clear the flags of
       # the widgets they failed to save too, without telling which ones
       # were saved, hence the comparison with the values on the camera.
-      private def keep_pending(widgets : Hash(String, CameraWidget::Base)) : Nil
+      private def keep_pending(widgets : Hash(String, CameraWidget::Base)) : Array(String)
         # The values as saved on the camera, or `nil` if these can't be told,
         # in which case all of the *widgets* are flagged again. Failures are
         # tolerated, since it's called on the way out of a failed `#save`,
@@ -457,13 +460,16 @@ module GPhoto2
           rescue
           end
 
+        saved = [] of String
         widgets.each do |key, widget|
-          next if widget.changed?
-          if saved_values && (saved_value = saved_values[key])
-            next if saved_value == widget.raw_value.to_s
+          # Missing ones (i.e. gone meanwhile) haven't been saved either
+          if !saved_values || saved_values[key] == widget.raw_value.to_s
+            saved << key
+            next if saved_values
           end
-          widget.changed = true
+          widget.changed = true unless widget.changed?
         end
+        saved
       end
 
       # Returns the raw values of the settings with unsaved changes.
