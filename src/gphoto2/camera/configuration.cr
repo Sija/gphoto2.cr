@@ -786,10 +786,11 @@ module GPhoto2
         # unless cancelled (see `Context#cancel_callback`), which is reported
         begin
           # Awaited for as long as any of them become writable, since these
-          # might do so at different times, each one reloaded once at most,
-          # so that the ones writable, but not anymore once reloaded, or with
-          # the values no longer valid (i.e. when their widget changed type),
-          # don't keep the others from being awaited
+          # might do so at different times, each one reloaded once at most
+          # (unless lost once set, see below), so that the ones writable, but
+          # not anymore once reloaded, or with the values no longer valid
+          # (i.e. when their widget changed type), don't keep the others
+          # from being awaited
           reloaded = Set(String).new
           # Ones found writable at any point, telling apart the rounds which
           # get further (with any found writable for the first time)
