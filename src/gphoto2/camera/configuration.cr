@@ -116,9 +116,11 @@ module GPhoto2
       #
       # NOTE: The configuration is read from the camera first, so that the
       # values preserved are the current ones, rather than the ones held locally
-      # (see `#window`). Unsaved changes are kept, the ones of the preserved
-      # settings even when the connection to the camera is closed within the
-      # block (see `Camera#exit`). If more than the values have changed on the
+      # (see `#window`). Unsaved changes are kept, except for the ones of the
+      # settings read-only on the camera by then (i.e. in the current camera
+      # mode), which can't be saved, and the ones of the preserved settings are
+      # kept even when the connection to the camera is closed within the block
+      # (see `Camera#exit`). If more than the values have changed on the
       # camera meanwhile (i.e. the choices), the widgets returned previously
       # are no longer a part of the configuration, see `#[]`.
       def preserving_config(keys : Enumerable(String | Symbol)? = nil, &)
