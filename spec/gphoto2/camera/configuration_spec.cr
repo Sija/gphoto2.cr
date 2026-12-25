@@ -2006,6 +2006,38 @@ module GPhoto2
         end
       end
 
+      {3 => {0, 3 * 2}, 8 => {2, 0}}.each do |count, (expected_full_reads, expected_single_reads)|
+        it "restores #{count} of the unsaved changes made before the block, becoming writable at once, by reading #{count > 3 ? "the whole configuration" : "each of them"}" do
+          with_configured_camera do |camera|
+            keys = Array.new(count) { |i| "setting#{i}" }
+            keys.each { |key| FakeDriver.settings[key] = FakeDriver::Setting.new(:text, "a") }
+            camera.reload
+            keys.each { |key| camera[key] = "b" }
+            full_reads = single_reads = 0
+            camera.preserving_config do
+              # i.e. settings writable only in some other camera mode
+              keys.each { |key| FakeDriver.settings[key] = FakeDriver.settings[key].copy_with(readonly: true) }
+              camera.reload
+
+              FakeDriver.before_get_config = -> : Nil {
+                # Writable again before the first of the checks
+                keys.each { |key| FakeDriver.settings[key] = FakeDriver.settings[key].copy_with(readonly: false) }
+                FakeDriver.before_get_config = nil
+              }
+              full_reads = FakeDriver.calls[:get_config]
+              single_reads = FakeDriver.calls[:get_single_config]
+            end
+            keys.each { |key| camera[key].changed?.should be_true }
+            camera.save.should be_true
+            keys.each { |key| FakeDriver.settings[key].value.should eq "b" }
+            # Checked and reloaded one by one, or else read at once,
+            # to be checked and then reloaded
+            (FakeDriver.calls[:get_config] - full_reads).should eq expected_full_reads
+            (FakeDriver.calls[:get_single_config] - single_reads).should eq expected_single_reads
+          end
+        end
+      end
+
       it "skips the settings of the unsaved changes made before the block gone once found writable" do
         with_configured_camera do |camera|
           camera[:iso] = "200"

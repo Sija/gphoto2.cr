@@ -652,7 +652,7 @@ module GPhoto2
             return unless saved && snapshot.size > 1
             next
           end
-          return unless await_writable(skipped, budget)
+          return if await_writable(skipped, budget).empty?
         end
       end
 
@@ -670,13 +670,16 @@ module GPhoto2
       end
 
       # Waits for the settings to become writable on the camera, returning the
-      # name of the first one found writable, as soon as any of them did (since
-      # restoring it might make the others writable as well), or `nil` once the
-      # *budget* is used up.
+      # names of the ones found writable, as soon as any of them did (since
+      # restoring these might make the others writable as well), or an empty
+      # array once the *budget* is used up.
+      #
+      # Read one by one, the first one found writable is returned right away,
+      # while reading the whole configuration tells all of them at once.
       #
       # NOTE: Drivers might cache the settings (see `#reload`), and thus report
       # them as read-only for a while after changing the camera mode.
-      private def await_writable(keys : Array(String), budget : AwaitBudget) : String?
+      private def await_writable(keys : Array(String), budget : AwaitBudget) : Array(String)
         loop do
           # Settings found not writable aren't checked again until awaited,
           # since each check takes reading the whole configuration with some
@@ -689,7 +692,7 @@ module GPhoto2
             unknown = [] of String
             candidates.each do |key|
               case writable_on_camera?(key)
-              in true  then return key
+              in true  then return [key]
               in false then budget.unwritable << key
               in nil   then unknown << key
               end
@@ -698,12 +701,11 @@ module GPhoto2
           unless unknown.empty?
             # Read once for all of the ones which can't be told otherwise
             # (or are too many to be read one by one)
-            if key = writable_in_config(unknown)
-              return key
-            end
+            writable = writable_in_config(unknown)
+            return writable unless writable.empty?
             budget.unwritable.concat(unknown)
           end
-          return unless budget.take
+          return [] of String unless budget.take
           sleep Configuration.await_interval
         end
       end
@@ -722,15 +724,15 @@ module GPhoto2
         false
       end
 
-      # Returns the name of the first one of the settings *keys* writable on
-      # the camera, as told by reading the whole configuration, or `nil` if
-      # none of them is, or it can't be read at the moment.
-      private def writable_in_config(keys : Array(String)) : String?
+      # Returns the names of the settings *keys* writable on the camera, as told
+      # by reading the whole configuration, none if it can't be read at the moment.
+      private def writable_in_config(keys : Array(String)) : Array(String)
         saved_config do |saved|
-          keys.find { |key| saved[key]?.try(&.writable?) }
+          keys.select { |key| saved[key]?.try(&.writable?) }
         end
       rescue ex : GPhoto2::Error
         raise ex if ex.result.cancel?
+        [] of String
       end
 
       # Saves the *diff* only, without the unsaved changes of the other settings.
@@ -792,17 +794,23 @@ module GPhoto2
           loop do
             awaited = skipped.keys.reject { |name| reloaded.includes?(name) }
             return if awaited.empty?
-            return unless key = await_writable(awaited, await)
+            writable = await_writable(awaited, await)
+            return if writable.empty?
             # Recorded upfront, so that the ones gone meanwhile count as well
-            reloaded << key
-            begin
-              # Just the setting found writable is read, rather than the
-              # whole configuration, unless more than its value and read-only
-              # flag have changed (see `#reload`), the others being awaited
-              reload(key)
-            rescue UnknownSettingError
-              # Gone meanwhile, and so not found writable anymore
-              next
+            reloaded.concat(writable)
+            if writable.size > SINGLE_READS_MAX
+              # Many of them are read at once, rather than one by one,
+              # keeping the unsaved changes of the writable ones
+              refresh_config
+            else
+              # Just the settings found writable are read, rather than the
+              # whole configuration, unless more than their values and read-only
+              # flags have changed (see `#reload`), the others being awaited
+              writable.each do |key|
+                reload(key)
+              rescue UnknownSettingError
+                # Gone meanwhile, and so not found writable anymore
+              end
             end
             skipped.reject! { |name, value| reapply_value(name, value, flag: true) }
             return if skipped.empty?
