@@ -2285,6 +2285,32 @@ module GPhoto2
         end
       end
 
+      it "restores the unsaved changes made before the block of many of the settings becoming writable at once by reading each of them, when reading the whole configuration fails" do
+        with_configured_camera do |camera|
+          keys = Array.new(4) { |i| "setting#{i}" }
+          keys.each { |key| FakeDriver.settings[key] = FakeDriver::Setting.new(:text, "a") }
+          camera.reload
+          keys.each { |key| camera[key] = "b" }
+          camera.preserving_config do
+            keys.each { |key| FakeDriver.settings[key] = FakeDriver.settings[key].copy_with(readonly: true) }
+            camera.reload
+
+            start = seen = FakeDriver.calls[:get_config]
+            FakeDriver.before_get_config = -> : Nil {
+              keys.each { |key| FakeDriver.settings[key] = FakeDriver.settings[key].copy_with(readonly: false) }
+              # Fails to read the whole configuration once these are found
+              # writable that way, while reading each of them still works
+              full_reads = FakeDriver.calls[:get_config]
+              FakeDriver.config_untouched = full_reads - start == 2 && full_reads != seen
+              seen = full_reads
+            }
+          end
+          keys.each { |key| camera[key].changed?.should be_true }
+          camera.save.should be_true
+          keys.each { |key| FakeDriver.settings[key].value.should eq "b" }
+        end
+      end
+
       it "doesn't keep awaiting the settings of the unsaved changes made before the block lost over and over" do
         with_configured_camera do |camera|
           keys = %w[first second third]

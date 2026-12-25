@@ -879,15 +879,29 @@ module GPhoto2
       # Reloads the settings *keys* found writable, one by one, or reading the
       # whole configuration at once for more of them than `SINGLE_READS_MAX`,
       # or when it takes that (see `#reload`), returning `true` if so.
+      #
+      # NOTE: When reading the whole configuration for many of them fails,
+      # each of them is read instead, since that might still work.
       private def reload_writable(keys : Array(String)) : Bool
         if keys.size <= SINGLE_READS_MAX
           # Just the settings found writable are read, unless more than their
           # values and read-only flags have changed, the others being awaited
           return false if keys.all? { |key| reload_single(key) }
+          refresh_config
+          return true
         end
-        # Unsaved changes of the writable settings are kept
-        refresh_config
-        true
+        begin
+          # Unsaved changes of the writable settings are kept
+          refresh_config
+          true
+        rescue ex : GPhoto2::Error
+          # Cancelled operations (see `Context#cancel_callback`) must not be retried
+          raise ex if ex.result.cancel?
+          # Left as-is, besides the ones read, which can't take reading
+          # the whole configuration once again (see `#reload`)
+          keys.each { |key| reload_single(key) }
+          false
+        end
       end
 
       # Marks the *widgets* as changed again, or (when the configuration has
