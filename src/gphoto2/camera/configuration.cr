@@ -791,8 +791,13 @@ module GPhoto2
           # the values no longer valid (i.e. when their widget changed type),
           # don't keep the others from being awaited
           reloaded = Set(String).new
+          # Ones found writable at any point, telling apart the rounds which
+          # get further (with any found writable for the first time)
+          attempted = Set(String).new
           # Ones set already, but lost along with reading the whole
-          # configuration, which are awaited once again (once at most)
+          # configuration, which are awaited once again, once at most until
+          # the restore gets further, so that it stays bounded, while the
+          # ones lost after it did (i.e. once again) aren't left out
           requeued = Set(String).new
           loop do
             awaited = skipped.keys.reject { |name| reloaded.includes?(name) }
@@ -801,6 +806,8 @@ module GPhoto2
             return if writable.empty?
             # Recorded upfront, so that the ones gone meanwhile count as well
             reloaded.concat(writable)
+            progressed = writable.count { |name| attempted.add?(name) }.positive?
+            requeued.clear if progressed
             if reload_writable(writable)
               # The unsaved changes of the settings read-only by then are lost
               # along with reading the whole configuration (see `#reload`),
