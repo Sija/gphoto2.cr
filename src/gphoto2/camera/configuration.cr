@@ -639,10 +639,10 @@ module GPhoto2
           # restore to follow
           return if attempt == attempts - 1
           if skipped.empty?
-            # Saving might have changed the other settings, matching before
-            # (i.e. the camera adjusting these along with its mode), which
-            # are then compared once again
-            return unless saved && diff.size < snapshot.size
+            # Saving might have changed the other settings, either matching
+            # before, or saved along (i.e. the camera adjusting these along
+            # with its mode), which are then compared once again
+            return unless saved && snapshot.size > 1
             next
           end
           return unless await_writable(skipped, budget)
