@@ -580,10 +580,23 @@ module GPhoto2
           # skipped (i.e. no longer valid), see `#save_values`
           budget.renew if !diff.empty? && save_restored(diff)
 
-          skipped = changed.keys - diff.keys
+          skipped = skipped_keys(changed, diff)
           # Not awaited once out of the attempts, with no restore to follow
           return if skipped.empty? || attempt == attempts - 1
           return unless await_writable(skipped, budget)
+        end
+      end
+
+      # Returns the names of the *changed* settings which haven't been restored
+      # for not being writable, either before saving the *diff*, or once
+      # reloaded after the save failed (see `#save_restored`), or gone, rather
+      # than having their values no longer valid (i.e. when their widget
+      # changed type), which can't be restored at all.
+      private def skipped_keys(changed : Hash(String, String), diff : Hash(String, String)) : Array(String)
+        changed.compact_map do |key, value|
+          next key unless diff.has_key?(key)
+          widget = self[key]?
+          key unless widget && (widget.writable? || widget.raw_value.to_s == value)
         end
       end
 

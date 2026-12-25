@@ -1332,6 +1332,34 @@ module GPhoto2
       end
 
       [nil, %w[iso mode]].each do |keys|
+        it "awaits the settings becoming read-only while retrying a failed save of the restored values#{" of the given keys" if keys}" do
+          with_configured_camera do |camera|
+            FakeDriver.settings["mode"] = FakeDriver::Setting.new(:radio, "M", %w[M P])
+            camera.preserving_config(keys) do
+              camera.update(iso: "400", mode: "P")
+
+              FakeDriver.set_config_failures = 1
+              reads = 0
+              FakeDriver.before_get_config = -> : Nil {
+                # Once the save of the restored values fails, i.e. a setting
+                # writable only in the manual mode, read-only in the current one
+                if (reads += 1) == 2
+                  FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: true)
+                end
+              }
+              FakeDriver.after_set_config = -> : Nil {
+                if FakeDriver.settings["mode"].value == "M"
+                  FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: false)
+                end
+              }
+            end
+            FakeDriver.settings["mode"].value.should eq "M"
+            FakeDriver.settings["iso"].value.should eq "100"
+            camera[:iso].value.should eq "100"
+            camera.dirty?.should be_false
+          end
+        end
+
         it "restores the settings writable again after retrying the restore#{" of the given keys" if keys}" do
           with_configured_camera do |camera|
             FakeDriver.settings["mode"] = FakeDriver::Setting.new(:radio, "M", %w[M P])
