@@ -964,6 +964,20 @@ module GPhoto2
         end
       end
 
+      it "discards the unsaved changes made within the block with the values reloaded meanwhile" do
+        with_configured_camera do |camera|
+          camera.preserving_config do
+            # Changed on the camera itself
+            FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(value: "400")
+            camera.reload(:iso).value.should eq "400"
+            camera[:iso] = "200"
+          end
+          FakeDriver.settings["iso"].value.should eq "400"
+          camera[:iso].value.should eq "400"
+          camera.dirty?.should be_false
+        end
+      end
+
       it "restores just the settings saved within the block when saving fails" do
         with_configured_camera do |camera|
           camera.preserving_config do

@@ -498,11 +498,17 @@ module GPhoto2
           if given_keys
             unrelated = unsaved_values.reject { |key, _| given_keys.includes?(key) }
           end
-          outdated = discard_unsaved(snapshot, only: given_keys)
+          discarded = discard_unsaved(snapshot, only: given_keys)
           # Keys given explicitly are restored regardless of being saved
           restored = given_keys ? snapshot : snapshot.select(saved_keys)
           if restored.empty?
-            refresh_config if outdated
+            # Values of the *snapshot* might be stale (i.e. when reloaded
+            # within the block), so these are read from the camera instead
+            discarded.each do |key|
+              reload(key)
+            rescue UnknownSettingError
+              # Gone meanwhile
+            end
           else
             # Reads the configuration first anyway
             restore_config restored, budget: budget
@@ -536,25 +542,26 @@ module GPhoto2
       # without saving them, since the camera doesn't know about the changes.
       # With *only*, just the changes of the settings named are reverted.
       #
-      # Returns `true` if any of the settings couldn't be reverted locally, and
-      # thus need to be read from the camera (see `#refresh_config`).
-      private def discard_unsaved(snapshot : Hash(String, String), *, only : Set(String)?) : Bool
-        return false unless @window
+      # Returns the names of the settings discarded, which need to be read
+      # from the camera, unless the configuration is read anyway (see
+      # `#restore_config`), since their values held locally might be stale.
+      private def discard_unsaved(snapshot : Hash(String, String), *, only : Set(String)?) : Array(String)
+        return [] of String unless @window
 
-        outdated = false
-        config.each do |key, widget|
+        config.compact_map do |key, widget|
           next unless widget.changed?
           next if only && !only.includes?(key)
 
-          value = snapshot[key]?
-
-          # The settings missing from the *snapshot* (i.e. appeared within the
-          # block, or read-only or without a value before), and the values not valid anymore
-          # (i.e. when the widget changed its type), are read from the camera
-          outdated = true unless value && reapply_value(key, value, flag: false)
+          # Reverted to the *snapshot* meanwhile, unless the setting is missing
+          # from it (i.e. appeared within the block, or read-only or without
+          # a value before), or the value is not valid anymore (i.e. when the
+          # widget changed its type)
+          if value = snapshot[key]?
+            reapply_value(key, value, flag: false)
+          end
           widget.changed = false
+          key
         end
-        outdated
       end
 
       # Restores the values of the *snapshot* which differ from the ones on the
