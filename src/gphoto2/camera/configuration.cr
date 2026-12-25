@@ -671,10 +671,17 @@ module GPhoto2
         # unless cancelled (see `Context#cancel_callback`), which is reported
         begin
           # Awaited for as long as any of them become writable, since these
-          # might do so at different times, bounded in case the settings keep
-          # being reported writable, but not anymore once reloaded
-          skipped.size.times do
-            return unless key = await_writable(skipped.keys, await)
+          # might do so at different times, each one reloaded once at most,
+          # so that the ones writable, but not anymore once reloaded, or with
+          # the values no longer valid (i.e. when their widget changed type),
+          # don't keep the others from being awaited
+          reloaded = Set(String).new
+          loop do
+            awaited = skipped.keys.reject { |name| reloaded.includes?(name) }
+            return if awaited.empty?
+            return unless key = await_writable(awaited, await)
+            # Recorded upfront, so that the ones gone meanwhile count as well
+            reloaded << key
             begin
               # Just the setting found writable is read, rather than the
               # whole configuration, unless more than its value and read-only

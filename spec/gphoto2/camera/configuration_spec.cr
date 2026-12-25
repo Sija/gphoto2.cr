@@ -1671,6 +1671,37 @@ module GPhoto2
         end
       end
 
+      it "awaits the settings of the unsaved changes made before the block, besides the ones writable with values no longer valid" do
+        with_configured_camera do |camera|
+          camera[:iso] = "200"
+          camera[:owner] = "Jane"
+          full_reads = single_reads = 0
+          camera.preserving_config do
+            # i.e. a setting writable only in some of the camera modes
+            FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: true)
+            # The setting changes its type (i.e. along with the camera mode)
+            FakeDriver.settings["owner"] = FakeDriver::Setting.new(:date, "2020-01-02T03:04:05Z")
+            camera.reload
+
+            reads = 0
+            FakeDriver.before_get_config = -> : Nil {
+              if (reads += 1) == 4
+                FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: false)
+              end
+            }
+            full_reads = FakeDriver.calls[:get_config]
+            single_reads = FakeDriver.calls[:get_single_config]
+          end
+          camera[:iso].changed?.should be_true
+          camera.save.should be_true
+          FakeDriver.settings["iso"].value.should eq "200"
+          # Both checked and reloaded once, the ISO once more after awaiting,
+          # and not anymore once each has been reloaded
+          (FakeDriver.calls[:get_single_config] - single_reads).should eq 5
+          (FakeDriver.calls[:get_config] - full_reads).should eq 0
+        end
+      end
+
       it "skips the settings of the unsaved changes made before the block gone once found writable" do
         with_configured_camera do |camera|
           camera[:iso] = "200"
