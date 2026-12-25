@@ -807,8 +807,10 @@ module GPhoto2
             return if writable.empty?
             # Recorded upfront, so that the ones gone meanwhile count as well
             reloaded.concat(writable)
-            progressed = writable.count { |name| attempted.add?(name) }.positive?
-            requeued.clear if progressed
+            # Got further with any of these found writable for the first time
+            attempted_before = attempted.size
+            attempted.concat(writable)
+            requeued.clear if attempted.size > attempted_before
             if reload_writable(writable)
               # The unsaved changes of the settings read-only by then are lost
               # along with reading the whole configuration (see `#reload`),
