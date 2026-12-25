@@ -1398,13 +1398,37 @@ module GPhoto2
             FakeDriver.settings["iso"].value.should eq "100"
             camera[:iso].value.should eq "100"
             camera.dirty?.should be_false
-            # Restoring the mode, awaiting the ISO, and restoring it
-            (FakeDriver.calls[:get_config] - full_reads).should eq 3
+            # Restoring the mode, awaiting the ISO, restoring it, and
+            # comparing the mode once again
+            (FakeDriver.calls[:get_config] - full_reads).should eq 4
           end
         end
       end
 
       [nil, %w[iso mode]].each do |keys|
+        it "restores the settings changed by the camera along with restoring the others#{" of the given keys" if keys}" do
+          with_configured_camera do |camera|
+            FakeDriver.settings["mode"] = FakeDriver::Setting.new(:radio, "M", %w[M P])
+            camera.preserving_config(keys) do
+              # Saved and changed back, matching the original value then
+              camera.update(iso: "400", mode: "P")
+              camera.update(iso: "100")
+
+              FakeDriver.after_set_config = -> : Nil {
+                # i.e. the camera adjusting the ISO along with its mode
+                if FakeDriver.settings["mode"].value == "M"
+                  FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(value: "200")
+                  FakeDriver.after_set_config = nil
+                end
+              }
+            end
+            FakeDriver.settings["mode"].value.should eq "M"
+            FakeDriver.settings["iso"].value.should eq "100"
+            camera[:iso].value.should eq "100"
+            camera.dirty?.should be_false
+          end
+        end
+
         it "awaits the settings becoming read-only while retrying a failed save of the restored values#{" of the given keys" if keys}" do
           with_configured_camera do |camera|
             FakeDriver.settings["mode"] = FakeDriver::Setting.new(:radio, "M", %w[M P])

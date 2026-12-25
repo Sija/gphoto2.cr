@@ -586,11 +586,20 @@ module GPhoto2
           diff = changed.select { |key, _| self[key]?.try(&.writable?) }
           # Renewed only when any of the values has been saved, rather than
           # skipped (i.e. no longer valid), see `#save_values`
-          budget.renew if !diff.empty? && save_restored(diff)
+          saved = !diff.empty? && save_restored(diff)
+          budget.renew if saved
 
           skipped = skipped_keys(changed, diff)
-          # Not awaited once out of the attempts, with no restore to follow
-          return if skipped.empty? || attempt == attempts - 1
+          # Neither awaited nor verified once out of the attempts, with no
+          # restore to follow
+          return if attempt == attempts - 1
+          if skipped.empty?
+            # Saving might have changed the other settings, matching before
+            # (i.e. the camera adjusting these along with its mode), which
+            # are then compared once again
+            return unless saved && diff.size < snapshot.size
+            next
+          end
           return unless await_writable(skipped, budget)
         end
       end
