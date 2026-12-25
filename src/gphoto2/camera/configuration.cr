@@ -108,7 +108,10 @@ module GPhoto2
       # restored values), these are kept as unsaved changes (see `#dirty?`),
       # so that the next `#save` (i.e. the one done by `#capture`) completes
       # the restore. The unsaved changes made before the block take precedence
-      # though (see below), being the ones meant to be saved eventually.
+      # though (see below), being the ones meant to be saved eventually. Both
+      # are kept only as long as the configuration is held locally, or can be
+      # read once again, so not when the connection to the camera is closed
+      # within the block (see `Camera#exit`), and reading it fails afterwards.
       #
       # NOTE: Actions (i.e. `bulb` or `movie`) are not stopped when leaving the
       # block, since drivers don't report whether these are running, so use
@@ -120,7 +123,8 @@ module GPhoto2
       # settings read-only on the camera by then (i.e. in the current camera
       # mode), which can't be saved, and the ones of the preserved settings are
       # kept even when the connection to the camera is closed within the block
-      # (see `Camera#exit`). If more than the values have changed on the
+      # (see `Camera#exit`), as long as the configuration can be read once
+      # again by then (see above). If more than the values have changed on the
       # camera meanwhile (i.e. the choices), the widgets returned previously
       # are no longer a part of the configuration, see `#[]`.
       def preserving_config(keys : Enumerable(String | Symbol)? = nil, &)
