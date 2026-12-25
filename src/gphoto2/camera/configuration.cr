@@ -791,6 +791,9 @@ module GPhoto2
           # the values no longer valid (i.e. when their widget changed type),
           # don't keep the others from being awaited
           reloaded = Set(String).new
+          # Ones set already, but lost along with reading the whole
+          # configuration, which are awaited once again (once at most)
+          requeued = Set(String).new
           loop do
             awaited = skipped.keys.reject { |name| reloaded.includes?(name) }
             return if awaited.empty?
@@ -798,26 +801,38 @@ module GPhoto2
             return if writable.empty?
             # Recorded upfront, so that the ones gone meanwhile count as well
             reloaded.concat(writable)
-            if writable.size > SINGLE_READS_MAX
-              # Many of them are read at once, rather than one by one,
-              # keeping the unsaved changes of the writable ones
-              refresh_config
-            else
-              # Just the settings found writable are read, rather than the
-              # whole configuration, unless more than their values and read-only
-              # flags have changed (see `#reload`), the others being awaited
-              writable.each do |key|
-                reload(key)
-              rescue UnknownSettingError
-                # Gone meanwhile, and so not found writable anymore
+            if reload_writable(writable)
+              # The unsaved changes of the settings read-only by then are lost
+              # along with reading the whole configuration (see `#reload`),
+              # including the ones set already, so all of these are set again
+              restored = values.keys.reject { |name| skipped.has_key?(name) }
+              skipped = values.reject { |name, value| reapply_value(name, value, flag: true) }
+              restored.each do |name|
+                next unless skipped.has_key?(name)
+                reloaded.delete(name) if requeued.add?(name)
               end
+            else
+              skipped.reject! { |name, value| reapply_value(name, value, flag: true) }
             end
-            skipped.reject! { |name, value| reapply_value(name, value, flag: true) }
             return if skipped.empty?
           end
         rescue ex : GPhoto2::Error
           raise ex if ex.result.cancel?
         end
+      end
+
+      # Reloads the settings *keys* found writable, one by one, or reading the
+      # whole configuration at once for more of them than `SINGLE_READS_MAX`,
+      # or when it takes that (see `#reload`), returning `true` if so.
+      private def reload_writable(keys : Array(String)) : Bool
+        if keys.size <= SINGLE_READS_MAX
+          # Just the settings found writable are read, unless more than their
+          # values and read-only flags have changed, the others being awaited
+          return false if keys.all? { |key| reload_single(key) }
+        end
+        # Unsaved changes of the writable settings are kept
+        refresh_config
+        true
       end
 
       # Marks the *widgets* as changed again, or (when the configuration has
