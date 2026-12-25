@@ -682,9 +682,11 @@ module GPhoto2
           # since each check takes reading the whole configuration with some
           # of the drivers (the ones not supporting reading a single setting)
           candidates = keys.reject { |key| budget.unwritable.includes?(key) }
-          # Many of them are read at once, rather than one by one
-          unknown = candidates.size > SINGLE_READS_MAX ? candidates : [] of String
-          if unknown.empty?
+          if candidates.size > SINGLE_READS_MAX
+            # Many of them are read at once, rather than one by one
+            unknown = candidates
+          else
+            unknown = [] of String
             candidates.each do |key|
               case writable_on_camera?(key)
               in true  then return key
