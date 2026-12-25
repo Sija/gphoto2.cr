@@ -1724,6 +1724,29 @@ module GPhoto2
         end
       end
 
+      {3 => {0, 3 * 6}, 4 => {6, 0}}.each do |count, (awaiting_full_reads, awaiting_single_reads)|
+        it "awaits #{count} settings by reading #{count > 3 ? "the whole configuration" : "each of them"}" do
+          with_configured_camera do |camera|
+            keys = Array.new(count) { |i| "setting#{i}" }
+            keys.each { |key| FakeDriver.settings[key] = FakeDriver::Setting.new(:text, "a") }
+            camera.reload
+            full_reads = single_reads = 0
+            camera.preserving_config do
+              keys.each { |key| camera[key] = "b" }
+              camera.save
+              # i.e. settings writable only in some other camera mode
+              keys.each { |key| FakeDriver.settings[key] = FakeDriver.settings[key].copy_with(readonly: true) }
+              full_reads = FakeDriver.calls[:get_config]
+              single_reads = FakeDriver.calls[:get_single_config]
+            end
+            # Reading the configuration to restore these, and then awaiting
+            # these once per each of the attempts (see `AWAIT_ATTEMPTS`)
+            (FakeDriver.calls[:get_config] - full_reads).should eq 1 + awaiting_full_reads
+            (FakeDriver.calls[:get_single_config] - single_reads).should eq awaiting_single_reads
+          end
+        end
+      end
+
       it "doesn't check the settings found writable again, while awaiting the others" do
         with_configured_camera do |camera|
           FakeDriver.settings["mode"] = FakeDriver::Setting.new(:radio, "M", %w[M P])

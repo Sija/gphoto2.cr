@@ -39,7 +39,11 @@ module GPhoto2
       # Number of the settings read one by one at most, rather than reading
       # the whole configuration at once, which takes a while with some of the
       # drivers (i.e. PTP), but so does reading each of the settings.
-      private RELOADED_SINGLY_MAX = 3
+      #
+      # NOTE: Measured with Canon EOS 5D Mark III (82 settings), reading the
+      # whole configuration takes as long as reading 4.4 settings one by one
+      # once the PTP driver cache has expired, and 2.2 settings within it.
+      private SINGLE_READS_MAX = 3
 
       # Names of the settings saved within each of the running
       # `#preserving_config` blocks (which might be nested).
@@ -581,11 +585,11 @@ module GPhoto2
       # holding the values discarded meanwhile.
       #
       # NOTE: These are read one by one, unless there are more of them than
-      # `RELOADED_SINGLY_MAX`, or it takes reading the whole configuration
+      # `SINGLE_READS_MAX`, or it takes reading the whole configuration
       # anyway (see `#reload_single`), which is then read once for all.
       private def reload_discarded(discarded : Hash(String, Bool)) : Nil
         remaining = discarded.dup
-        if discarded.size <= RELOADED_SINGLY_MAX
+        if discarded.size <= SINGLE_READS_MAX
           discarded.each do |key, reverted|
             begin
               break unless reload_single(key)
@@ -677,17 +681,21 @@ module GPhoto2
           # Settings found not writable aren't checked again until awaited,
           # since each check takes reading the whole configuration with some
           # of the drivers (the ones not supporting reading a single setting)
-          unknown = [] of String
-          keys.each do |key|
-            next if budget.unwritable.includes?(key)
-            case writable_on_camera?(key)
-            in true  then return key
-            in false then budget.unwritable << key
-            in nil   then unknown << key
+          candidates = keys.reject { |key| budget.unwritable.includes?(key) }
+          # Many of them are read at once, rather than one by one
+          unknown = candidates.size > SINGLE_READS_MAX ? candidates : [] of String
+          if unknown.empty?
+            candidates.each do |key|
+              case writable_on_camera?(key)
+              in true  then return key
+              in false then budget.unwritable << key
+              in nil   then unknown << key
+              end
             end
           end
           unless unknown.empty?
             # Read once for all of the ones which can't be told otherwise
+            # (or are too many to be read one by one)
             if key = writable_in_config(unknown)
               return key
             end
