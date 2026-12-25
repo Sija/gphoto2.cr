@@ -1369,6 +1369,41 @@ module GPhoto2
         end
       end
 
+      {
+        "not supported by the driver" => -> : Nil {
+          FakeDriver.single_config_failures = 100
+          FakeDriver.single_config_error = LibGPhoto2::GP_ERROR_NOT_SUPPORTED
+        },
+        "failing to tell their values" => -> : Nil {
+          FakeDriver.single_config_untouched = true
+        },
+      }.each do |description, setup|
+        it "awaits the settings by reading the whole configuration, with the single ones #{description}" do
+          with_configured_camera do |camera|
+            FakeDriver.settings["mode"] = FakeDriver::Setting.new(:radio, "M", %w[M P])
+            full_reads = 0
+            camera.preserving_config do
+              camera.update(iso: "400", mode: "P")
+              # i.e. a setting writable only in the manual mode
+              FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: true)
+              FakeDriver.after_set_config = -> : Nil {
+                if FakeDriver.settings["mode"].value == "M"
+                  FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: false)
+                end
+              }
+              setup.call
+              full_reads = FakeDriver.calls[:get_config]
+            end
+            FakeDriver.settings["mode"].value.should eq "M"
+            FakeDriver.settings["iso"].value.should eq "100"
+            camera[:iso].value.should eq "100"
+            camera.dirty?.should be_false
+            # Restoring the mode, awaiting the ISO, and restoring it
+            (FakeDriver.calls[:get_config] - full_reads).should eq 3
+          end
+        end
+      end
+
       [nil, %w[iso mode]].each do |keys|
         it "awaits the settings becoming read-only while retrying a failed save of the restored values#{" of the given keys" if keys}" do
           with_configured_camera do |camera|

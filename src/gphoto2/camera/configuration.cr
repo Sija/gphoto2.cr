@@ -620,10 +620,21 @@ module GPhoto2
           # Settings found not writable aren't checked again until awaited,
           # since each check takes reading the whole configuration with some
           # of the drivers (the ones not supporting reading a single setting)
+          unknown = [] of String
           keys.each do |key|
             next if budget.unwritable.includes?(key)
-            return key if writable_on_camera?(key)
-            budget.unwritable << key
+            case writable_on_camera?(key)
+            in true  then return key
+            in false then budget.unwritable << key
+            in nil   then unknown << key
+            end
+          end
+          unless unknown.empty?
+            # Read once for all of the ones which can't be told otherwise
+            if key = writable_in_config(unknown)
+              return key
+            end
+            budget.unwritable.concat(unknown)
           end
           return unless budget.take
           sleep Configuration.await_interval
@@ -631,14 +642,28 @@ module GPhoto2
       end
 
       # Returns `true` if the setting *key* is writable on the camera, `false`
-      # when it's not (or is missing), or can't be read at the moment.
-      private def writable_on_camera?(key : String) : Bool
-        !!single_config?(key, optional: true, &.writable?)
+      # when it's not, or can't be read at the moment, and `nil` when it can't
+      # be told by reading the single setting (i.e. not supported by the
+      # driver, or failed to read its value, see `#single_config?`), or it's
+      # missing, which takes reading the whole configuration instead.
+      private def writable_on_camera?(key : String) : Bool?
+        single_config?(key, optional: true, &.writable?)
       rescue ex : GPhoto2::Error
         # Cancelled operations (see `Context#cancel_callback`) must not be retried
         raise ex if ex.result.cancel?
         # The camera might be busy, i.e. while switching the mode
         false
+      end
+
+      # Returns the name of the first one of the settings *keys* writable on
+      # the camera, as told by reading the whole configuration, or `nil` if
+      # none of them is, or it can't be read at the moment.
+      private def writable_in_config(keys : Array(String)) : String?
+        saved_config do |saved|
+          keys.find { |key| saved[key]?.try(&.writable?) }
+        end
+      rescue ex : GPhoto2::Error
+        raise ex if ex.result.cancel?
       end
 
       # Saves the *diff* only, without the unsaved changes of the other settings.
