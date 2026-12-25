@@ -36,6 +36,11 @@ module GPhoto2
         end
       end
 
+      # Number of the settings read one by one at most, rather than reading
+      # the whole configuration at once, which takes a while with some of the
+      # drivers (i.e. PTP), but so does reading each of the settings.
+      private RELOADED_SINGLY_MAX = 3
+
       # Names of the settings saved within each of the running
       # `#preserving_config` blocks (which might be nested).
       @saved_keys = [] of Set(String)
@@ -238,18 +243,24 @@ module GPhoto2
         # Without the configuration being read yet, there's nothing to update
         return self[key] unless @window
 
-        if widget = self[key]?
-          reloaded = single_config?(key, optional: true) do |saved|
-            next false unless widget.same_definition?(saved)
-            widget.load_readonly_from(saved)
-            widget.load_value_from(saved)
-            true
-          end
-          return widget if reloaded
-        end
-
-        refresh_config(discard: key)
+        refresh_config(discard: key) unless reload_single(key)
         self[key]
+      end
+
+      # Reads just the setting *key* from the camera, updating the one held
+      # locally, unless it takes reading the whole configuration instead (see
+      # `#reload`), i.e. when the setting is missing, more than its value and
+      # read-only flag have changed, or it's not supported by the driver,
+      # returning `false` then.
+      private def reload_single(key : String) : Bool
+        return false unless widget = self[key]?
+
+        !!single_config?(key, optional: true) do |saved|
+          next false unless widget.same_definition?(saved)
+          widget.load_readonly_from(saved)
+          widget.load_value_from(saved)
+          true
+        end
       end
 
       # Returns the attribute identified by *key*.
@@ -565,14 +576,29 @@ module GPhoto2
       # since the values reverted to might be stale (i.e. when reloaded within
       # the block), which is the best effort, unlike for the ones not reverted,
       # holding the values discarded meanwhile.
+      #
+      # NOTE: These are read one by one, unless there are more of them than
+      # `RELOADED_SINGLY_MAX`, or it takes reading the whole configuration
+      # anyway (see `#reload_single`), which is then read once for all.
       private def reload_discarded(discarded : Hash(String, Bool)) : Nil
-        discarded.each do |key, reverted|
-          reload(key)
-        rescue UnknownSettingError
-          # Gone meanwhile
+        remaining = discarded.dup
+        if discarded.size <= RELOADED_SINGLY_MAX
+          discarded.each do |key, reverted|
+            begin
+              break unless reload_single(key)
+            rescue ex : GPhoto2::Error
+              # Cancelled operations (see `Context#cancel_callback`) are reported
+              raise ex if !reverted || ex.result.cancel?
+            end
+            remaining.delete(key)
+          end
+        end
+        return if remaining.empty?
+
+        begin
+          refresh_config
         rescue ex : GPhoto2::Error
-          # Cancelled operations (see `Context#cancel_callback`) are reported
-          raise ex if !reverted || ex.result.cancel?
+          raise ex if !remaining.values.all? || ex.result.cancel?
         end
       end
 

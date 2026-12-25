@@ -978,6 +978,69 @@ module GPhoto2
         end
       end
 
+      it "reads the whole configuration once, rather than each of the many settings discarded" do
+        with_configured_camera do |camera|
+          FakeDriver.settings["artist"] = FakeDriver::Setting.new(:text, "John")
+          FakeDriver.settings["copyright"] = FakeDriver::Setting.new(:text, "John")
+          camera.reload
+          full_reads = single_reads = 0
+          camera.preserving_config do
+            camera[:iso] = "200"
+            camera[:owner] = "Jane"
+            camera[:artist] = "Jane"
+            camera[:copyright] = "Jane"
+            # Changed on the camera itself
+            FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(value: "400")
+            full_reads = FakeDriver.calls[:get_config]
+            single_reads = FakeDriver.calls[:get_single_config]
+          end
+          (FakeDriver.calls[:get_config] - full_reads).should eq 1
+          (FakeDriver.calls[:get_single_config] - single_reads).should eq 0
+          camera[:iso].value.should eq "400"
+          camera[:owner].value.should eq "John"
+          camera.dirty?.should be_false
+        end
+      end
+
+      it "reads the whole configuration once, rather than each of the settings discarded, when reading the single ones isn't supported by the driver" do
+        with_configured_camera do |camera|
+          full_reads = single_reads = 0
+          camera.preserving_config do
+            camera[:iso] = "200"
+            camera[:owner] = "Jane"
+            FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(value: "400")
+            FakeDriver.single_config_failures = 100
+            FakeDriver.single_config_error = LibGPhoto2::GP_ERROR_NOT_SUPPORTED
+            full_reads = FakeDriver.calls[:get_config]
+            single_reads = FakeDriver.calls[:get_single_config]
+          end
+          (FakeDriver.calls[:get_config] - full_reads).should eq 1
+          (FakeDriver.calls[:get_single_config] - single_reads).should eq 1
+          camera[:iso].value.should eq "400"
+          camera[:owner].value.should eq "John"
+          camera.dirty?.should be_false
+        end
+      end
+
+      it "discards the many unsaved changes made within the block when reading the configuration fails" do
+        with_configured_camera do |camera|
+          FakeDriver.settings["artist"] = FakeDriver::Setting.new(:text, "John")
+          FakeDriver.settings["copyright"] = FakeDriver::Setting.new(:text, "John")
+          camera.reload
+          camera.preserving_config do
+            camera[:iso] = "200"
+            camera[:owner] = "Jane"
+            camera[:artist] = "Jane"
+            camera[:copyright] = "Jane"
+            FakeDriver.config_untouched = true
+          end
+          FakeDriver.config_untouched = false
+          camera[:iso].value.should eq "100"
+          camera[:owner].value.should eq "John"
+          camera.dirty?.should be_false
+        end
+      end
+
       it "discards the unsaved changes made within the block when reading the values reverted fails" do
         with_configured_camera do |camera|
           camera.preserving_config do
