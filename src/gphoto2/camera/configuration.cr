@@ -576,10 +576,9 @@ module GPhoto2
           # Missing settings are never unchanged, even when their value was empty
           changed = snapshot.reject { |key, value| self[key]?.try(&.raw_value.to_s) == value }
           diff = changed.select { |key, _| self[key]?.try(&.writable?) }
-          unless diff.empty?
-            save_restored(diff)
-            budget.renew
-          end
+          # Renewed only when any of the values has been saved, rather than
+          # skipped (i.e. no longer valid), see `#save_values`
+          budget.renew if !diff.empty? && save_restored(diff)
 
           skipped = changed.keys - diff.keys
           # Not awaited once out of the attempts, with no restore to follow
@@ -622,7 +621,9 @@ module GPhoto2
       end
 
       # Saves the *diff* only, without the unsaved changes of the other settings.
-      private def save_restored(diff : Hash(String, String)) : Nil
+      #
+      # Returns `true` if any of the values has been saved (see `#save`).
+      private def save_restored(diff : Hash(String, String)) : Bool
         # Unsaved changes of the other settings must not be saved along with
         # the restored ones (see `#save`), so these are set aside meanwhile
         unrelated = config.select { |_, widget| widget.changed? }
@@ -650,7 +651,9 @@ module GPhoto2
       # Sets the *values* once again and saves them, skipping the ones
       # which can't be set anymore (see `#reapply_value`), so that these
       # don't keep the others from being restored.
-      private def save_values(values : Hash(String, String)) : Nil
+      #
+      # Returns `true` if any of the values has been saved (see `#save`).
+      private def save_values(values : Hash(String, String)) : Bool
         restore_unsaved(values)
         save
       end

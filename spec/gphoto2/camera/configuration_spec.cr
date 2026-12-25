@@ -1415,6 +1415,34 @@ module GPhoto2
         end
       end
 
+      it "doesn't renew the time to await the settings for, when restoring the others saves nothing" do
+        with_configured_camera do |camera|
+          single_reads = 0
+          camera.preserving_config do
+            camera.update(iso: "400", owner: "Jane")
+            # The setting changes its type (i.e. along with the camera mode),
+            # so that its original value can't be restored anymore
+            FakeDriver.settings["owner"] = FakeDriver::Setting.new(:date, "2020-01-02T03:04:05Z")
+
+            # Writable just on every 6th check of the single setting, but
+            # read-only when reading the whole configuration, every time
+            checks = 0
+            last_single_reads = FakeDriver.calls[:get_single_config]
+            FakeDriver.before_get_config = -> : Nil {
+              single = FakeDriver.calls[:get_single_config] != last_single_reads
+              last_single_reads = FakeDriver.calls[:get_single_config]
+              writable = single && (checks += 1) % 6 == 0
+              FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(readonly: !writable)
+            }
+            single_reads = FakeDriver.calls[:get_single_config]
+          end
+          FakeDriver.settings["iso"].value.should eq "400"
+          # Checked once per each of the attempts (see `AWAIT_ATTEMPTS`), and
+          # once more after retrying the restore, with no time left to await
+          (FakeDriver.calls[:get_single_config] - single_reads).should eq 6 + 1
+        end
+      end
+
       it "doesn't check the settings found writable again, while awaiting the others" do
         with_configured_camera do |camera|
           FakeDriver.settings["mode"] = FakeDriver::Setting.new(:radio, "M", %w[M P])
