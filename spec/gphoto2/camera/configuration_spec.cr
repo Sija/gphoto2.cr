@@ -2311,6 +2311,106 @@ module GPhoto2
         end
       end
 
+      {2, 4}.each do |failed|
+        it "restores the unsaved changes made before the block of the other settings becoming writable at once, when reading the whole configuration fails, and so does reading the setting #{failed} of them" do
+          with_configured_camera do |camera|
+            keys = Array.new(4) { |i| "setting#{i}" }
+            keys.each { |key| FakeDriver.settings[key] = FakeDriver::Setting.new(:text, "a") }
+            camera.reload
+            keys.each { |key| camera[key] = "b" }
+            camera.preserving_config do
+              keys.each { |key| FakeDriver.settings[key] = FakeDriver.settings[key].copy_with(readonly: true) }
+              camera.reload
+
+              start = seen = FakeDriver.calls[:get_config]
+              single_reads = nil
+              FakeDriver.before_get_config = -> : Nil {
+                keys.each { |key| FakeDriver.settings[key] = FakeDriver.settings[key].copy_with(readonly: false) }
+                full_reads = FakeDriver.calls[:get_config]
+                full = full_reads != seen
+                seen = full_reads
+                FakeDriver.config_untouched = full && full_reads - start == 2
+                if FakeDriver.config_untouched?
+                  single_reads = FakeDriver.calls[:get_single_config]
+                elsif !full && (since = single_reads)
+                  # Fails to read just one of them, each read after that
+                  if FakeDriver.calls[:get_single_config] - since == failed
+                    FakeDriver.single_config_failures = 1
+                    FakeDriver.single_config_error = LibGPhoto2::GP_ERROR_IO
+                  end
+                end
+              }
+            end
+            keys.each_with_index do |key, i|
+              camera[key].changed?.should eq(i + 1 != failed)
+            end
+            camera.save.should be_true
+            keys.each_with_index do |key, i|
+              FakeDriver.settings[key].value.should eq(i + 1 == failed ? "a" : "b")
+            end
+          end
+        end
+      end
+
+      it "reports the cancellation while reading each of the settings of the unsaved changes made before the block, when reading the whole configuration fails" do
+        with_configured_camera do |camera|
+          keys = Array.new(4) { |i| "setting#{i}" }
+          keys.each { |key| FakeDriver.settings[key] = FakeDriver::Setting.new(:text, "a") }
+          camera.reload
+          keys.each { |key| camera[key] = "b" }
+          single_reads = 0
+          error = expect_raises(GPhoto2::Error) do
+            camera.preserving_config do
+              keys.each { |key| FakeDriver.settings[key] = FakeDriver.settings[key].copy_with(readonly: true) }
+              camera.reload
+
+              start = seen = FakeDriver.calls[:get_config]
+              FakeDriver.before_get_config = -> : Nil {
+                keys.each { |key| FakeDriver.settings[key] = FakeDriver.settings[key].copy_with(readonly: false) }
+                full_reads = FakeDriver.calls[:get_config]
+                FakeDriver.config_untouched = full_reads - start == 2 && full_reads != seen
+                seen = full_reads
+                if FakeDriver.config_untouched?
+                  single_reads = FakeDriver.calls[:get_single_config]
+                  FakeDriver.single_config_failures = 1
+                  FakeDriver.single_config_error = LibGPhoto2::GP_ERROR_CANCEL
+                end
+              }
+            end
+          end
+          error.result.should eq Result::CANCEL
+          # None of the others read any longer
+          (FakeDriver.calls[:get_single_config] - single_reads).should eq 1
+        end
+      end
+
+      it "restores the unsaved changes made before the block of the other settings becoming writable, when reading the one found writable fails" do
+        with_configured_camera do |camera|
+          keys = %w[first second]
+          keys.each { |key| FakeDriver.settings[key] = FakeDriver::Setting.new(:text, "a") }
+          camera.reload
+          keys.each { |key| camera[key] = "b" }
+          camera.preserving_config do
+            keys.each { |key| FakeDriver.settings[key] = FakeDriver.settings[key].copy_with(readonly: true) }
+            camera.reload
+
+            start = FakeDriver.calls[:get_single_config]
+            FakeDriver.before_get_config = -> : Nil {
+              keys.each { |key| FakeDriver.settings[key] = FakeDriver.settings[key].copy_with(readonly: false) }
+              # Fails to read the first one once it's found writable
+              if FakeDriver.calls[:get_single_config] - start == 2
+                FakeDriver.single_config_failures = 1
+                FakeDriver.single_config_error = LibGPhoto2::GP_ERROR_IO
+              end
+            }
+          end
+          camera["first"].changed?.should be_false
+          camera["second"].changed?.should be_true
+          camera.save.should be_true
+          FakeDriver.settings["second"].value.should eq "b"
+        end
+      end
+
       it "doesn't keep awaiting the settings of the unsaved changes made before the block lost over and over" do
         with_configured_camera do |camera|
           keys = %w[first second third]
