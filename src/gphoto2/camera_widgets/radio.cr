@@ -33,6 +33,10 @@ module GPhoto2
         Array(String).new(count_choices) { |i| get_choice(i).not_nil! }
       end
 
+      protected def same_definition?(other : Base) : Bool
+        super && other.is_a?(Radio) && choices == other.choices
+      end
+
       protected def set_value(value)
         case value
         when Enumerable, Regex

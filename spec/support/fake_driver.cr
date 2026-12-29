@@ -9,7 +9,11 @@ module GPhoto2::FakeDriver
     type : CameraWidget::Type,
     value : String = "",
     choices : Array(String) = [] of String,
-    readonly : Bool = false
+    readonly : Bool = false,
+    # Label of the widget, its name when `nil`.
+    label : String? = nil,
+    # Minimum, maximum and increment of the range widgets.
+    range : {Float32, Float32, Float32}? = nil
 
   # Event definition, *path* is used for file/folder events.
   record FakeEvent,
@@ -32,6 +36,15 @@ module GPhoto2::FakeDriver
   class_property? fail_set_config = false
   # Whether `get_config` (and `get_single_config`) leaves the widget untouched (and so unset).
   class_property? config_untouched = false
+  # Whether just `get_single_config` leaves the widget untouched, reporting
+  # success regardless (like the PTP driver, when failed to read the value).
+  class_property? single_config_untouched = false
+  # Whether the section holding the settings is read-only.
+  class_property? section_readonly = false
+  # Number of the upcoming `get_single_config` calls to fail.
+  class_property single_config_failures = 0
+  # Error code returned by the failing `get_single_config` calls.
+  class_property single_config_error = LibGPhoto2::GP_ERROR_CAMERA_BUSY
   # Number of the upcoming `set_config` calls to fail.
   class_property set_config_failures = 0
   # Error code returned by the failing `set_config` calls.
@@ -39,6 +52,12 @@ module GPhoto2::FakeDriver
   # Name of the setting failing to be saved, which (like Canon EOS cameras
   # in the PTP driver) gets its flag cleared and stops saving the rest.
   class_property failing_setting : String? = nil
+  # Called after the configuration has been saved, i.e. to simulate the camera
+  # adjusting the other settings.
+  class_property after_set_config : Proc(Nil)? = nil
+  # Called before reading the configuration, or a single setting, i.e.
+  # to simulate the driver caching them.
+  class_property before_get_config : Proc(Nil)? = nil
   class_getter calls = Hash(Symbol, Int32).new(0)
   # Timeout (in milliseconds) received by the last `wait_for_event` call.
   class_property last_timeout : Int32?
@@ -54,9 +73,17 @@ module GPhoto2::FakeDriver
     self.text = "fake text"
     self.fail_set_config = false
     self.config_untouched = false
+    self.single_config_untouched = false
+    self.section_readonly = false
+    self.single_config_failures = 0
+    self.single_config_error = LibGPhoto2::GP_ERROR_CAMERA_BUSY
     self.set_config_failures = 0
     self.set_config_error = LibGPhoto2::GP_ERROR_IO
     self.failing_setting = nil
+    self.after_set_config = nil
+    self.before_get_config = nil
+    # Don't slow down the specs
+    Camera::Configuration.await_interval = 1.millisecond
     self.last_timeout = nil
   end
 
@@ -70,6 +97,7 @@ module GPhoto2::FakeDriver
 
     funcs.get_config = ->(_camera : LibGPhoto2::Camera*, window : LibGPhoto2::CameraWidget**, context : LibGPhoto2::GPContext*) {
       FakeDriver.calls[:get_config] += 1
+      FakeDriver.before_get_config.try(&.call)
       # Gives the callbacks (see `Context#idle_callback`) a chance to run
       LibGPhoto2.gp_context_idle(context)
       window.value = FakeDriver.build_window unless FakeDriver.config_untouched?
@@ -78,9 +106,15 @@ module GPhoto2::FakeDriver
 
     funcs.get_single_config = ->(_camera : LibGPhoto2::Camera*, name : LibC::Char*, widget : LibGPhoto2::CameraWidget**, context : LibGPhoto2::GPContext*) {
       FakeDriver.calls[:get_single_config] += 1
+      FakeDriver.before_get_config.try(&.call)
       # Gives the callbacks (see `Context#idle_callback`) a chance to run
       LibGPhoto2.gp_context_idle(context)
-      if setting = FakeDriver.settings[String.new(name)]?
+      if FakeDriver.single_config_failures > 0
+        FakeDriver.single_config_failures -= 1
+        FakeDriver.single_config_error
+      elsif FakeDriver.single_config_untouched?
+        LibGPhoto2::GP_OK
+      elsif setting = FakeDriver.settings[String.new(name)]?
         widget.value = FakeDriver.build_widget(String.new(name), setting) unless FakeDriver.config_untouched?
         LibGPhoto2::GP_OK
       else
@@ -97,7 +131,7 @@ module GPhoto2::FakeDriver
         FakeDriver.set_config_failures -= 1
         FakeDriver.set_config_error
       else
-        FakeDriver.store_window(window)
+        FakeDriver.store_window(window).tap { FakeDriver.after_set_config.try(&.call) }
       end
     }
 
@@ -161,6 +195,7 @@ module GPhoto2::FakeDriver
     LibGPhoto2.gp_widget_set_name(window, "main")
     LibGPhoto2.gp_widget_new(CameraWidget::Type::Section, "Settings", out section)
     LibGPhoto2.gp_widget_set_name(section, "settings")
+    LibGPhoto2.gp_widget_set_readonly(section, section_readonly? ? 1 : 0)
     LibGPhoto2.gp_widget_append(window, section)
 
     settings.each do |name, setting|
@@ -171,11 +206,14 @@ module GPhoto2::FakeDriver
 
   # :nodoc:
   def build_widget(name : String, setting : Setting) : LibGPhoto2::CameraWidget*
-    LibGPhoto2.gp_widget_new(setting.type, name, out widget)
+    LibGPhoto2.gp_widget_new(setting.type, setting.label || name, out widget)
     LibGPhoto2.gp_widget_set_name(widget, name)
     LibGPhoto2.gp_widget_set_readonly(widget, setting.readonly ? 1 : 0)
     setting.choices.each do |choice|
       LibGPhoto2.gp_widget_add_choice(widget, choice)
+    end
+    if range = setting.range
+      LibGPhoto2.gp_widget_set_range(widget, *range)
     end
     CameraWidget.factory(widget, owned: false).value = setting.value unless setting.value.empty?
     LibGPhoto2.gp_widget_set_changed(widget, 0)

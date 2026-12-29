@@ -69,7 +69,10 @@ module GPhoto2
       end
 
       # Returns `true` if the widget has readonly flag set.
-      getter? readonly : Bool do
+      #
+      # NOTE: Not memoized, since it's updated when reloading the configuration
+      # (see `Camera#reload`), possibly through another wrapper of the widget.
+      def readonly? : Bool
         # Any non-zero value is truthy in C
         get_readonly != 0
       end
@@ -314,6 +317,66 @@ module GPhoto2
       # i.e. when the *other* one is of a different type.
       def copy_value_from(other : Base) : Nil
         self.value = other.get_value
+      end
+
+      # :nodoc:
+      #
+      # Returns `true` if the *other* widget differs by its value and read-only
+      # flag at most, which is then enough to update this one (see
+      # `#load_value_from` and `#load_readonly_from`).
+      protected def same_definition?(other : Base) : Bool
+        type == other.type && label == other.label
+      end
+
+      # :nodoc:
+      #
+      # Same as `#same_definition?`, but for the whole tree of the widgets,
+      # including their order, and the sections these belong to.
+      #
+      # NOTE: The read-only flags of the widgets grouping the others (`Window`
+      # and `Section`) are compared too, since only the grouped ones are
+      # updated in place (see `Camera#config`).
+      protected def same_tree?(other : Base) : Bool
+        return false unless name == other.name && info == other.info && same_definition?(other)
+        return false if (type.window? || type.section?) && readonly? != other.readonly?
+
+        children, other_children = self.children, other.children
+        children.size == other_children.size &&
+          children.zip(other_children).all? { |child, other_child| child.same_tree?(other_child) }
+      end
+
+      # :nodoc:
+      #
+      # Sets the read-only flag to the one of the *other* widget,
+      # as read from the camera.
+      protected def load_readonly_from(other : Base) : Nil
+        readonly = other.readonly?
+        return if readonly == readonly?
+
+        GPhoto2.check! \
+          LibGPhoto2.gp_widget_set_readonly(self, readonly ? 1 : 0)
+      end
+
+      # :nodoc:
+      #
+      # Sets the value to the one of the *other* widget (of the same type),
+      # as read from the camera, leaving this one without unsaved changes.
+      #
+      # NOTE: Copied as-is, since the values reported by the camera might
+      # not be accepted by `#value=` (i.e. being infinite).
+      protected def load_value_from(other : Base) : Nil
+        return unless has_value?
+
+        # Large enough for any of the values (`char *`, `float` or `int`)
+        value = Pointer(Void).null
+        other.get_value_ptr pointerof(value)
+        load_value_ptr pointerof(value)
+        self.changed = false
+      end
+
+      # Takes a pointer to the value, as filled in by `#get_value_ptr`.
+      private def load_value_ptr(ptr : Void**) : Nil
+        set_value_ptr ptr
       end
 
       # Returns `true` if the given *string* is named by the *symbol*,
