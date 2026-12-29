@@ -135,6 +135,51 @@ module GPhoto2
         config[key.to_s]?
       end
 
+      # Reads just the attribute identified by *key* from the camera, yields it,
+      # and returns the value of the block.
+      #
+      # The configuration held locally (see `#config`) is neither read, nor
+      # updated, so the unsaved changes are kept, including the one of the
+      # attribute itself.
+      #
+      # ```
+      # camera[:iso] = 200
+      # camera.read_config(:iso, &.value) # => "800"
+      # camera[:iso].value                # => "200"
+      # camera.dirty?                     # => true
+      # ```
+      #
+      # Raises `UnknownSettingError` if the attribute doesn't exist,
+      # or `InvalidValueError` if the *key* contains a null byte.
+      #
+      # NOTE: The yielded widget is closed once the block returns, so take the
+      # values needed within the block. Changes made to it are not saved, use
+      # `#[]=` for that.
+      #
+      # NOTE: The whole configuration is read instead (without updating the one
+      # held locally), when the driver doesn't support reading a single
+      # attribute, or doesn't find it that way.
+      #
+      # NOTE: Drivers might cache the values on their own, i.e. the PTP one does
+      # so for 2 seconds by default, so the recent changes might not be noticed
+      # yet.
+      def read_config(key : String | Symbol, & : CameraWidget::Base -> T) : T forall T
+        key = key.to_s
+        # libgphoto2 would see (and read) only the part before the null byte
+        GPhoto2.check_no_null_byte!(key, "setting name")
+
+        # Returns from within the block, so that its value being `nil`
+        # is not mistaken for the missing widget
+        single_config?(key) { |widget| return yield widget }
+
+        # Some of the existing settings are reported as unknown when read on
+        # their own, i.e. the Wi-Fi profiles by the PTP driver, or the buttons
+        # by libgphoto2 itself (for the drivers not supporting that)
+        saved_config do |saved|
+          yield saved[key]? || raise UnknownSettingError.new(key)
+        end
+      end
+
       # Updates the attribute identified by *key* with the specified *value*.
       #
       # This marks the configuration as "dirty", meaning a call to `#save` is
