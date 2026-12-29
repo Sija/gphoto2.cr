@@ -2423,6 +2423,37 @@ module GPhoto2
         end
       end
 
+      it "restores the unsaved changes made before the block of the other settings becoming writable, when reading the whole configuration in place of the one found writable fails" do
+        with_configured_camera do |camera|
+          keys = %w[first second]
+          keys.each { |key| FakeDriver.settings[key] = FakeDriver::Setting.new(:text, "a") }
+          camera.reload
+          keys.each { |key| camera[key] = "b" }
+          camera.preserving_config do
+            keys.each { |key| FakeDriver.settings[key] = FakeDriver.settings[key].copy_with(readonly: true) }
+            camera.reload
+
+            seen = FakeDriver.calls[:get_config]
+            failed = false
+            FakeDriver.before_get_config = -> : Nil {
+              # Takes reading the whole configuration to reload the first one
+              FakeDriver.settings["first"] = FakeDriver.settings["first"].copy_with(readonly: false, label: "First")
+              FakeDriver.settings["second"] = FakeDriver.settings["second"].copy_with(readonly: false)
+              # Fails to read the whole configuration once
+              full_reads = FakeDriver.calls[:get_config]
+              full = full_reads != seen
+              seen = full_reads
+              FakeDriver.config_untouched = full && !failed
+              failed ||= full
+            }
+          end
+          camera["first"].changed?.should be_false
+          camera["second"].changed?.should be_true
+          camera.save.should be_true
+          FakeDriver.settings["second"].value.should eq "b"
+        end
+      end
+
       it "doesn't keep awaiting the settings of the unsaved changes made before the block lost over and over" do
         with_configured_camera do |camera|
           keys = %w[first second third]
