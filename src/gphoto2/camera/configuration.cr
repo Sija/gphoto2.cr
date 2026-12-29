@@ -257,14 +257,20 @@ module GPhoto2
       # read-only flag have changed, or it's not supported by the driver,
       # returning `false` then.
       private def reload_single(key : String) : Bool
-        return false unless widget = self[key]?
+        return false unless self[key]?
 
-        !!single_config?(key, allow_unreported: true) do |saved|
-          next false unless widget.same_definition?(saved)
-          widget.load_readonly_from(saved)
-          widget.load_value_from(saved)
-          true
-        end
+        !!single_config?(key, allow_unreported: true) { |saved| load_single(key, saved) }
+      end
+
+      # Updates the setting *key* held locally with the *saved* one, read on
+      # its own, unless it takes reading the whole configuration instead (see
+      # `#reload_single`), returning `false` then.
+      private def load_single(key : String, saved : CameraWidget::Base) : Bool
+        return false unless (widget = self[key]?) && widget.same_definition?(saved)
+
+        widget.load_readonly_from(saved)
+        widget.load_value_from(saved)
+        true
       end
 
       # Returns the attribute identified by *key*.
@@ -723,9 +729,13 @@ module GPhoto2
       # Read one by one, the first one found writable is returned right away,
       # while reading the whole configuration tells all of them at once.
       #
+      # With *loaded*, the ones found writable by reading each of them are
+      # updated locally as well (see `#reload_single`), so that these aren't
+      # read once again, telling whether that worked (see `#writable_on_camera?`).
+      #
       # NOTE: Drivers might cache the settings (see `#reload`), and thus report
       # them as read-only for a while after changing the camera mode.
-      private def await_writable(keys : Array(String), budget : AwaitBudget) : Array(String)
+      private def await_writable(keys : Array(String), budget : AwaitBudget, *, loaded : Hash(String, Bool)? = nil) : Array(String)
         loop do
           # Settings found not writable aren't checked again until awaited,
           # since each check takes reading the whole configuration with some
@@ -737,7 +747,7 @@ module GPhoto2
           else
             unknown = [] of String
             candidates.each do |key|
-              case writable_on_camera?(key)
+              case writable_on_camera?(key, loaded)
               in true  then return [key]
               in false then budget.unwritable << key
               in nil   then unknown << key
@@ -761,8 +771,16 @@ module GPhoto2
       # be told by reading the single setting (i.e. not supported by the
       # driver, or failed to read its value, see `#single_config?`), or it's
       # missing, which takes reading the whole configuration instead.
-      private def writable_on_camera?(key : String) : Bool?
-        single_config?(key, allow_unreported: true, &.writable?)
+      #
+      # With *loaded*, the writable one is updated locally as well, recording
+      # whether that worked, or takes reading the whole configuration instead
+      # (see `#load_single`).
+      private def writable_on_camera?(key : String, loaded : Hash(String, Bool)? = nil) : Bool?
+        single_config?(key, allow_unreported: true) do |saved|
+          next false unless saved.writable?
+          loaded[key] = load_single(key, saved) if loaded
+          true
+        end
       rescue ex : GPhoto2::Error
         # Cancelled operations (see `Context#cancel_callback`) must not be retried
         raise ex if ex.result.cancel?
@@ -846,10 +864,14 @@ module GPhoto2
           # the restore gets further, so that it stays bounded, while the
           # ones lost after it did (i.e. once again) aren't left out
           requeued = Set(String).new
+          # Ones found writable by reading each of them, along with whether
+          # these have been updated locally that way (see `#await_writable`)
+          loaded = {} of String => Bool
           loop do
             awaited = skipped.keys.reject { |name| reloaded.includes?(name) }
             return if awaited.empty?
-            writable = await_writable(awaited, await)
+            loaded.clear
+            writable = await_writable(awaited, await, loaded: loaded)
             return if writable.empty?
             # Recorded upfront, so that the ones gone meanwhile count as well
             reloaded.concat(writable)
@@ -857,7 +879,7 @@ module GPhoto2
             attempted_before = attempted.size
             attempted.concat(writable)
             requeued.clear if attempted.size > attempted_before
-            if reload_writable(writable)
+            if reload_writable(writable, loaded)
               # The unsaved changes of the settings read-only by then are lost
               # along with reading the whole configuration (see `#reload`),
               # including the ones set already, so all of these are set again
@@ -881,14 +903,19 @@ module GPhoto2
       # whole configuration at once for more of them than `SINGLE_READS_MAX`,
       # or when it takes that (see `#reload`), returning `true` if so.
       #
+      # The ones *loaded* already, read while awaited (see `#await_writable`),
+      # aren't read once again, nor are the ones taking reading the whole
+      # configuration read on their own.
+      #
       # NOTE: When reading the whole configuration fails, each of them is read
       # instead, since that might still work, the ones failing to be read
       # left as-is, so that these don't keep the others from being restored.
-      private def reload_writable(keys : Array(String)) : Bool
+      private def reload_writable(keys : Array(String), loaded : Hash(String, Bool)) : Bool
         if keys.size <= SINGLE_READS_MAX
           # Just the settings found writable are read, unless more than their
           # values and read-only flags have changed, the others being awaited
-          return false unless keys.any? { |key| reload_writable_single(key) == false }
+          stale = keys.any? { |key| loaded.fetch(key) { reload_writable_single(key) } == false }
+          return false unless stale
         end
         begin
           # Unsaved changes of the writable settings are kept
@@ -899,7 +926,7 @@ module GPhoto2
           raise ex if ex.result.cancel?
           # Left as-is, besides the ones read, which can't take reading
           # the whole configuration once again (see `#reload`)
-          keys.each { |key| reload_writable_single(key) }
+          keys.each { |key| reload_writable_single(key) unless loaded.has_key?(key) }
           false
         end
       end
