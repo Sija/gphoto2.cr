@@ -116,6 +116,11 @@ camera[:whitebalance] == :automatic
 camera[:whitebalance].as_radio.choices
 # => ["Automatic", "Daylight", "Fluorescent", "Tungsten", ...]
 
+# read the current value of a single option from the camera itself, leaving
+# the configuration read already (and its unsaved changes) as-is
+camera.read_config(:whitebalance, &.value)
+# => "Automatic"
+
 # check if the configuration has changed
 camera.dirty?
 # => false
