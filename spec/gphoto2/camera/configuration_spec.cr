@@ -57,6 +57,128 @@ module GPhoto2
       end
     end
 
+    describe "#read_config" do
+      it "returns the value of the block, without reading the whole configuration" do
+        with_configured_camera do |camera|
+          value = camera.read_config(:iso) do |widget|
+            {widget.name, widget.value, widget.as_radio.choices}
+          end
+          value.should eq({"iso", "100", %w[100 200 400]})
+          camera.read_config("owner", &.value).should eq "John"
+
+          FakeDriver.calls[:get_config].should eq 0
+          FakeDriver.calls[:get_single_config].should eq 2
+        end
+      end
+
+      it "returns nil when the block does, yielding just once" do
+        with_configured_camera do |camera|
+          yields = 0
+          value = camera.read_config(:iso) do
+            yields += 1
+            nil
+          end
+          value.should be_nil
+          yields.should eq 1
+          FakeDriver.calls[:get_config].should eq 0
+        end
+      end
+
+      it "keeps the configuration held locally, along with the unsaved changes" do
+        with_configured_camera do |camera|
+          iso = camera[:iso]
+          camera[:iso] = 400
+          # Changed on the camera itself, since read
+          FakeDriver.settings["iso"] = FakeDriver.settings["iso"].copy_with(value: "200")
+
+          camera.read_config(:iso, &.value).should eq "200"
+
+          camera[:iso].should be iso
+          camera[:iso].value.should eq "400"
+          camera.dirty?.should be_true
+          FakeDriver.calls[:get_config].should eq 1
+        end
+      end
+
+      it "closes the widget once the block returns" do
+        with_configured_camera do |camera|
+          widget = camera.read_config(:iso, &.itself)
+          expect_raises(ClosedError, "Widget has been closed") { widget.value }
+        end
+      end
+
+      it "closes the widget when the block raises" do
+        with_configured_camera do |camera|
+          widget = nil
+          expect_raises(::Exception, "read failed") do
+            camera.read_config(:iso) do |setting|
+              widget = setting
+              raise "read failed"
+            end
+          end
+          expect_raises(ClosedError, "Widget has been closed") { widget.not_nil!.value }
+        end
+      end
+
+      it "raises for the unknown settings, without yielding" do
+        with_configured_camera do |camera|
+          yielded = false
+          expect_raises(UnknownSettingError, "Unknown setting: missing") do
+            camera.read_config(:missing) { yielded = true }
+          end
+          yielded.should be_false
+          camera.context.last_error.should be_nil
+        end
+      end
+
+      it "raises for the names containing a null byte" do
+        with_configured_camera do |camera|
+          expect_raises(InvalidValueError, "Invalid setting name: ") do
+            camera.read_config("iso\0", &.value)
+          end
+          FakeDriver.calls[:get_single_config].should eq 0
+        end
+      end
+
+      it "reads the settings from the whole configuration when not found on their own" do
+        with_configured_camera do |camera|
+          FakeDriver.settings["autofocus"] = FakeDriver::Setting.new(:button)
+          # Makes libgphoto2 emulate it, which doesn't support the buttons
+          camera.wrapped.functions.value.get_single_config = nil
+
+          camera[:iso] = 400
+          camera.read_config(:iso, &.value).should eq "100"
+
+          widget = camera.read_config(:autofocus, &.itself)
+          widget.should be_a CameraWidget::Button
+          expect_raises(ClosedError, "Widget has been closed") { widget.readonly? }
+
+          camera[:iso].value.should eq "400"
+          camera.dirty?.should be_true
+        end
+      end
+
+      it "raises when the driver does not support configuration" do
+        with_configured_camera do |camera|
+          functions = camera.wrapped.functions
+          functions.value.get_config = nil
+          functions.value.get_single_config = nil
+
+          error = expect_raises(GPhoto2::Error) { camera.read_config(:iso, &.value) }
+          error.result.not_supported?.should be_true
+        end
+      end
+
+      it "raises when the driver does not report the setting" do
+        with_configured_camera do |camera|
+          FakeDriver.config_untouched = true
+          expect_raises(GPhoto2::Error, "Camera did not report the setting: iso") do
+            camera.read_config(:iso, &.value)
+          end
+        end
+      end
+    end
+
     describe "#[]=" do
       it "raises for widgets without a value" do
         with_configured_camera do |camera|
