@@ -222,7 +222,7 @@ module GPhoto2
       # Reloads the attribute identified by *key* and returns it.
       #
       # Unsaved change of the attribute will be lost, while the ones
-      # of the other attributes are kept.
+      # of the other attributes are kept (see `#read_config` for keeping it).
       #
       # ```
       # camera[:iso] # => 800
@@ -279,7 +279,8 @@ module GPhoto2
       # Raises `UnknownSettingError` if the attribute doesn't exist.
       #
       # NOTE: The value might be stale, use `#reload` to get the current one
-      # (see `#window`).
+      # (see `#window`), or `#read_config` to read it, keeping the unsaved
+      # changes.
       def [](key : String | Symbol) : CameraWidget::Base
         fetch_widget(config, key)
       end
@@ -314,9 +315,7 @@ module GPhoto2
       # held locally), when the driver doesn't support reading a single
       # attribute, or doesn't find, or report it that way.
       #
-      # NOTE: Drivers might cache the values on their own, i.e. the PTP one does
-      # so for 2 seconds by default, so the recent changes might not be noticed
-      # yet.
+      # NOTE: The recent changes might not be noticed yet, see `#reload`.
       def read_config(key : String | Symbol, & : CameraWidget::Base -> T) : T forall T
         key = key.to_s
         # libgphoto2 would see (and read) only the part before the null byte
