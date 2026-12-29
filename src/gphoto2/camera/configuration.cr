@@ -776,27 +776,24 @@ module GPhoto2
       # whether that worked, or takes reading the whole configuration instead
       # (see `#load_single`).
       private def writable_on_camera?(key : String, loaded : Hash(String, Bool)? = nil) : Bool?
-        single_config?(key, allow_unreported: true) do |saved|
-          next false unless saved.writable?
-          loaded[key] = load_single(key, saved) if loaded
-          true
-        end
-      rescue ex : GPhoto2::Error
-        # Cancelled operations (see `Context#cancel_callback`) must not be retried
-        raise ex if ex.result.cancel?
         # The camera might be busy, i.e. while switching the mode
-        false
+        tolerating_failure(false) do
+          single_config?(key, allow_unreported: true) do |saved|
+            next false unless saved.writable?
+            loaded[key] = load_single(key, saved) if loaded
+            true
+          end
+        end
       end
 
       # Returns the names of the settings *keys* writable on the camera, as told
       # by reading the whole configuration, none if it can't be read at the moment.
       private def writable_in_config(keys : Array(String)) : Array(String)
-        saved_config do |saved|
-          keys.select { |key| saved[key]?.try(&.writable?) }
+        tolerating_failure([] of String) do
+          saved_config do |saved|
+            keys.select { |key| saved[key]?.try(&.writable?) }
+          end
         end
-      rescue ex : GPhoto2::Error
-        raise ex if ex.result.cancel?
-        [] of String
       end
 
       # Saves the *diff* only, without the unsaved changes of the other settings.
@@ -848,7 +845,7 @@ module GPhoto2
 
         # Best effort, since it's called on the way out of `#preserving_config`,
         # unless cancelled (see `Context#cancel_callback`), which is reported
-        begin
+        tolerating_failure(nil) do
           # Awaited for as long as any of them become writable, since these
           # might do so at different times, each one reloaded once at most
           # (unless lost once set, see below), so that the ones writable, but
@@ -894,8 +891,6 @@ module GPhoto2
             end
             return if skipped.empty?
           end
-        rescue ex : GPhoto2::Error
-          raise ex if ex.result.cancel?
         end
       end
 
@@ -934,10 +929,17 @@ module GPhoto2
       # Reads just the setting *key* found writable (see `#reload_single`),
       # returning `nil` when it can't be read at the moment, leaving it as-is.
       private def reload_writable_single(key : String) : Bool?
-        reload_single(key)
+        tolerating_failure(nil) { reload_single(key) }
+      end
+
+      # Returns the value of the block, or the *fallback* when it fails,
+      # unless cancelled (see `Context#cancel_callback`), which is reraised,
+      # since cancelled operations must not be retried.
+      private def tolerating_failure(fallback : T, & : -> U) : T | U forall T, U
+        yield
       rescue ex : GPhoto2::Error
-        # Cancelled operations (see `Context#cancel_callback`) must not be retried
         raise ex if ex.result.cancel?
+        fallback
       end
 
       # Marks the *widgets* as changed again, or (when the configuration has
