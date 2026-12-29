@@ -617,6 +617,11 @@ camera[<span class="n">:whitebalance</span>] <span class="o">==</span> <span cla
 camera[<span class="n">:whitebalance</span>].as_radio.choices
 <span class="c"># =&gt; [&quot;Automatic&quot;, &quot;Daylight&quot;, &quot;Fluorescent&quot;, &quot;Tungsten&quot;, ...]</span>
 
+<span class="c"># read the current value of a single option from the camera itself, leaving</span>
+<span class="c"># the configuration read already (and its unsaved changes) as-is</span>
+camera.read_config(<span class="n">:whitebalance</span>, <span class="o">&amp;</span>.value)
+<span class="c"># =&gt; &quot;Automatic&quot;</span>
+
 <span class="c"># check if the configuration has changed</span>
 camera.dirty?
 <span class="c"># =&gt; false</span>

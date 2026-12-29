@@ -541,7 +541,7 @@
   </h2>
   
     
-      <a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera/configuration.cr#L4" target="_blank">
+      <a href="https://github.com/Sija/gphoto2.cr/blob/e6a8f12/src/gphoto2/camera/configuration.cr#L4" target="_blank">
         gphoto2/camera/configuration.cr
       </a>
     
@@ -615,6 +615,13 @@
         <a href="#preserving_config%28keys%3AEnumerable%28String%7CSymbol%29%7CNil%3Dnil%2C%26%29-instance-method" class="signature"><strong>#preserving_config</strong>(keys : Enumerable(String | Symbol) | Nil = <span class="n">nil</span>, &)</a>
         
           <div class="summary"><p>Preserves config for a block call.</p></div>
+        
+      </li>
+    
+      <li class="entry-summary">
+        <a href="#read_config%28key%3AString%7CSymbol%2C%26%3ACameraWidget%3A%3ABase-%3ET%29%3ATforallT-instance-method" class="signature"><strong>#read_config</strong>(key : String | Symbol, & : CameraWidget::Base -> T) : T forall T</a>
+        
+          <div class="summary"><p>Reads just the attribute identified by <em>key</em> from the camera, yields it, and returns the value of the block.</p></div>
         
       </li>
     
@@ -695,7 +702,7 @@ or <code><a href="../../GPhoto2/InvalidValueError.html">InvalidValueError</a></c
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera/configuration.cr#L176" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/e6a8f12/src/gphoto2/camera/configuration.cr#L221" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -720,7 +727,7 @@ camera[<span class="s">&quot;whitebalance&quot;</span>].to_s <span class="c"># =
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera/configuration.cr#L129" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/e6a8f12/src/gphoto2/camera/configuration.cr#L129" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -750,7 +757,7 @@ or <code><a href="../../GPhoto2/InvalidValueError.html">InvalidValueError</a></c
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera/configuration.cr#L153" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/e6a8f12/src/gphoto2/camera/configuration.cr#L198" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -775,7 +782,7 @@ camera[<span class="s">&quot;whitebalance&quot;</span>].to_s <span class="c"># =
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera/configuration.cr#L134" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/e6a8f12/src/gphoto2/camera/configuration.cr#L134" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -799,7 +806,7 @@ camera.config.keys <span class="c"># =&gt; [&quot;autofocusdrive&quot;, &quot;ma
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera/configuration.cr#L16" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/e6a8f12/src/gphoto2/camera/configuration.cr#L16" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -825,7 +832,7 @@ camera.dirty? <span class="c"># =&gt; true</span></code></pre>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera/configuration.cr#L296" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/e6a8f12/src/gphoto2/camera/configuration.cr#L341" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -868,7 +875,47 @@ camera[<span class="n">:iso</span>]      <span class="c"># =&gt; 400</span></cod
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera/configuration.cr#L46" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/e6a8f12/src/gphoto2/camera/configuration.cr#L46" target="_blank">View source</a>]
+        
+      </div>
+    </div>
+  
+    <div class="entry-detail" id="read_config(key:String|Symbol,&amp;:CameraWidget::Base-&gt;T):TforallT-instance-method">
+      <div class="signature">
+        
+        def <strong>read_config</strong>(key : String | Symbol, & : <a href="../../GPhoto2/CameraWidget/Base.html">CameraWidget::Base</a> -> T) : T forall T
+
+        <a class="method-permalink" href="#read_config%28key%3AString%7CSymbol%2C%26%3ACameraWidget%3A%3ABase-%3ET%29%3ATforallT-instance-method">#</a>
+      </div>
+      
+        <div class="doc">
+          
+          <p>Reads just the attribute identified by <em>key</em> from the camera, yields it,
+and returns the value of the block.</p>
+<p>The configuration held locally (see <code><a href="../../GPhoto2/Camera/Configuration.html#config%3AHash%28String%2CCameraWidget%3A%3ABase%29-instance-method">#config</a></code>) is neither read, nor
+updated, so the unsaved changes are kept, including the one of the
+attribute itself.</p>
+<pre><code class="language-crystal">camera[<span class="n">:iso</span>] <span class="o">=</span> <span class="n">200</span>
+camera.read_config(<span class="n">:iso</span>, <span class="o">&amp;</span>.value) <span class="c"># =&gt; &quot;800&quot;</span>
+camera[<span class="n">:iso</span>].value                <span class="c"># =&gt; &quot;200&quot;</span>
+camera.dirty?                     <span class="c"># =&gt; true</span></code></pre>
+<p>Raises <code><a href="../../GPhoto2/UnknownSettingError.html">UnknownSettingError</a></code> if the attribute doesn't exist,
+or <code><a href="../../GPhoto2/InvalidValueError.html">InvalidValueError</a></code> if the <em>key</em> contains a null byte.</p>
+<p><span class="flag purple">NOTE</span>  The yielded widget is closed once the block returns, so take the
+values needed within the block. Changes made to it are not saved, use
+<code><a href="../../GPhoto2/Camera/Configuration.html#%5B%5D%3D%28key%3AString%7CSymbol%2Cvalue%29-instance-method">#[]=</a></code> for that.</p>
+<p><span class="flag purple">NOTE</span>  The whole configuration is read instead (without updating the one
+held locally), when the driver doesn't support reading a single
+attribute, or doesn't find it that way.</p>
+<p><span class="flag purple">NOTE</span>  Drivers might cache the values on their own, i.e. the PTP one does
+so for 2 seconds by default, so the recent changes might not be noticed
+yet.</p>
+        </div>
+      
+      <br/>
+      <div>
+        
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/e6a8f12/src/gphoto2/camera/configuration.cr#L166" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -894,7 +941,7 @@ camera[<span class="n">:iso</span>] <span class="c"># =&gt; 800</span></code></p
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera/configuration.cr#L112" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/e6a8f12/src/gphoto2/camera/configuration.cr#L112" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -918,7 +965,7 @@ camera.save <span class="c"># =&gt; false (nothing to update)</span></code></pre
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera/configuration.cr#L215" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/e6a8f12/src/gphoto2/camera/configuration.cr#L260" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -957,7 +1004,7 @@ value), the ones set before are reverted and the error is reraised.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera/configuration.cr#L260" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/e6a8f12/src/gphoto2/camera/configuration.cr#L305" target="_blank">View source</a>]
         
       </div>
     </div>
@@ -978,7 +1025,7 @@ value), the ones set before are reverted and the error is reraised.</p>
       <br/>
       <div>
         
-          [<a href="https://github.com/Sija/gphoto2.cr/blob/4e8e1e1/src/gphoto2/camera/configuration.cr#L6" target="_blank">View source</a>]
+          [<a href="https://github.com/Sija/gphoto2.cr/blob/e6a8f12/src/gphoto2/camera/configuration.cr#L6" target="_blank">View source</a>]
         
       </div>
     </div>
