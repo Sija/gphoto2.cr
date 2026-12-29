@@ -169,10 +169,22 @@ module GPhoto2
         end
       end
 
+      it "reads the settings from the whole configuration when the driver fails to report them on their own" do
+        with_configured_camera do |camera|
+          camera[:iso] = 400
+          FakeDriver.single_config_untouched = true
+          camera.read_config(:iso, &.value).should eq "100"
+          FakeDriver.calls[:get_config].should eq 2
+
+          camera[:iso].value.should eq "400"
+          camera.dirty?.should be_true
+        end
+      end
+
       it "raises when the driver does not report the setting" do
         with_configured_camera do |camera|
           FakeDriver.config_untouched = true
-          expect_raises(GPhoto2::Error, "Camera did not report the setting: iso") do
+          expect_raises(GPhoto2::Error, "Camera did not report its configuration") do
             camera.read_config(:iso, &.value)
           end
         end

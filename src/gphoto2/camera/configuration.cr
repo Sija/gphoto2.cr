@@ -312,7 +312,7 @@ module GPhoto2
       #
       # NOTE: The whole configuration is read instead (without updating the one
       # held locally), when the driver doesn't support reading a single
-      # attribute, or doesn't find it that way.
+      # attribute, or doesn't find, or report it that way.
       #
       # NOTE: Drivers might cache the values on their own, i.e. the PTP one does
       # so for 2 seconds by default, so the recent changes might not be noticed
@@ -324,11 +324,13 @@ module GPhoto2
 
         # Returns from within the block, so that its value being `nil`
         # is not mistaken for the missing widget
-        single_config?(key) { |widget| return yield widget }
+        single_config?(key, allow_unreported: true) { |widget| return yield widget }
 
         # Some of the existing settings are reported as unknown when read on
         # their own, i.e. the Wi-Fi profiles by the PTP driver, or the buttons
-        # by libgphoto2 itself (for the drivers not supporting that)
+        # by libgphoto2 itself (for the drivers not supporting that), while
+        # others aren't reported at all when failed to read their values
+        # (see `#read_widget`), as with reading these again (see `#reload`)
         saved_config do |saved|
           yield saved[key]? || raise UnknownSettingError.new(key)
         end
